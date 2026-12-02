@@ -1,0 +1,81 @@
+version: 2
+target: claude-code
+renderer: json
+extension: json
+fields:
+  name: { metadata: name }
+  base: { literal: dark }
+  overrides:
+    claude: { token: accent.primary, fallback: [text.primary] }
+    text: { token: text.primary }
+    inverseText: { token: surface.default }
+    inactive: { token: text.muted, fallback: [text.primary] }
+    subtle: { token: border.default, fallback: [text.muted, text.primary] }
+    suggestion: { token: focus.ring, fallback: [accent.primary, text.primary] }
+    permission:
+      {
+        token: status.info.foreground,
+        fallback: [terminal.ansi.normal.blue, accent.primary, text.primary],
+      }
+    success:
+      {
+        token: status.success.foreground,
+        fallback: [terminal.ansi.normal.green, accent.primary, text.primary],
+      }
+    error:
+      {
+        token: status.error.foreground,
+        fallback: [terminal.ansi.normal.red, accent.primary, text.primary],
+      }
+    warning:
+      {
+        token: status.warning.foreground,
+        fallback: [terminal.ansi.normal.yellow, accent.primary, text.primary],
+      }
+    promptBorder:
+      { token: border.default, fallback: [text.muted, text.primary] }
+    planMode:
+      {
+        token: status.info.foreground,
+        fallback: [terminal.ansi.normal.blue, accent.primary, text.primary],
+      }
+    autoAccept:
+      {
+        token: status.success.foreground,
+        fallback: [terminal.ansi.normal.green, accent.primary, text.primary],
+      }
+    bashBorder:
+      {
+        token: terminal.ansi.normal.cyan,
+        fallback: [focus.ring, accent.primary, text.primary],
+      }
+    # Claude draws its foreground text over these colors, including in diffs.
+    diffAdded:
+      {
+        token: diff.added.background,
+        fallback: [status.success.background, surface.raised, surface.default],
+      }
+    diffRemoved:
+      {
+        token: diff.removed.background,
+        fallback: [status.error.background, surface.raised, surface.default],
+      }
+    userMessageBackground:
+      { token: surface.raised, fallback: [surface.default] }
+    selectionBg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+validation:
+  type: object
+  required: [name, base, overrides]
+  additionalProperties: false
+  properties:
+    name: { type: string, minLength: 1 }
+    base:
+      enum:
+        [dark, light, dark-daltonized, light-daltonized, dark-ansi, light-ansi]
+    overrides:
+      type: object
+      additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

@@ -1,0 +1,94 @@
+version: 2
+target: codex
+renderer: plist
+extension: tmTheme
+fields:
+  name: { metadata: name }
+  settings:
+    - settings:
+        foreground: { token: text.primary }
+    - name: { literal: Comments }
+      scope: { literal: comment }
+      settings:
+        foreground:
+          {
+            token: syntax.comment.foreground,
+            fallback: [text.muted, text.primary],
+          }
+    - name: { literal: Strings }
+      scope: { literal: string }
+      settings:
+        foreground:
+          {
+            token: syntax.string.foreground,
+            fallback: [terminal.ansi.normal.green, text.primary],
+          }
+    - name: { literal: Numbers and language constants }
+      scope: { literal: 'constant.numeric, constant.language' }
+      settings:
+        foreground:
+          {
+            token: syntax.number.foreground,
+            fallback: [terminal.ansi.normal.yellow, text.primary],
+          }
+    - name: { literal: Keywords }
+      scope: { literal: 'keyword, storage' }
+      settings:
+        foreground:
+          {
+            token: syntax.keyword.foreground,
+            fallback: [accent.primary, text.primary],
+          }
+    - name: { literal: Functions }
+      scope:
+        { literal: 'entity.name.function, support.function, variable.function' }
+      settings:
+        foreground:
+          {
+            token: syntax.function.foreground,
+            fallback: [terminal.ansi.normal.blue, accent.primary, text.primary],
+          }
+    - name: { literal: Types }
+      scope:
+        {
+          literal: 'entity.name.type, entity.name.class, support.type, support.class',
+        }
+      settings:
+        foreground:
+          {
+            token: syntax.type.foreground,
+            fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+          }
+    # Codex uses these scope backgrounds for its diff rows, not the TUI chrome.
+    - name: { literal: Insertions }
+      scope: { literal: markup.inserted }
+      settings:
+        foreground:
+          {
+            token: diff.added.foreground,
+            fallback:
+              [
+                status.success.foreground,
+                terminal.ansi.normal.green,
+                text.primary,
+              ],
+          }
+        background:
+          {
+            token: diff.added.background,
+            fallback: [status.success.background, surface.default],
+          }
+    - name: { literal: Deletions }
+      scope: { literal: markup.deleted }
+      settings:
+        foreground:
+          {
+            token: diff.removed.foreground,
+            fallback:
+              [status.error.foreground, terminal.ansi.normal.red, text.primary],
+          }
+        background:
+          {
+            token: diff.removed.background,
+            fallback: [status.error.background, surface.default],
+          }

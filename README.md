@@ -15,6 +15,7 @@ To use templates not yet in the published release, run from the checkout with th
 ```sh
 bun install --frozen-lockfile
 bun src/cli.ts docs quickstart
+bun src/cli.ts docs install
 ```
 
 ## Build a theme
@@ -34,7 +35,7 @@ Already have a theme you like? [Import colors from Neovim or OMP](docs/quickstar
 
 To change how Kitty uses the colors, export its template with `bun src/cli.ts template get kitty --out ./kitty.yaml`, edit the field mappings, and build with `--target ./kitty.yaml`. The exported file contains everything needed for that target, including any output validation.
 
-Run `template list` to see the bundled targets and `docs install` for [manual installation steps](docs/install.md). For scripts and agents, `template list --json` and `build --json` produce versioned JSON; `schema theme` and `schema template` print the input schemas.
+Run `template list` to see the bundled targets. From the checkout, use `docs install` for [manual installation steps](docs/install.md); in the published `0.2.0` CLI, those steps are part of `docs quickstart`. For scripts and agents, `template list --json` and `build --json` produce versioned JSON; `schema theme` and `schema template` print the input schemas.
 
 ## Release development
 

@@ -1,0 +1,307 @@
+version: 2
+target: pi
+renderer: json
+extension: json
+# Pi v1.7.0: https://pi.dev/schemas/theme.schema.json
+fields:
+  $schema: { literal: 'https://pi.dev/schemas/theme.schema.json' }
+  name: { metadata: slug }
+  colors:
+    accent: { token: accent.primary }
+    border: { token: border.default, fallback: [text.muted, text.primary] }
+    borderAccent: { token: focus.ring, fallback: [accent.primary] }
+    borderMuted:
+      {
+        token: border.muted,
+        fallback: [border.default, text.muted, text.primary],
+      }
+    success:
+      {
+        token: status.success.foreground,
+        fallback: [terminal.ansi.normal.green, accent.primary],
+      }
+    error:
+      {
+        token: status.error.foreground,
+        fallback: [terminal.ansi.normal.red, accent.primary],
+      }
+    warning:
+      {
+        token: status.warning.foreground,
+        fallback: [terminal.ansi.normal.yellow, accent.primary],
+      }
+    muted: { token: text.muted, fallback: [text.primary] }
+    dim: { token: text.faint, fallback: [text.muted, text.primary] }
+    text: { token: text.primary }
+    thinkingText: { token: text.muted, fallback: [text.primary] }
+    scrollbarTrack:
+      {
+        token: scrollbar.track,
+        fallback: [border.default, text.muted, text.primary],
+      }
+    scrollbarThumb:
+      { token: scrollbar.thumb, fallback: [text.muted, text.primary] }
+    selectedBg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+    searchMatchBg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+    searchMatchText: { token: selection.foreground, fallback: [text.primary] }
+    userMessageBg: { token: surface.raised, fallback: [surface.default] }
+    userMessageText: { token: text.primary }
+    customMessageBg:
+      { token: surface.overlay, fallback: [surface.raised, surface.default] }
+    customMessageText: { token: text.primary }
+    customMessageLabel: { token: accent.primary }
+    toolPendingBg: { token: surface.raised, fallback: [surface.default] }
+    toolSuccessBg:
+      {
+        token: status.success.background,
+        fallback: [surface.raised, surface.default],
+      }
+    toolErrorBg:
+      {
+        token: status.error.background,
+        fallback: [surface.raised, surface.default],
+      }
+    toolTitle: { token: text.primary }
+    toolOutput: { token: text.muted, fallback: [text.primary] }
+    mdHeading: { token: accent.primary }
+    mdLink:
+      {
+        token: status.info.foreground,
+        fallback: [terminal.ansi.normal.blue, accent.primary],
+      }
+    mdLinkUrl: { token: text.muted, fallback: [text.primary] }
+    mdCode: { token: syntax.string.foreground, fallback: [accent.primary] }
+    mdCodeBlock: { token: text.primary }
+    mdCodeBlockBorder:
+      { token: border.default, fallback: [text.muted, text.primary] }
+    mdQuote: { token: text.muted, fallback: [text.primary] }
+    mdQuoteBorder:
+      { token: border.default, fallback: [text.muted, text.primary] }
+    mdHr: { token: border.default, fallback: [text.muted, text.primary] }
+    mdListBullet: { token: accent.primary }
+    toolDiffAdded:
+      {
+        token: diff.added.foreground,
+        fallback:
+          [status.success.foreground, terminal.ansi.normal.green, text.primary],
+      }
+    toolDiffRemoved:
+      {
+        token: diff.removed.foreground,
+        fallback:
+          [status.error.foreground, terminal.ansi.normal.red, text.primary],
+      }
+    toolDiffContext: { token: text.muted, fallback: [text.primary] }
+    syntaxComment:
+      { token: syntax.comment.foreground, fallback: [text.muted, text.primary] }
+    syntaxKeyword:
+      { token: syntax.keyword.foreground, fallback: [accent.primary] }
+    syntaxFunction:
+      {
+        token: syntax.function.foreground,
+        fallback:
+          [status.info.foreground, terminal.ansi.normal.blue, accent.primary],
+      }
+    syntaxVariable:
+      { token: syntax.variable.foreground, fallback: [text.primary] }
+    syntaxString:
+      {
+        token: syntax.string.foreground,
+        fallback:
+          [status.success.foreground, terminal.ansi.normal.green, text.primary],
+      }
+    syntaxNumber:
+      {
+        token: syntax.number.foreground,
+        fallback:
+          [
+            status.warning.foreground,
+            terminal.ansi.normal.yellow,
+            text.primary,
+          ],
+      }
+    syntaxType:
+      {
+        token: syntax.type.foreground,
+        fallback: [terminal.ansi.normal.cyan, accent.primary],
+      }
+    syntaxOperator:
+      { token: syntax.operator.foreground, fallback: [text.primary] }
+    syntaxPunctuation:
+      {
+        token: syntax.punctuation.foreground,
+        fallback: [text.muted, text.primary],
+      }
+    thinkingOff: { token: border.default, fallback: [text.muted, text.primary] }
+    thinkingMinimal: { token: text.muted, fallback: [text.primary] }
+    thinkingLow:
+      {
+        token: status.info.foreground,
+        fallback: [terminal.ansi.normal.blue, accent.primary],
+      }
+    thinkingMedium: { token: accent.primary }
+    thinkingHigh:
+      {
+        token: syntax.type.foreground,
+        fallback: [terminal.ansi.normal.cyan, accent.primary],
+      }
+    thinkingXhigh:
+      {
+        token: status.warning.foreground,
+        fallback: [terminal.ansi.normal.yellow, accent.primary],
+      }
+    thinkingMax:
+      {
+        token: status.error.foreground,
+        fallback: [terminal.ansi.normal.red, accent.primary],
+      }
+    bashMode:
+      {
+        token: status.success.foreground,
+        fallback: [terminal.ansi.normal.green, accent.primary],
+      }
+  export:
+    pageBg: { token: surface.default }
+    cardBg: { token: surface.raised, fallback: [surface.default] }
+    infoBg:
+      {
+        token: status.info.background,
+        fallback: [surface.overlay, surface.raised, surface.default],
+      }
+validation:
+  type: object
+  required: [name, colors]
+  additionalProperties: false
+  properties:
+    $schema: { const: 'https://pi.dev/schemas/theme.schema.json' }
+    name: { type: string, pattern: '^[^/]+$', not: { const: system } }
+    colors:
+      type: object
+      required:
+        - accent
+        - border
+        - borderAccent
+        - borderMuted
+        - success
+        - error
+        - warning
+        - muted
+        - dim
+        - text
+        - thinkingText
+        - selectedBg
+        - userMessageBg
+        - userMessageText
+        - customMessageBg
+        - customMessageText
+        - customMessageLabel
+        - toolPendingBg
+        - toolSuccessBg
+        - toolErrorBg
+        - toolTitle
+        - toolOutput
+        - mdHeading
+        - mdLink
+        - mdLinkUrl
+        - mdCode
+        - mdCodeBlock
+        - mdCodeBlockBorder
+        - mdQuote
+        - mdQuoteBorder
+        - mdHr
+        - mdListBullet
+        - toolDiffAdded
+        - toolDiffRemoved
+        - toolDiffContext
+        - syntaxComment
+        - syntaxKeyword
+        - syntaxFunction
+        - syntaxVariable
+        - syntaxString
+        - syntaxNumber
+        - syntaxType
+        - syntaxOperator
+        - syntaxPunctuation
+        - thinkingOff
+        - thinkingMinimal
+        - thinkingLow
+        - thinkingMedium
+        - thinkingHigh
+        - thinkingXhigh
+        - bashMode
+      propertyNames:
+        enum:
+          - accent
+          - border
+          - borderAccent
+          - borderMuted
+          - success
+          - error
+          - warning
+          - muted
+          - dim
+          - text
+          - thinkingText
+          - scrollbarTrack
+          - scrollbarThumb
+          - selectedBg
+          - searchMatchBg
+          - searchMatchText
+          - userMessageBg
+          - userMessageText
+          - customMessageBg
+          - customMessageText
+          - customMessageLabel
+          - toolPendingBg
+          - toolSuccessBg
+          - toolErrorBg
+          - toolTitle
+          - toolOutput
+          - mdHeading
+          - mdLink
+          - mdLinkUrl
+          - mdCode
+          - mdCodeBlock
+          - mdCodeBlockBorder
+          - mdQuote
+          - mdQuoteBorder
+          - mdHr
+          - mdListBullet
+          - toolDiffAdded
+          - toolDiffRemoved
+          - toolDiffContext
+          - syntaxComment
+          - syntaxKeyword
+          - syntaxFunction
+          - syntaxVariable
+          - syntaxString
+          - syntaxNumber
+          - syntaxType
+          - syntaxOperator
+          - syntaxPunctuation
+          - thinkingOff
+          - thinkingMinimal
+          - thinkingLow
+          - thinkingMedium
+          - thinkingHigh
+          - thinkingXhigh
+          - thinkingMax
+          - bashMode
+      additionalProperties: { $ref: '#/$defs/hexColor' }
+    export:
+      type: object
+      additionalProperties: false
+      properties:
+        pageBg: { $ref: '#/$defs/hexColor' }
+        cardBg: { $ref: '#/$defs/hexColor' }
+        infoBg: { $ref: '#/$defs/hexColor' }
+  $defs:
+    hexColor: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

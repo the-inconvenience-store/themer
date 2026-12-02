@@ -1,0 +1,75 @@
+version: 2
+target: qwen-code
+renderer: json
+extension: json
+fields:
+  name: { metadata: name }
+  type: { literal: custom }
+  Background: { token: surface.default }
+  Foreground: { token: text.primary }
+  LightBlue: { token: syntax.function.foreground, fallback: [accent.primary] }
+  AccentBlue: { token: terminal.ansi.normal.blue, fallback: [accent.primary] }
+  AccentPurple: { token: accent.primary }
+  AccentCyan:
+    {
+      token: syntax.type.foreground,
+      fallback: [terminal.ansi.normal.cyan, accent.primary],
+    }
+  AccentGreen:
+    {
+      token: status.success.foreground,
+      fallback: [terminal.ansi.normal.green, accent.primary],
+    }
+  AccentYellow:
+    {
+      token: status.warning.foreground,
+      fallback: [terminal.ansi.normal.yellow, accent.primary],
+    }
+  AccentRed:
+    {
+      token: status.error.foreground,
+      fallback: [terminal.ansi.normal.red, accent.primary],
+    }
+  AccentYellowDim:
+    {
+      token: status.warning.foreground,
+      fallback: [terminal.ansi.normal.yellow, accent.primary],
+    }
+  AccentRedDim:
+    {
+      token: status.error.foreground,
+      fallback: [terminal.ansi.normal.red, accent.primary],
+    }
+  Comment:
+    { token: syntax.comment.foreground, fallback: [text.muted, text.primary] }
+  Gray: { token: text.muted, fallback: [text.primary] }
+  DiffAdded:
+    {
+      token: diff.added.background,
+      fallback: [surface.raised, surface.default],
+    }
+  DiffRemoved:
+    {
+      token: diff.removed.background,
+      fallback: [surface.raised, surface.default],
+    }
+validation:
+  type: object
+  required:
+    - name
+    - type
+    - Background
+    - Foreground
+    - LightBlue
+    - AccentBlue
+    - AccentPurple
+    - AccentCyan
+    - AccentGreen
+    - AccentYellow
+    - AccentRed
+    - Comment
+    - Gray
+  properties:
+    name: { type: string, minLength: 1, maxLength: 50 }
+    type: { const: custom }
+  additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
