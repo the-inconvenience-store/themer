@@ -29,7 +29,7 @@ Start with reusable text, surface, border, accent, focus, selection, status, and
 
 ## Template contract
 
-A template is a complete, versioned mapping from native fields to token references, literal values, or explicit output actions. It declares a target ID, renderer, and artifact basename. For example, this is an excerpt of a Kitty mapping:
+A template is a complete, versioned mapping to native output. It declares a target ID, renderer, and artifact basename. `fields` is a tree of objects and arrays with explicit bindings at the leaves. The key-value renderer accepts only flat output; the JSON renderer preserves nesting and array order. This is an excerpt of a Kitty mapping:
 
 ```yaml
 version: 1
@@ -41,6 +41,8 @@ fields:
   background: { token: surface.default }
   cursor: { token: accent.primary, fallback: [text.primary] }
 ```
+
+Bindings use `{ token: <role>, fallback: [<role>, ...] }`, `{ literal: <scalar> }`, `{ metadata: name }`, or `{ action: omit | reset }`. The only metadata binding is the theme name. `omit` can remove an object field but is invalid inside an array, where dropping a value would shift later entries.
 
 A token binding uses its first defined candidate, trying listed fallbacks in order. If no candidate exists, fail with the target, native field, and candidates. A broken token definition is an error, not a reason to try a fallback. An explicit `omit` action emits no field. An explicit `reset` action emits the target's native reset or inheritance value; reject it where unsupported. Templates cannot execute commands or load code.
 
@@ -63,9 +65,16 @@ The Themer home is `$XDG_CONFIG_HOME/themer`, defaulting to `~/.config/themer`. 
 
 Every command has offline `--help` with an example. Build and template discovery support `--json` with a versioned result, stable diagnostic codes, target IDs, and relevant paths. In JSON mode stdout contains only the result. Document exit codes and which validation ran; never prompt. No MCP server.
 
+## Module design
+
+- **Documents** loads schemas and theme/template documents, owns YAML/JSON parsing and v1 validation, and resolves named inputs. The CLI publishes the same schemas used by the loader.
+- **Compiler** takes validated documents and returns native artifacts or diagnostics. It resolves a theme once per build, applies each template, and checks native constraints. It does not read files, write files, or depend on CrustJS.
+- **Native output** has two format adapters: key-value and JSON. Target-specific rules govern native validation and reset values independently of the format. A custom target can use either format without inheriting Kitty or OMP validation. Bundled and local templates use the same compilation path.
+- **Artifact writer** preflights output destinations before writing and reports partial writes. CrustJS is the CLI adapter; it owns flags, presentation, and exit codes.
+
 ## Implementation order
 
-1. Implement the theme schemas, YAML/JSON loading, and reference resolution. Prove both encodings resolve identically and that cycles, duplicate keys, and broken references fail clearly.
-2. Wire Kitty and OMP end to end. Verify both native outputs against supported app versions. Export and edit the Kitty template, then show that only the Kitty artifact changes. Cover a minimal custom target using a generic renderer.
+1. Prove `build` end to end with explicit theme and template paths. Compile Kitty and OMP from one theme, edit only the Kitty mapping, and verify that invalid OMP input prevents all writes. Cover alias chains, cycles, duplicate keys, and equivalent YAML/JSON documents through the CLI. Check the generated files against supported native app versions.
+2. Add named lookup and bundled templates, then `new`, `template get`, and `template list`. Cover a minimal custom target using a generic renderer.
 3. Finish file lookup, deterministic output, and overwrite rules. Test named and explicit paths, invalid multi-target input writing nothing, and partial filesystem failure reporting.
 4. Ship the offline docs, schemas, and JSON result contract. Run the quickstart from a clean temporary home using only the CLI's documentation.

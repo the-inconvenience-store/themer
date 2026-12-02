@@ -6,11 +6,13 @@
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
     "lint": "oxlint --type-aware --no-error-on-unmatched-pattern",
-    "typecheck": "if [ -d src ] || [ -d tests ]; then tsc --noEmit; else echo 'No TypeScript source to check yet'; fi"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@crustjs/core": "0.6.1",
-    "@crustjs/extensions": "0.6.1"
+    "@crustjs/extensions": "0.6.1",
+    "ajv": "8.20.0",
+    "yaml": "2.9.1"
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",

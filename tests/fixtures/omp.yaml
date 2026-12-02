@@ -1,0 +1,74 @@
+version: 1
+target: omp
+renderer: json
+artifact: charizard.json
+fields:
+  name: { metadata: name }
+  colors:
+    accent: { token: accent.primary }
+    border: { token: text.primary }
+    borderAccent: { token: accent.primary }
+    borderMuted: { token: text.primary }
+    success: { token: accent.primary }
+    error: { token: accent.primary }
+    warning: { token: accent.primary }
+    muted: { token: text.primary }
+    dim: { token: text.primary }
+    text: { token: text.primary }
+    thinkingText: { token: text.primary }
+    selectedBg: { action: reset }
+    userMessageBg: { action: reset }
+    customMessageBg: { action: reset }
+    toolPendingBg: { action: reset }
+    toolSuccessBg: { action: reset }
+    toolErrorBg: { action: reset }
+    statusLineBg: { action: reset }
+    userMessageText: { token: text.primary }
+    customMessageText: { token: text.primary }
+    customMessageLabel: { token: text.primary }
+    toolTitle: { token: text.primary }
+    toolOutput: { token: text.primary }
+    mdHeading: { token: accent.primary }
+    mdLink: { token: accent.primary }
+    mdLinkUrl: { token: accent.primary }
+    mdCode: { token: text.primary }
+    mdCodeBlock: { token: text.primary }
+    mdCodeBlockBorder: { token: text.primary }
+    mdQuote: { token: text.primary }
+    mdQuoteBorder: { token: text.primary }
+    mdHr: { token: text.primary }
+    mdListBullet: { token: text.primary }
+    toolDiffAdded: { token: accent.primary }
+    toolDiffRemoved: { token: accent.primary }
+    toolDiffContext: { token: text.primary }
+    syntaxComment: { token: text.primary }
+    syntaxKeyword: { token: accent.primary }
+    syntaxFunction: { token: accent.primary }
+    syntaxVariable: { token: text.primary }
+    syntaxString: { token: accent.primary }
+    syntaxNumber: { token: accent.primary }
+    syntaxType: { token: accent.primary }
+    syntaxOperator: { token: text.primary }
+    syntaxPunctuation: { token: text.primary }
+    thinkingOff: { token: text.primary }
+    thinkingMinimal: { token: text.primary }
+    thinkingLow: { token: text.primary }
+    thinkingMedium: { token: text.primary }
+    thinkingHigh: { token: accent.primary }
+    thinkingXhigh: { token: accent.primary }
+    bashMode: { token: accent.primary }
+    pythonMode: { token: accent.primary }
+    btwMode: { token: accent.primary }
+    statusLineSep: { token: text.primary }
+    statusLineModel: { token: text.primary }
+    statusLinePath: { token: text.primary }
+    statusLineGitClean: { token: text.primary }
+    statusLineGitDirty: { token: accent.primary }
+    statusLineContext: { token: text.primary }
+    statusLineSpend: { token: text.primary }
+    statusLineStaged: { token: text.primary }
+    statusLineDirty: { token: text.primary }
+    statusLineUntracked: { token: text.primary }
+    statusLineOutput: { token: text.primary }
+    statusLineCost: { token: text.primary }
+    statusLineSubagents: { token: text.primary }
