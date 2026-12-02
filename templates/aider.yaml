@@ -19,10 +19,11 @@ fields:
   completion-menu-color: { token: text.primary }
   completion-menu-bg-color:
     { token: surface.raised, fallback: [surface.default] }
+  # Aider 0.86.2 uses these option names in reverse in its selected style.
   completion-menu-current-color:
-    { token: selection.foreground, fallback: [text.primary] }
-  completion-menu-current-bg-color:
     { token: selection.background, fallback: [surface.raised, surface.default] }
+  completion-menu-current-bg-color:
+    { token: selection.foreground, fallback: [text.primary] }
 validation:
   type: object
   propertyNames:
