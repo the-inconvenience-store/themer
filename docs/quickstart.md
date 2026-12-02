@@ -54,6 +54,9 @@ Review the generated files before installing them. Themer does not edit app conf
 - **LazyGit:** Pass `--use-config-file="/absolute/path/to/preview/lazygit/config.yml"`. To keep a base config, pass a comma-separated list with the theme last. `lazygit --print-config-dir` shows the default location.
 - **eza:** Put `preview/eza/theme.yml` in your eza config directory (or a directory named by `EZA_CONFIG_DIR`) as `theme.yml`. Keep color output enabled and unset `EZA_COLORS` if it overrides the settings you want.
 - **K9s:** Copy `preview/k9s/themer.yaml` to the skins directory reported by `k9s info`. Launch with `K9S_SKIN=themer`, or set `k9s.ui.skin: themer` in your config.
+- **fzf:** Point `FZF_DEFAULT_OPTS_FILE` at the absolute path to `preview/fzf/fzf.opts`, or copy its `--color` line into your existing options file. Later options can override these colors.
+- **tmux:** Source `preview/tmux/themer.conf` with `tmux source-file /absolute/path/to/themer.conf`. For persistent colors, add a `source-file` line after your theme plugin runs. The fragment sets styles, not bindings.
+- **btop:** Copy `preview/btop/themer.theme` into `btop/themes/` under your config directory, then select `themer` under Options → General → Color theme.
 
 Build any of these previews by replacing the `--target` flags in step 2 with the lookup names from `themer template list`.
 

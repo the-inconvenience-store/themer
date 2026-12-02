@@ -16,7 +16,7 @@ const ajv = new Ajv({
   addUsedSchema: false,
 })
 const validateTheme = ajv.compile<Theme>(themeSchema)
-type TemplateDocument = Omit<Template, 'validateOutput'> & {
+type TemplateDocument = Template & {
   validation?: object | boolean
 }
 const validateTemplate = ajv.compile<TemplateDocument>(templateSchema)

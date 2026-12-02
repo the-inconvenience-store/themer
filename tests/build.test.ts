@@ -115,11 +115,6 @@ test.each([
     'palette.0: expected a safe option name and a single-line scalar',
   ],
   ['toml', 'option: { literal: null }', 'TOML cannot represent null'],
-  [
-    'nvim',
-    'Normal: { literal: "#FFF0D4" }',
-    'expected a highlight attribute object',
-  ],
 ])(
   '%s rejects values its native format cannot represent before any writes',
   (renderer, field, message) => {
@@ -140,6 +135,69 @@ fields:
 
     const result = build(dir, theme, kitty, incompatible)
 
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr.toString()).toContain(message)
+    expect(existsSync(join(dir, 'out'))).toBe(false)
+  },
+)
+
+test('a custom layout composes native text without a registered target', async () => {
+  const dir = workspace()
+  const theme = input(dir, 'theme.yaml', themeYaml)
+  const template = input(
+    dir,
+    'layout.json',
+    JSON.stringify({
+      version: 1,
+      target: 'unknown-editor',
+      renderer: 'text',
+      artifact: 'interface.txt',
+      layout:
+        'color={{/styles/foreground~1primary}}\nlabel={{json:/labels/0}}\nencoded={{base64-json:/labels}}\n',
+      fields: {
+        styles: { 'foreground/primary': { token: 'text.primary' } },
+        labels: [{ literal: '"a\\b"' }],
+      },
+    }),
+  )
+
+  const result = build(dir, theme, template)
+  expect(result.stderr.toString()).toBe('')
+  expect(result.exitCode).toBe(0)
+  const [color, label, encoded] = (
+    await Bun.file(join(dir, 'out/unknown-editor/interface.txt')).text()
+  ).split('\n')
+  expect(color).toBe('color=#FFF0D4')
+  expect(label).toBe('label="\\"a\\\\b\\""')
+  expect(
+    Buffer.from(encoded?.slice('encoded='.length) ?? '', 'base64').toString(),
+  ).toBe('["\\"a\\\\b\\""]')
+})
+
+test.each([
+  ['{{/missing}}', 'field does not exist'],
+  ['{{/__proto__}}', 'field does not exist'],
+  ['{{/note}}', 'expected a single-line scalar'],
+  ['{{/note', 'unclosed interpolation'],
+])(
+  'a malformed layout %s prevents the entire build from writing',
+  (layout, message) => {
+    const dir = workspace()
+    const theme = input(dir, 'theme.yaml', themeYaml)
+    const kitty = input(dir, 'kitty.yaml', kittyYaml)
+    const template = input(
+      dir,
+      'layout.json',
+      JSON.stringify({
+        version: 1,
+        target: 'unknown-editor',
+        renderer: 'text',
+        artifact: 'interface.txt',
+        layout,
+        fields: { note: { literal: 'first\nsecond' } },
+      }),
+    )
+    const result = build(dir, theme, kitty, template)
     expect(result.exitCode).toBe(1)
     expect(result.stderr.toString()).toContain(message)
     expect(existsSync(join(dir, 'out'))).toBe(false)

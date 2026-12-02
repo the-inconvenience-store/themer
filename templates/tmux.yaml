@@ -1,0 +1,62 @@
+version: 1
+target: tmux
+renderer: text
+artifact: themer.conf
+layout: |
+  set -g status-style "fg={{/status-style/fg}},bg={{/status-style/bg}}"
+  set -g message-style "fg={{/message-style/fg}},bg={{/message-style/bg}}"
+  set -g message-command-style "fg={{/message-command-style/fg}},bg={{/message-command-style/bg}}"
+  set -g mode-style "fg={{/mode-style/fg}},bg={{/mode-style/bg}}"
+  set -g pane-border-style "fg={{/pane-border-style/fg}}"
+  set -g pane-active-border-style "fg={{/pane-active-border-style/fg}}"
+  set -g window-status-style "fg={{/window-status-style/fg}}"
+  set -g window-status-current-style "fg={{/window-status-current-style/fg}},bg={{/window-status-current-style/bg}}"
+  set -g window-status-activity-style "fg={{/window-status-activity-style/fg}}"
+  set -g window-status-bell-style "fg={{/window-status-bell-style/fg}}"
+fields:
+  status-style:
+    fg: { token: text.primary }
+    bg: { token: surface.default }
+  message-style:
+    fg: { token: text.primary }
+    bg: { token: surface.raised, fallback: [surface.default] }
+  message-command-style:
+    fg: { token: accent.primary, fallback: [text.primary] }
+    bg: { token: surface.raised, fallback: [surface.default] }
+  mode-style:
+    fg: { token: selection.foreground, fallback: [text.primary] }
+    bg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+  pane-border-style:
+    fg: { token: border.default, fallback: [text.muted, text.primary] }
+  pane-active-border-style:
+    fg: { token: focus.ring, fallback: [accent.primary, text.primary] }
+  window-status-style:
+    fg: { token: text.muted, fallback: [text.primary] }
+  window-status-current-style:
+    fg: { token: selection.foreground, fallback: [text.primary] }
+    bg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+  window-status-activity-style:
+    fg:
+      {
+        token: status.info.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+  window-status-bell-style:
+    fg:
+      {
+        token: status.warning.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+validation:
+  type: object
+  additionalProperties:
+    type: object
+    additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

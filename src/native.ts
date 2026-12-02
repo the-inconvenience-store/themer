@@ -1,6 +1,7 @@
 import { stringify as stringifyYaml } from 'yaml'
 import { Diagnostic } from './diagnostic.ts'
 import { type Scalar, type Template } from './schema.ts'
+import { renderText } from './text.ts'
 
 export type NativeObject = { [name: string]: NativeValue }
 export type NativeValue = Scalar | NativeObject | NativeValue[]
@@ -86,7 +87,7 @@ function checkOutput(
 }
 
 const serializers: Record<
-  Template['renderer'],
+  Exclude<Template['renderer'], 'text'>,
   (fields: NativeObject, target: string) => string
 > = {
   'key-value': keyValue,
@@ -94,12 +95,12 @@ const serializers: Record<
   json: (fields) => `${JSON.stringify(fields, null, 2)}\n`,
   yaml: (fields) => stringifyYaml(fields),
   toml,
-  nvim,
 }
 
 export function render(template: Template, fields: NativeObject): string {
   const { target, renderer, validateOutput } = template
   if (validateOutput) checkOutput(target, fields, validateOutput)
+  if (renderer === 'text') return renderText(template.layout, fields, target)
   return serializers[renderer](fields, target)
 }
 
@@ -110,29 +111,4 @@ function toml(fields: NativeObject, target: string): string {
     const message = error instanceof Error ? error.message : String(error)
     throw new Diagnostic('OUTPUT_FORMAT', `${target}: ${message}`, { target })
   }
-}
-
-function nvim(highlights: NativeObject, target: string): string {
-  for (const [name, attrs] of Object.entries(highlights)) {
-    if (!attrs || typeof attrs !== 'object' || Array.isArray(attrs)) {
-      throw new Diagnostic(
-        'OUTPUT_FORMAT',
-        `${target} ${name}: expected a highlight attribute object`,
-        { target, field: name },
-      )
-    }
-  }
-  const json = JSON.stringify(highlights, null, 2)
-  // Lua long strings preserve JSON escapes; choose a delimiter not present in the data.
-  let delimiter = ''
-  while (json.includes(`]${delimiter}]`)) delimiter += '='
-  return `local highlights = vim.json.decode([${delimiter}[
-${json}
-]${delimiter}])
-vim.cmd.highlight("clear")
-vim.g.colors_name = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":t:r")
-for group, attrs in pairs(highlights) do
-  vim.api.nvim_set_hl(0, group, attrs)
-end
-`
 }

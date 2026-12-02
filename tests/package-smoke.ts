@@ -52,7 +52,9 @@ function verifyInstalled(
   const quickstart = execute('docs', 'quickstart')
   const extraTargets = [
     ['alacritty', 'colors.toml'],
+    ['btop', 'themer.theme'],
     ['eza', 'theme.yml'],
+    ['fzf', 'fzf.opts'],
     ['ghostty', 'themer'],
     ['helix', 'themer.toml'],
     ['herdr', 'theme.toml'],
@@ -61,6 +63,7 @@ function verifyInstalled(
     ['lazygit', 'config.yml'],
     ['nvim', 'themer.lua'],
     ['starship', 'starship.toml'],
+    ['tmux', 'themer.conf'],
     ['wezterm', 'themer.toml'],
     ['yazi', 'flavor.toml'],
     ['zed', 'themer.json'],

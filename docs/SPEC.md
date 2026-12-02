@@ -29,7 +29,7 @@ Start with reusable text, surface, border, accent, focus, selection, status, dif
 
 ## Template contract
 
-A template is a complete, versioned mapping to native output. It declares a target ID, renderer, and artifact basename. `fields` is a tree of objects and arrays with explicit bindings at the leaves. The `key-value` renderer accepts only flat output. `key-equals-value` writes scalars as `key = value` and a one-level map as repeated `key = subkey=value` lines. `json`, `yaml`, and `toml` serialize structured data; TOML does not support `null`. The `nvim` renderer takes a map of Neovim highlight group names to `nvim_set_hl` attributes and emits a loadable Lua colorscheme. This is an excerpt of a Kitty mapping:
+A template is a complete, versioned mapping to native output. It declares a target ID, renderer, and artifact basename. `fields` is a tree of objects and arrays with explicit bindings at the leaves. The `key-value` renderer accepts only flat output. `key-equals-value` writes scalars as `key = value` and a one-level map as repeated `key = subkey=value` lines. `json`, `yaml`, and `toml` serialize structured data; TOML does not support `null`. `text` writes a layout declared in the template. This is an excerpt of a Kitty mapping:
 
 ```yaml
 version: 1
@@ -47,6 +47,8 @@ Bindings use `{ token: <role>, fallback: [<role>, ...] }`, `{ literal: <scalar> 
 A token binding uses its first defined candidate, trying listed fallbacks in order. If no candidate exists, fail with the target, native field, and candidates. A broken token definition is an error, not a reason to try a fallback. To reset a field, use the native literal, such as `{ literal: "" }` for OMP terminal defaults or `{ literal: "none" }` for Kitty fields that accept it. Unlike a reset literal, `omit` writes no field. Themer does not execute template code or invoke target apps.
 
 Bundled templates work as-is with the starter palette. `template get` exports the entire bundled template, including any validation, not the active local copy. Local templates replace bundled templates; there is no merge layer. A new target that uses an existing renderer needs only a template.
+
+With `renderer: text`, supply `layout` as a string. Interpolate a single-line scalar with `{{/field}}`, JSON with `{{json:/field}}`, or Base64-encoded UTF-8 JSON with `{{base64-json:/field}}`. Paths are JSON Pointers, so `~1` addresses a literal `/`, `~0` a literal `~`, and `/items/0` the first array item. An empty pointer after an encoding prefix selects the whole resolved field tree. Missing fields or malformed expressions fail the build. Raw scalar substitution is not shell escaping; use output validation or an appropriate encoding when the destination has its own quoting rules. Layouts are emitted as text, never evaluated by Themer.
 
 See [native theme format research](research/NATIVE-THEMES.md) for upstream formats and version-specific verification routes.
 
@@ -95,7 +97,7 @@ Every command has offline `--help` with an example. Build and template discovery
 
 - **Documents** loads schemas and theme/template documents, owns YAML/JSON parsing and v1 validation, and resolves named inputs. The CLI publishes the same schemas used by the loader.
 - **Compiler** takes validated documents and returns native artifacts or diagnostics. It resolves a theme once per build, applies each template, and checks native constraints. It does not read files, write files, or depend on CrustJS.
-- **Native output** serializes text configuration, JSON, YAML, TOML, and Neovim highlight data. It applies any validation declared in the template before serialization. Bundled and local templates use the same compilation path.
+- **Native output** serializes data or interpolates a template-owned text layout. It applies any validation declared in the template before rendering. Bundled and local templates use the same compilation path.
 - **Artifact writer** preflights output destinations before writing and reports partial writes. CrustJS is the CLI adapter; it owns flags, presentation, and exit codes.
 
 ## Packaging

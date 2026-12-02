@@ -1,7 +1,14 @@
 version: 1
 target: nvim
-renderer: nvim
+renderer: text
 artifact: themer.lua
+layout: |
+  local highlights = vim.json.decode(vim.base64.decode("{{base64-json:}}"))
+  vim.cmd.highlight("clear")
+  vim.g.colors_name = vim.fn.fnamemodify(debug.getinfo(1, "S").source:sub(2), ":t:r")
+  for group, attrs in pairs(highlights) do
+    vim.api.nvim_set_hl(0, group, attrs)
+  end
 fields:
   Normal:
     fg: { token: text.primary }

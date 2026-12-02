@@ -11,7 +11,7 @@ const renderers = [
   'json',
   'toml',
   'yaml',
-  'nvim',
+  'text',
 ] as const
 const renderer = { enum: renderers }
 const scalar = {
@@ -84,8 +84,19 @@ export const templateSchema = {
       pattern: '^[a-zA-Z0-9]([a-zA-Z0-9._-]*[a-zA-Z0-9])?$',
     },
     fields: fieldMap,
+    layout: { type: 'string', minLength: 1 },
     validation: { anyOf: [{ type: 'object' }, { type: 'boolean' }] },
   },
+  anyOf: [
+    {
+      properties: { renderer: { const: 'text' }, layout: {} },
+      required: ['layout'],
+    },
+    {
+      properties: { renderer: { not: { const: 'text' } } },
+      not: { required: ['layout'], properties: { layout: {} } },
+    },
+  ],
   definitions: {
     node: {
       anyOf: [
@@ -121,11 +132,13 @@ export interface Theme {
   tokens: Record<string, string>
 }
 
-export interface Template {
+export type Template = {
   version: 1
   target: string
-  renderer: (typeof renderers)[number]
   artifact: string
   fields: Fields
   validateOutput?: ValidateFunction
-}
+} & (
+  | { renderer: 'text'; layout: string }
+  | { renderer: Exclude<(typeof renderers)[number], 'text'>; layout?: never }
+)

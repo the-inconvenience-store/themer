@@ -1,6 +1,6 @@
 # Native theme formats
 
-The versions below pin the source contracts and verification routes. They are not minimum-version claims. Themer's templates contain data only; the Neovim renderer wraps that data in the Lua calls Neovim needs to apply it. Themer does not install or activate any artifact.
+The versions below pin the source contracts and verification routes. They are not minimum-version claims. Neovim's template declares the Lua output layout; Themer emits it as text and never runs it. Themer does not install or activate any artifact.
 
 | Consumer | Source baseline | Generated file | Native activation |
 | --- | --- | --- | --- |
