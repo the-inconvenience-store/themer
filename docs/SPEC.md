@@ -1,0 +1,71 @@
+# Themer v1
+
+Themer compiles a shared color theme into native theme files for Kitty and Oh My Pi (OMP). It does not install or activate them. Users put the generated files where their apps expect them and follow each app's activation instructions. Yazi, Herdr, and editor targets are outside the first release.
+
+Use TypeScript on Node.js, distributed through npm for `npx` use. Implement the small color and reference resolver directly; do not depend on Style Dictionary. This spec supersedes the proposed install workflow in [IDEA.md](IDEA.md).
+
+## Theme contract
+
+Theme and template documents support YAML and equivalent JSON under the same versioned schemas. Generate YAML for editable scaffolds. Reject duplicate keys and unsupported document versions. YAML inputs are single, data-only documents: no tags, anchors, aliases, or merge keys. TOML is a possible native output format, not a Themer input format.
+
+```yaml
+version: 1
+name: charizard
+palette:
+  ember: '#F29C38'
+  cream: '#FFF0D4'
+  charcoal: '#1C1C1C'
+tokens:
+  accent.primary: '{palette.ember}'
+  text.primary: '{palette.cream}'
+  surface.default: '{palette.charcoal}'
+  selection.background: '{tokens.accent.primary}'
+  selection.foreground: '{palette.charcoal}'
+```
+
+This is an excerpt; `new` emits a starter that builds for both bundled targets. `palette` holds literal `#RRGGBB` colors. `tokens` holds colors or whole-value references of the form `{palette.<key>}` or `{tokens.<key>}`. Dotted token names are flat keys. Missing references and cycles fail with the reference chain. Unused custom tokens are valid. No app fields, target overrides, or install paths belong in a theme.
+
+Start with reusable text, surface, border, accent, focus, selection, status, and diff roles, plus the 16 independently editable ANSI slots under `terminal.ansi.{normal,bright}.*`. Seed them with aliases into a small palette. The starter vocabulary is not a closed schema or required checklist; only the selected templates determine which colors are needed. Use foreground/background pairs when both are independently meaningful. Keep app-specific fields such as `review.pending.foreground` in templates unless a theme author deliberately wants that role shared across apps. Add a `syntax.*` starter group when the first editor target ships. See [token research](TOKEN-RESEARCH.md) for candidate names and rationale.
+
+## Template contract
+
+A template is a complete, versioned mapping from native fields to token references, literal values, or explicit output actions. It declares a target ID, renderer, and artifact basename. For example, this is an excerpt of a Kitty mapping:
+
+```yaml
+version: 1
+target: kitty
+renderer: key-value
+artifact: charizard.conf
+fields:
+  foreground: { token: text.primary }
+  background: { token: surface.default }
+  cursor: { token: accent.primary, fallback: [text.primary] }
+```
+
+A token binding uses its first defined candidate, trying listed fallbacks in order. If no candidate exists, fail with the target, native field, and candidates. A broken token definition is an error, not a reason to try a fallback. An explicit `omit` action emits no field. An explicit `reset` action emits the target's native reset or inheritance value; reject it where unsupported. Templates cannot execute commands or load code.
+
+Ship complete Kitty and OMP recipes that work as-is. `template get` exports the bundled recipe, not the active local copy. Local templates replace bundled recipes; there is no merge or theme-specific override layer. Users can add targets that an existing renderer can express. Support key-value and JSON output first; generic renderers check that the output is well-formed, while bundled targets also enforce the native fields and values they support. Do not equate validation with loading or visual acceptance.
+
+## CLI and file lookup
+
+The Themer home is `$XDG_CONFIG_HOME/themer`, defaulting to `~/.config/themer`. Named themes resolve in `themes/`; named templates resolve in `templates/`, falling back to a bundled recipe only if no local file exists. A name present as both YAML and JSON is ambiguous and fails. Absolute paths and explicit relative paths such as `./themes/charizard.yaml` bypass lookup. There is no implicit current-directory discovery. Explicit paths are sufficient to build without a Themer home.
+
+| Command | Contract |
+| --- | --- |
+| `themer new charizard` | Write an editable starter to `themes/charizard.yaml` under the Themer home. `--out <file>` writes elsewhere. Refuse an existing file. |
+| `themer template list` | List available targets and whether each resolves to a local or bundled recipe. |
+| `themer template get kitty` | Copy the bundled template to `templates/kitty.yaml` under the Themer home. `--out <file>` writes elsewhere. Refuse an existing file. |
+| `themer build <theme> --target <name-or-path> --out <directory>` | Resolve a named theme or theme path. Require at least one `--target`; repeat the flag to build several. Render and validate all selected targets before writing. |
+| `themer docs quickstart` | Offline walkthrough: create a theme, export and edit a template, build into a review directory, then install manually. |
+| `themer schema theme` / `themer schema template` | Print the versioned JSON Schema used for the corresponding YAML or JSON document. |
+
+`build` writes to `<out>/<target-id>/<artifact>` using safe path segments. Reject duplicate destinations and refuse to overwrite existing artifacts unless `--overwrite` is explicit. A validation failure writes no artifacts; a later filesystem failure must report which files were written. Equal inputs and template versions produce byte-identical artifacts. Themer never discovers app config destinations, invokes an app, or edits unrelated files. There is no `apply` command.
+
+Every command has offline `--help` with an example. Build and template discovery support `--json` with a versioned result, stable diagnostic codes, target IDs, and relevant paths. In JSON mode stdout contains only the result. Document exit codes and which validation ran; never prompt. No MCP server.
+
+## Implementation order
+
+1. Implement the theme schemas, YAML/JSON loading, and reference resolution. Prove both encodings resolve identically and that cycles, duplicate keys, and broken references fail clearly.
+2. Wire Kitty and OMP end to end. Verify both native outputs against supported app versions. Export and edit the Kitty template, then show that only the Kitty artifact changes. Cover a minimal custom target using a generic renderer.
+3. Finish file lookup, deterministic output, and overwrite rules. Test named and explicit paths, invalid multi-target input writing nothing, and partial filesystem failure reporting.
+4. Ship the offline docs, schemas, and JSON result contract. Run the quickstart from a clean temporary home using only the CLI's documentation.
