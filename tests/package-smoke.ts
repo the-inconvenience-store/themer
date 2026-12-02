@@ -52,10 +52,13 @@ function verifyInstalled(
   const quickstart = execute('docs', 'quickstart')
   const extraTargets = [
     ['alacritty', 'colors.toml'],
+    ['eza', 'theme.yml'],
     ['ghostty', 'themer'],
     ['helix', 'themer.toml'],
     ['herdr', 'theme.toml'],
     ['hermes', 'themer.yaml'],
+    ['k9s', 'themer.yaml'],
+    ['lazygit', 'config.yml'],
     ['nvim', 'themer.lua'],
     ['starship', 'starship.toml'],
     ['wezterm', 'themer.toml'],

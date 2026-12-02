@@ -1,0 +1,121 @@
+version: 1
+target: eza
+renderer: yaml
+artifact: theme.yml
+fields:
+  filekinds:
+    normal:
+      foreground: { token: text.primary }
+    directory:
+      foreground: { token: accent.primary, fallback: [text.primary] }
+    symlink:
+      foreground:
+        {
+          token: status.info.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+    executable:
+      foreground:
+        {
+          token: status.success.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+  file_type:
+    image:
+      foreground:
+        {
+          token: terminal.ansi.normal.magenta,
+          fallback: [accent.primary, text.primary],
+        }
+    document:
+      foreground:
+        {
+          token: terminal.ansi.normal.cyan,
+          fallback: [status.info.foreground, text.primary],
+        }
+    compressed:
+      foreground:
+        {
+          token: status.warning.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+    source:
+      foreground:
+        {
+          token: syntax.function.foreground,
+          fallback: [status.info.foreground, text.primary],
+        }
+  git:
+    new:
+      foreground:
+        {
+          token: diff.added.foreground,
+          fallback: [status.success.foreground, text.primary],
+        }
+    modified:
+      foreground:
+        {
+          token: status.warning.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+    deleted:
+      foreground:
+        {
+          token: diff.removed.foreground,
+          fallback: [status.error.foreground, text.primary],
+        }
+    renamed:
+      foreground:
+        {
+          token: status.info.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+    ignored:
+      foreground: { token: text.muted, fallback: [text.primary] }
+    conflicted:
+      foreground:
+        {
+          token: status.error.foreground,
+          fallback: [diff.removed.foreground, text.primary],
+        }
+  header:
+    foreground: { token: accent.primary, fallback: [text.primary] }
+  date:
+    foreground: { token: text.muted, fallback: [text.primary] }
+  punctuation:
+    foreground: { token: text.muted, fallback: [text.primary] }
+  broken_symlink:
+    foreground:
+      {
+        token: status.error.foreground,
+        fallback: [diff.removed.foreground, text.primary],
+      }
+validation:
+  type: object
+  required: [filekinds]
+  additionalProperties: false
+  properties:
+    filekinds:
+      type: object
+      propertyNames: { enum: [normal, directory, symlink, executable] }
+      additionalProperties: { $ref: '#/definitions/style' }
+    file_type:
+      type: object
+      propertyNames: { enum: [image, document, compressed, source] }
+      additionalProperties: { $ref: '#/definitions/style' }
+    git:
+      type: object
+      propertyNames:
+        { enum: [new, modified, deleted, renamed, ignored, conflicted] }
+      additionalProperties: { $ref: '#/definitions/style' }
+    header: { $ref: '#/definitions/style' }
+    date: { $ref: '#/definitions/style' }
+    punctuation: { $ref: '#/definitions/style' }
+    broken_symlink: { $ref: '#/definitions/style' }
+  definitions:
+    style:
+      type: object
+      required: [foreground]
+      additionalProperties: false
+      properties:
+        foreground: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

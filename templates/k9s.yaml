@@ -1,0 +1,160 @@
+version: 1
+target: k9s
+renderer: yaml
+artifact: themer.yaml
+fields:
+  k9s:
+    body:
+      fgColor: { token: text.primary }
+      bgColor: { token: surface.default }
+      logoColor: { token: accent.primary, fallback: [text.primary] }
+      logoColorWarn:
+        {
+          token: status.warning.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+      logoColorError:
+        {
+          token: status.error.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+    prompt:
+      fgColor: { token: text.primary }
+      bgColor: { token: surface.raised, fallback: [surface.default] }
+      suggestColor: { token: accent.primary, fallback: [text.primary] }
+    info:
+      fgColor:
+        {
+          token: status.info.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+      sectionColor: { token: text.muted, fallback: [text.primary] }
+    frame:
+      border:
+        fgColor: { token: border.default, fallback: [text.muted, text.primary] }
+        focusColor:
+          { token: focus.ring, fallback: [accent.primary, text.primary] }
+      menu:
+        fgColor: { token: text.primary }
+        keyColor: { token: accent.primary, fallback: [text.primary] }
+        numKeyColor:
+          {
+            token: status.info.foreground,
+            fallback: [accent.primary, text.primary],
+          }
+      crumbs:
+        fgColor: { token: text.primary }
+        bgColor: { token: surface.raised, fallback: [surface.default] }
+        activeColor: { token: accent.primary, fallback: [text.primary] }
+      status:
+        newColor:
+          {
+            token: status.info.foreground,
+            fallback: [accent.primary, text.primary],
+          }
+        addColor:
+          {
+            token: diff.added.foreground,
+            fallback: [status.success.foreground, text.primary],
+          }
+        modifyColor:
+          {
+            token: status.warning.foreground,
+            fallback: [accent.primary, text.primary],
+          }
+        pendingColor:
+          {
+            token: status.warning.foreground,
+            fallback: [accent.primary, text.primary],
+          }
+        errorColor:
+          {
+            token: status.error.foreground,
+            fallback: [diff.removed.foreground, text.primary],
+          }
+        highlightColor: { token: accent.primary, fallback: [text.primary] }
+        killColor:
+          {
+            token: diff.removed.foreground,
+            fallback: [status.error.foreground, text.primary],
+          }
+        completedColor:
+          {
+            token: status.success.foreground,
+            fallback: [text.muted, text.primary],
+          }
+      title:
+        fgColor: { token: text.primary }
+        bgColor: { token: surface.default }
+        highlightColor: { token: accent.primary, fallback: [text.primary] }
+        filterColor:
+          {
+            token: status.info.foreground,
+            fallback: [accent.primary, text.primary],
+          }
+    views:
+      table:
+        fgColor: { token: text.primary }
+        bgColor: { token: surface.default }
+        cursorFgColor: { token: selection.foreground, fallback: [text.primary] }
+        cursorBgColor:
+          {
+            token: selection.background,
+            fallback: [surface.raised, surface.default],
+          }
+        header:
+          fgColor: { token: accent.primary, fallback: [text.primary] }
+          bgColor: { token: surface.raised, fallback: [surface.default] }
+          sorterColor:
+            {
+              token: status.info.foreground,
+              fallback: [accent.primary, text.primary],
+            }
+      yaml:
+        keyColor:
+          {
+            token: syntax.keyword.foreground,
+            fallback: [accent.primary, text.primary],
+          }
+        colonColor: { token: text.muted, fallback: [text.primary] }
+        valueColor:
+          { token: syntax.string.foreground, fallback: [text.primary] }
+      logs:
+        fgColor: { token: text.primary }
+        bgColor: { token: surface.default }
+validation:
+  type: object
+  required: [k9s]
+  additionalProperties: false
+  properties:
+    k9s:
+      type: object
+      required: [body, frame, views]
+      additionalProperties: false
+      properties:
+        body: { $ref: '#/definitions/colors' }
+        prompt: { $ref: '#/definitions/colors' }
+        info: { $ref: '#/definitions/colors' }
+        frame:
+          type: object
+          propertyNames: { enum: [border, menu, crumbs, status, title] }
+          additionalProperties: { $ref: '#/definitions/colors' }
+        views:
+          type: object
+          additionalProperties: false
+          properties:
+            table:
+              type: object
+              patternProperties:
+                '^\w+Color$': { $ref: '#/definitions/color' }
+              additionalProperties: false
+              properties:
+                header: { $ref: '#/definitions/colors' }
+            yaml: { $ref: '#/definitions/colors' }
+            logs: { $ref: '#/definitions/colors' }
+  definitions:
+    color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+    colors:
+      type: object
+      propertyNames: { pattern: '^\w+Color(?:Warn|Error)?$' }
+      additionalProperties: { $ref: '#/definitions/color' }

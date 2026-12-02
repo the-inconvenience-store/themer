@@ -51,6 +51,9 @@ Review the generated files before installing them. Themer does not edit app conf
 - **Alacritty:** Add the absolute path to `preview/alacritty/colors.toml` to the `import` array under `[general]` in `alacritty.toml`. Existing `[colors]` entries in your main config take precedence.
 - **WezTerm:** Copy `preview/wezterm/themer.toml` into `colors/` in your [WezTerm config directory](https://wezterm.org/config/appearance.html). Set `config.color_scheme = 'Themer'` in your Lua config.
 - **Zed:** Copy `preview/zed/themer.json` into `themes/` in your [Zed config directory](https://zed.dev/docs/themes). Reopen Zed and choose your theme name (for example, `twilight`) from the Theme Selector. The bundled mapping declares a dark theme; export it and change `appearance` for a light palette.
+- **LazyGit:** Pass `--use-config-file="/absolute/path/to/preview/lazygit/config.yml"`. To keep a base config, pass a comma-separated list with the theme last. `lazygit --print-config-dir` shows the default location.
+- **eza:** Put `preview/eza/theme.yml` in your eza config directory (or a directory named by `EZA_CONFIG_DIR`) as `theme.yml`. Keep color output enabled and unset `EZA_COLORS` if it overrides the settings you want.
+- **K9s:** Copy `preview/k9s/themer.yaml` to the skins directory reported by `k9s info`. Launch with `K9S_SKIN=themer`, or set `k9s.ui.skin: themer` in your config.
 
 Build any of these previews by replacing the `--target` flags in step 2 with the lookup names from `themer template list`.
 

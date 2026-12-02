@@ -1,0 +1,88 @@
+version: 1
+target: lazygit
+renderer: yaml
+artifact: config.yml
+fields:
+  gui:
+    theme:
+      activeBorderColor:
+        - { token: focus.ring, fallback: [accent.primary, text.primary] }
+        - { literal: bold }
+      inactiveBorderColor:
+        - { token: border.default, fallback: [text.muted, text.primary] }
+      searchingActiveBorderColor:
+        - {
+            token: status.info.foreground,
+            fallback: [focus.ring, accent.primary, text.primary],
+          }
+        - { literal: bold }
+      optionsTextColor:
+        - { token: accent.primary, fallback: [text.primary] }
+      selectedLineBgColor:
+        - {
+            token: selection.background,
+            fallback: [surface.raised, surface.default],
+          }
+      inactiveViewSelectedLineBgColor:
+        - { token: surface.raised, fallback: [surface.default] }
+      cherryPickedCommitFgColor:
+        - { token: selection.foreground, fallback: [text.primary] }
+      cherryPickedCommitBgColor:
+        - {
+            token: selection.background,
+            fallback: [surface.raised, surface.default],
+          }
+      markedBaseCommitFgColor:
+        - {
+            token: status.warning.foreground,
+            fallback: [accent.primary, text.primary],
+          }
+      markedBaseCommitBgColor:
+        - { token: surface.raised, fallback: [surface.default] }
+      unstagedChangesColor:
+        - {
+            token: status.error.foreground,
+            fallback: [diff.removed.foreground, text.primary],
+          }
+      defaultFgColor:
+        - { token: text.primary }
+validation:
+  type: object
+  required: [gui]
+  additionalProperties: false
+  properties:
+    gui:
+      type: object
+      required: [theme]
+      additionalProperties: false
+      properties:
+        theme:
+          type: object
+          propertyNames:
+            enum:
+              - activeBorderColor
+              - inactiveBorderColor
+              - searchingActiveBorderColor
+              - optionsTextColor
+              - selectedLineBgColor
+              - inactiveViewSelectedLineBgColor
+              - cherryPickedCommitFgColor
+              - cherryPickedCommitBgColor
+              - markedBaseCommitFgColor
+              - markedBaseCommitBgColor
+              - unstagedChangesColor
+              - defaultFgColor
+          additionalProperties:
+            anyOf:
+              - type: array
+                minItems: 1
+                maxItems: 1
+                items: { $ref: '#/definitions/color' }
+              - type: array
+                minItems: 2
+                additionalItems: false
+                items:
+                  - { $ref: '#/definitions/color' }
+                  - { const: bold }
+  definitions:
+    color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
