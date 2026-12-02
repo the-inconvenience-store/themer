@@ -1,14 +1,38 @@
 import { Crust } from '@crustjs/core'
 import { help } from '@crustjs/extensions'
 import { compile } from './compiler.ts'
-import { loadTargets, loadTheme } from './documents.ts'
+import { listTemplates, loadTargets, loadTheme } from './documents.ts'
 import { writeArtifacts } from './writer.ts'
-import { exportTemplate } from './workspace.ts'
+import { createTheme, exportTemplate } from './workspace.ts'
 
 const app = new Crust('themer', {
   description: 'Compile semantic colors into native theme files.',
 })
   .extend(help())
+  .command(
+    'new',
+    {
+      description:
+        'Create an editable starter theme. Example: themer new twilight',
+    },
+    (command) =>
+      command
+        .args({
+          name: 'name',
+          type: 'string',
+          required: true,
+          description: 'Theme name',
+        })
+        .flags({
+          out: {
+            type: 'string',
+            description: 'Destination YAML file; defaults to the Themer home',
+          },
+        })
+        .action(async ({ args, flags, stdout }) => {
+          stdout(await createTheme(args.name, flags.out))
+        }),
+  )
   .command(
     'build',
     {
@@ -59,30 +83,56 @@ const app = new Crust('themer', {
       description: 'Manage target mappings. Example: themer template get kitty',
     },
     (command) =>
-      command.command(
-        'get',
-        {
-          description:
-            'Copy a bundled template. Example: themer template get kitty --out ./kitty.yaml',
-        },
-        (get) =>
-          get
-            .args({
-              name: 'name',
-              type: 'string',
-              required: true,
-              description: 'Bundled template name',
-            })
-            .flags({
-              out: {
+      command
+        .command(
+          'get',
+          {
+            description:
+              'Copy a bundled template. Example: themer template get kitty --out ./kitty.yaml',
+          },
+          (get) =>
+            get
+              .args({
+                name: 'name',
                 type: 'string',
-                description: 'Destination file; defaults to the Themer home',
-              },
-            })
-            .action(async ({ args, flags, stdout }) => {
-              stdout(await exportTemplate(args.name, flags.out))
-            }),
-      ),
+                required: true,
+                description: 'Bundled template name',
+              })
+              .flags({
+                out: {
+                  type: 'string',
+                  description: 'Destination file; defaults to the Themer home',
+                },
+              })
+              .action(async ({ args, flags, stdout }) => {
+                stdout(await exportTemplate(args.name, flags.out))
+              }),
+        )
+        .command(
+          'list',
+          {
+            description:
+              'List active templates. Example: themer template list --json',
+          },
+          (list) =>
+            list
+              .flags({
+                json: {
+                  type: 'boolean',
+                  description: 'Print a versioned JSON result',
+                },
+              })
+              .action(async ({ flags, stdout }) => {
+                const templates = await listTemplates()
+                if (flags.json) {
+                  stdout(JSON.stringify({ version: 1, templates }))
+                  return
+                }
+                for (const { name, source, target, path } of templates) {
+                  stdout(`${name}\t${source}\t${target}\t${path}`)
+                }
+              }),
+        ),
   )
 
 await app.execute()

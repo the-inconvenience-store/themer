@@ -12,7 +12,7 @@ import {
   outputContractSchema,
   templateSchema,
 } from './schema.ts'
-import { resolveDocument } from './workspace.ts'
+import { listTemplateLocations, resolveDocument } from './workspace.ts'
 
 const ajv = new Ajv({ ownProperties: true, allowUnionTypes: true })
 const validateTheme = ajv.compile<Theme>(themeSchema)
@@ -75,6 +75,16 @@ async function load<T>(
 
 export async function loadTheme(input: string) {
   return load(await resolveDocument(input, 'themes'), validateTheme)
+}
+
+export async function listTemplates() {
+  const locations = await listTemplateLocations()
+  return Promise.all(
+    locations.map(async ({ name, path, source }) => {
+      const { target } = await load(path, validateTemplate)
+      return { name, path, source, target }
+    }),
+  )
 }
 
 async function loadContract(

@@ -243,3 +243,136 @@ test('a malformed local template is never replaced with the bundled mapping', ()
   expect(result.stderr.toString()).toContain('DOCUMENT_SCHEMA')
   expect(existsSync(join(dir, 'out'))).toBe(false)
 })
+
+test('new writes an editable theme that builds both bundled targets by name', async () => {
+  const dir = workspace()
+  const created = run(dir, ['new', 'twilight'])
+  const path = join(dir, 'config/themer/themes/twilight.yaml')
+
+  expect(created.stderr.toString()).toBe('')
+  expect(created.exitCode).toBe(0)
+  expect(created.stdout.toString().trim()).toBe(path)
+  expect(await Bun.file(path).text()).toContain('name: twilight\n')
+
+  const built = run(dir, [
+    'build',
+    'twilight',
+    '--target',
+    'kitty',
+    '--target',
+    'omp',
+    '--out',
+    'out',
+  ])
+  expect(built.stderr.toString()).toBe('')
+  expect(built.exitCode).toBe(0)
+  const omp: unknown = JSON.parse(
+    await Bun.file(join(dir, 'out/omp/theme.json')).text(),
+  )
+  expect(omp).toMatchObject({ name: 'twilight', colors: { accent: '#C099E4' } })
+  expect(await Bun.file(join(dir, 'out/kitty/theme.conf')).text()).toContain(
+    'color9 #FFA09D\n',
+  )
+})
+
+test('new --out writes only to the requested file and never replaces it', async () => {
+  const dir = workspace()
+  const path = join(dir, 'scratch/42.yaml')
+  const created = run(dir, ['new', '42', '--out', './scratch/42.yaml'])
+
+  expect(created.stderr.toString()).toBe('')
+  expect(created.exitCode).toBe(0)
+  expect(existsSync(join(dir, 'config'))).toBe(false)
+  const build = run(dir, [
+    'build',
+    './scratch/42.yaml',
+    '--target',
+    'omp',
+    '--out',
+    'out',
+  ])
+  expect(build.stderr.toString()).toBe('')
+  expect(build.exitCode).toBe(0)
+  const omp: unknown = JSON.parse(
+    await Bun.file(join(dir, 'out/omp/theme.json')).text(),
+  )
+  expect(omp).toMatchObject({ name: '42' })
+  writeFileSync(path, 'edited by the user')
+
+  const repeat = run(dir, ['new', '42', '--out', './scratch/42.yaml'])
+  expect(repeat.exitCode).toBe(1)
+  expect(repeat.stderr.toString()).toContain('OUTPUT_EXISTS')
+  expect(await Bun.file(path).text()).toBe('edited by the user')
+})
+
+test('new refuses to introduce an ambiguous named theme', async () => {
+  const dir = workspace()
+  const path = join(dir, 'config/themer/themes/twilight.json')
+  input(path, '{}')
+
+  const result = run(dir, ['new', 'twilight'])
+
+  expect(result.exitCode).toBe(1)
+  expect(result.stderr.toString()).toContain('OUTPUT_EXISTS')
+  expect(await Bun.file(path).text()).toBe('{}')
+  expect(existsSync(join(dirname(path), 'twilight.yaml'))).toBe(false)
+})
+
+test('template list shows active local overrides and bundled defaults by lookup name', () => {
+  const dir = workspace()
+  const local = join(dir, 'config/themer/templates')
+  input(join(local, 'kitty.yml'), localKitty)
+  input(
+    join(local, 'custom.json'),
+    JSON.stringify({
+      version: 1,
+      target: 'editor',
+      renderer: 'json',
+      artifact: 'theme.json',
+      fields: { foreground: { token: 'text.primary' } },
+    }),
+  )
+  input(join(local, 'README.txt'), 'ignored')
+
+  const result = run(dir, ['template', 'list', '--json'])
+
+  expect(result.stderr.toString()).toBe('')
+  expect(result.exitCode).toBe(0)
+  const listing: unknown = JSON.parse(result.stdout.toString())
+  expect(listing).toEqual({
+    version: 1,
+    templates: [
+      {
+        name: 'custom',
+        target: 'editor',
+        source: 'local',
+        path: join(local, 'custom.json'),
+      },
+      {
+        name: 'kitty',
+        target: 'kitty',
+        source: 'local',
+        path: join(local, 'kitty.yml'),
+      },
+      {
+        name: 'omp',
+        target: 'omp',
+        source: 'bundled',
+        path: join(import.meta.dir, '../templates/omp.yaml'),
+      },
+    ],
+  })
+})
+
+test('template list refuses to advertise an ambiguous override as active', () => {
+  const dir = workspace()
+  const local = join(dir, 'config/themer/templates')
+  input(join(local, 'kitty.yaml'), localKitty)
+  input(join(local, 'kitty.json'), '{}')
+
+  const result = run(dir, ['template', 'list'])
+
+  expect(result.exitCode).toBe(1)
+  expect(result.stdout.toString()).toBe('')
+  expect(result.stderr.toString()).toContain('DOCUMENT_AMBIGUOUS')
+})
