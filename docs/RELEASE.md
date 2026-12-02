@@ -5,9 +5,10 @@ Use this checklist from the release commit. Building, packing, testing, and `cru
 ## 1. Decide what to ship
 
 - [ ] Confirm the staged npm packages carry the [MIT license](../LICENSE). Keep the root source package `private: true`; Crust stages separate npm packages.
-- [ ] Confirm that the npm account can publish `@the-inconvenience-store/themer` and the selected platform packages. For a public scoped release, set `publishConfig.access` to `public` in `package.json` before building.
+- [ ] Confirm npm publish access to `@the-inconvenience-store` and check `publishConfig.access: public` in both staged package manifests.
 - [ ] Choose a new `package.json` version and confirm it is unused for the launcher and each selected platform package. If resuming a partial publish, use the unchanged staged packages from the same release instead of bumping or replacing the version.
 - [ ] List only platforms that pass the package smoke test. Apple Silicon macOS is verified; Linux and Intel Mac are not yet verified. Treat Linux glibc and musl as separate targets.
+- [ ] After setting the release version, run `bun run changelog`, review `CHANGELOG.md`, and commit it with the release changes. The generator rebuilds the file from Conventional Commits and `v<version>` Git tags. Use `bun run changelog --stdout` to preview without writing.
 
 ## 2. Verify the release
 
@@ -61,4 +62,4 @@ The smoke test packs and installs the staged npm launcher and platform package o
 
 The command should report the released version and print the quickstart.
 
-- [ ] Tag the verified release commit and record the version, supported platforms, and install command in the release notes.
+- [ ] Tag the verified release commit `v<version>` (for example, `v0.1.0`). Use that version’s entry in `CHANGELOG.md` for the release notes and add the verified platforms and install command.

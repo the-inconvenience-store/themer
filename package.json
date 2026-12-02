@@ -4,12 +4,20 @@
   "private": true,
   "description": "Compile semantic colors into native theme files.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/the-inconvenience-store/themer.git"
+  },
   "bin": {
     "themer": "src/cli.ts"
   },
   "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build": "crust build",
+    "changelog": "conventional-changelog --preset conventionalcommits --tag-prefix v --release-count 0",
     "package:smoke": "bun tests/package-smoke.ts",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
@@ -27,6 +35,8 @@
     "@commitlint/config-conventional": "21.3.0",
     "@crustjs/crust": "0.6.1",
     "@types/bun": "1.4.5",
+    "conventional-changelog": "8.1.3",
+    "conventional-changelog-conventionalcommits": "10.4.1",
     "lint-staged": "17.6.3",
     "oxfmt": "0.81.0",
     "oxlint": "1.96.0",
