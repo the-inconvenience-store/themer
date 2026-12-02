@@ -37,3 +37,7 @@ Run `docs quickstart` for manual installation steps. For scripts and agents, `te
 ## Release development
 
 The local package smoke test is verified on Apple Silicon macOS. See the [release checklist](https://github.com/the-inconvenience-store/themer/blob/main/docs/RELEASE.md) for packaging, platform verification, and npm publication.
+
+## License
+
+[MIT](LICENSE).

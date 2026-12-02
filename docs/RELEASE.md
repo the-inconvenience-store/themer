@@ -4,7 +4,7 @@ Use this checklist from the release commit. Building, packing, testing, and `cru
 
 ## 1. Decide what to ship
 
-- [ ] Choose a license and add its text and SPDX identifier before publishing. Keep the root source package `private: true`; Crust stages separate npm packages.
+- [ ] Confirm the staged npm packages carry the [MIT license](../LICENSE). Keep the root source package `private: true`; Crust stages separate npm packages.
 - [ ] Confirm that the npm account can publish `@the-inconvenience-store/themer` and the selected platform packages. For a public scoped release, set `publishConfig.access` to `public` in `package.json` before building.
 - [ ] Choose a new `package.json` version and confirm it is unused for the launcher and each selected platform package. If resuming a partial publish, use the unchanged staged packages from the same release instead of bumping or replacing the version.
 - [ ] List only platforms that pass the package smoke test. Apple Silicon macOS is verified; Linux and Intel Mac are not yet verified. Treat Linux glibc and musl as separate targets.
