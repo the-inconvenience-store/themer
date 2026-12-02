@@ -2,7 +2,7 @@
 
 Themer compiles a shared color theme into native theme files for Kitty and Oh My Pi (OMP). It does not install or activate them. Users put the generated files where their apps expect them and follow each app's activation instructions. Yazi, Herdr, and editor targets are outside the first release.
 
-Use TypeScript on Node.js, distributed through npm for `npx` use. Implement the small color and reference resolver directly; do not depend on Style Dictionary. This spec supersedes the proposed install workflow in [IDEA.md](IDEA.md).
+Use TypeScript on Bun with CrustJS for the CLI. Distribution through npm for `npx` use remains a goal; packaging is not part of the bootstrap. Implement the small color and reference resolver directly; do not depend on Style Dictionary. This spec supersedes the proposed install workflow in [IDEA.md](IDEA.md).
 
 ## Theme contract
 
@@ -25,7 +25,7 @@ tokens:
 
 This is an excerpt; `new` emits a starter that builds for both bundled targets. `palette` holds literal `#RRGGBB` colors. `tokens` holds colors or whole-value references of the form `{palette.<key>}` or `{tokens.<key>}`. Dotted token names are flat keys. Missing references and cycles fail with the reference chain. Unused custom tokens are valid. No app fields, target overrides, or install paths belong in a theme.
 
-Start with reusable text, surface, border, accent, focus, selection, status, and diff roles, plus the 16 independently editable ANSI slots under `terminal.ansi.{normal,bright}.*`. Seed them with aliases into a small palette. The starter vocabulary is not a closed schema or required checklist; only the selected templates determine which colors are needed. Use foreground/background pairs when both are independently meaningful. Keep app-specific fields such as `review.pending.foreground` in templates unless a theme author deliberately wants that role shared across apps. Add a `syntax.*` starter group when the first editor target ships. See [token research](TOKEN-RESEARCH.md) for candidate names and rationale.
+Start with reusable text, surface, border, accent, focus, selection, status, and diff roles, plus the 16 independently editable ANSI slots under `terminal.ansi.{normal,bright}.*`. Seed them with aliases into a small palette. The starter vocabulary is not a closed schema or required checklist; only the selected templates determine which colors are needed. Use foreground/background pairs when both are independently meaningful. Keep app-specific fields such as `review.pending.foreground` in templates unless a theme author deliberately wants that role shared across apps. Add a `syntax.*` starter group when the first editor target ships. See [token research](research/TOKEN-RESEARCH.md) for candidate names and rationale.
 
 ## Template contract
 

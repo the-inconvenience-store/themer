@@ -1,0 +1,4 @@
+{
+  "*.{js,cjs,mjs,jsx,ts,cts,mts,tsx}": ["oxlint --", "oxfmt --check --"],
+  "*.{json,jsonc,yaml,yml,toml}": "oxfmt --check --"
+}

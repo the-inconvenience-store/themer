@@ -1,0 +1,26 @@
+{
+  "name": "themer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "format": "oxfmt --write",
+    "format:check": "oxfmt --check",
+    "lint": "oxlint --type-aware --no-error-on-unmatched-pattern",
+    "typecheck": "if [ -d src ] || [ -d tests ]; then tsc --noEmit; else echo 'No TypeScript source to check yet'; fi"
+  },
+  "dependencies": {
+    "@crustjs/core": "0.6.1",
+    "@crustjs/extensions": "0.6.1"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "21.3.0",
+    "@commitlint/config-conventional": "21.3.0",
+    "@types/bun": "1.4.5",
+    "lint-staged": "17.6.3",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.96.0",
+    "oxlint-tsgolint": "7.0.2009",
+    "typescript": "7.0.2"
+  },
+  "packageManager": "bun@1.4.4"
+}
