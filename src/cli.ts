@@ -2,8 +2,11 @@ import { Crust } from '@crustjs/core'
 import { help } from '@crustjs/extensions'
 import { compile } from './compiler.ts'
 import { listTemplates, loadTargets, loadTheme } from './documents.ts'
+import { templateSchema, themeSchema } from './schema.ts'
 import { writeArtifacts } from './writer.ts'
 import { createTheme, exportTemplate } from './workspace.ts'
+
+const quickstart = new URL('../docs/quickstart.md', import.meta.url)
 
 const app = new Crust('themer', {
   description: 'Compile semantic colors into native theme files.',
@@ -132,6 +135,52 @@ const app = new Crust('themer', {
                   stdout(`${name}\t${source}\t${target}\t${path}`)
                 }
               }),
+        ),
+  )
+  .command(
+    'docs',
+    {
+      description:
+        'Read offline documentation. Example: themer docs quickstart',
+    },
+    (command) =>
+      command.command(
+        'quickstart',
+        {
+          description:
+            'Create a theme and preview it. Example: themer docs quickstart',
+        },
+        (guide) =>
+          guide.action(async ({ stdout }) => {
+            stdout((await Bun.file(quickstart).text()).trimEnd())
+          }),
+      ),
+  )
+  .command(
+    'schema',
+    { description: 'Print input JSON Schema. Example: themer schema theme' },
+    (command) =>
+      command
+        .command(
+          'theme',
+          {
+            description: 'Print the theme schema. Example: themer schema theme',
+          },
+          (theme) =>
+            theme.action(({ stdout }) => {
+              stdout(JSON.stringify(themeSchema, null, 2))
+            }),
+        )
+        .command(
+          'template',
+          {
+            description:
+              'Print the template schema. Example: themer schema template',
+          },
+          (template) =>
+            template.action(({ stdout }) => {
+              stdout(JSON.stringify(templateSchema, null, 2))
+            }),
         ),
   )
 

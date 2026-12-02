@@ -6,9 +6,19 @@ const color = { type: 'string', pattern: colorPattern }
 const role = { type: 'string', pattern: rolePattern }
 const version = { const: 1 }
 const renderer = { enum: ['key-value', 'json'] }
-const scalar = { type: ['string', 'number', 'boolean', 'null'] }
+const scalar = {
+  anyOf: [
+    { type: 'string' },
+    { type: 'number' },
+    { type: 'boolean' },
+    { type: 'null' },
+  ],
+}
+const draft = 'http://json-schema.org/draft-07/schema#'
 
 export const themeSchema = {
+  $schema: draft,
+  title: 'Themer theme v1',
   type: 'object',
   required: ['version', 'name', 'palette', 'tokens'],
   additionalProperties: false,
@@ -48,10 +58,12 @@ function binding(properties: Record<string, object>, required: string) {
 
 const fieldMap = {
   type: 'object',
-  additionalProperties: { $ref: '#/$defs/node' },
+  additionalProperties: { $ref: '#/definitions/node' },
 }
 
 export const templateSchema = {
+  $schema: draft,
+  title: 'Themer template v1',
   type: 'object',
   required: ['version', 'target', 'renderer', 'artifact', 'fields'],
   additionalProperties: false,
@@ -64,9 +76,9 @@ export const templateSchema = {
       pattern: '^[a-zA-Z0-9]([a-zA-Z0-9._-]*[a-zA-Z0-9])?$',
     },
     fields: fieldMap,
-    validation: { type: ['object', 'boolean'] },
+    validation: { anyOf: [{ type: 'object' }, { type: 'boolean' }] },
   },
-  $defs: {
+  definitions: {
     node: {
       anyOf: [
         binding(
@@ -77,7 +89,7 @@ export const templateSchema = {
         binding({ metadata: { const: 'name' } }, 'metadata'),
         binding({ action: { const: 'omit' } }, 'action'),
         fieldMap,
-        { type: 'array', items: { $ref: '#/$defs/node' } },
+        { type: 'array', items: { $ref: '#/definitions/node' } },
       ],
     },
   },

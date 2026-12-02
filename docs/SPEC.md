@@ -72,8 +72,8 @@ The Themer home is `$XDG_CONFIG_HOME/themer`, defaulting to `~/.config/themer` w
 | `themer template list [--json]` | List active templates by lookup name, showing the target ID, path, and whether the recipe is local or bundled. Local templates replace bundled entries of the same name. Ambiguous or invalid entries fail with a diagnostic rather than presenting an unusable template as active. |
 | `themer template get kitty` | Copy the bundled YAML recipe to `templates/kitty.yaml` under the Themer home. `--out <file>` writes a separate copy. Refuse an existing destination; the default also refuses if a local YAML or JSON template already uses that name. |
 | `themer build <theme> --target <name-or-path> --out <directory>` | Resolve a named theme or theme path. Require at least one `--target`; repeat the flag to build several. Render and validate all selected targets before writing. |
-| `themer docs quickstart` | Offline walkthrough: create a theme, export and edit a template, build into a review directory, then install manually. |
-| `themer schema theme` / `themer schema template` | Print the versioned JSON Schema used for the corresponding YAML or JSON document. |
+| `themer docs quickstart` | Print the [offline walkthrough](quickstart.md): create a theme, export and edit a template, build into a review directory, then install manually. |
+| `themer schema theme` / `themer schema template` | Print the versioned draft-07 JSON Schema used for the corresponding YAML or JSON document. Runtime checks such as token resolution still run during build. |
 
 Try both bundled recipes with `bun src/cli.ts new twilight` followed by `bun src/cli.ts build twilight --target kitty --target omp --out ./preview`. The Kitty recipe maps the 16 ANSI slots from the theme explicitly. Export a recipe by name, edit the copy, then build with its local name or its explicit path. `template list --json` returns `{ "version": 1, "templates": [...] }`, with `name`, `target`, `source`, and `path` for each entry.
 
