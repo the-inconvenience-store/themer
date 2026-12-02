@@ -34,6 +34,8 @@ function isBinding(node: Binding | Fields): node is Binding {
   )
 }
 
+const channelShift = { red: 16, green: 8, blue: 0 }
+
 function bind(node: Binding, path: readonly string[], ctx: Context) {
   if ('literal' in node) return node.literal
   if ('metadata' in node) return ctx.name
@@ -41,7 +43,13 @@ function bind(node: Binding, path: readonly string[], ctx: Context) {
   const candidates = [node.token, ...(node.fallback ?? [])]
   for (const token of candidates) {
     const color = ctx.tokens.get(token)
-    if (color !== undefined) return color
+    if (color === undefined) continue
+    if (!node.channel) return color
+    return (
+      ((Number.parseInt(color.slice(1), 16) >> channelShift[node.channel]) &
+        0xff) /
+      255
+    )
   }
   throw new Diagnostic(
     'MISSING_TOKEN',

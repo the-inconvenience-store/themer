@@ -57,6 +57,8 @@ Review the generated files before installing them. Themer does not edit app conf
 - **fzf:** Point `FZF_DEFAULT_OPTS_FILE` at the absolute path to `preview/fzf/fzf.opts`, or copy its `--color` line into your existing options file. Later options can override these colors.
 - **tmux:** Source `preview/tmux/themer.conf` with `tmux source-file /absolute/path/to/themer.conf`. For persistent colors, add a `source-file` line after your theme plugin runs. The fragment sets styles, not bindings.
 - **btop:** Copy `preview/btop/themer.theme` into `btop/themes/` under your config directory, then select `themer` under Options → General → Color theme.
+- **bat and delta:** Copy either `preview/bat/Themer.tmTheme` or `preview/delta/Themer.tmTheme` into `$(bat --config-dir)/themes/` and run `bat cache --build`. The files are interchangeable. Use `bat --theme=Themer` or `delta --syntax-theme=Themer`. If Delta cannot find the theme, check that it reads the same Bat cache and uses a compatible cache version.
+- **iTerm2:** In Settings → Profiles → Colors → Color Presets… → Import…, choose `preview/iterm2/Themer.itermcolors`. Then select **Themer** for the profile you want to recolor.
 
 Build any of these previews by replacing the `--target` flags in step 2 with the lookup names from `themer template list`.
 

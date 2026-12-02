@@ -115,6 +115,7 @@ test.each([
     'palette.0: expected a safe option name and a single-line scalar',
   ],
   ['toml', 'option: { literal: null }', 'TOML cannot represent null'],
+  ['plist', 'option: { literal: null }', 'property lists cannot contain null'],
 ])(
   '%s rejects values its native format cannot represent before any writes',
   (renderer, field, message) => {
@@ -203,6 +204,31 @@ test.each([
     expect(existsSync(join(dir, 'out'))).toBe(false)
   },
 )
+
+test('an unknown target writes nested XML plist values and normalized color channels', async () => {
+  const dir = workspace()
+  const theme = input(dir, 'theme.yaml', themeYaml)
+  const template = input(
+    dir,
+    'palette.yaml',
+    `version: 1
+target: unknown-plist
+renderer: plist
+artifact: colors.plist
+fields:
+  'key<&':
+    - { token: absent.role, fallback: [accent.primary], channel: green }
+    - { literal: 'text<&' }
+    - { literal: true }
+`,
+  )
+  expect(build(dir, theme, template).exitCode).toBe(0)
+  expect(
+    await Bun.file(join(dir, 'out/unknown-plist/colors.plist')).text(),
+  ).toContain(
+    '<key>key&lt;&amp;</key>\n  <array>\n    <real>0.611764705882353</real>\n    <string>text&lt;&amp;</string>\n    <true/>\n  </array>',
+  )
+})
 
 test('one theme builds Kitty and OMP, and editing Kitty only changes its artifact', async () => {
   const dir = workspace()

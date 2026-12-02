@@ -29,7 +29,7 @@ Start with reusable text, surface, border, accent, focus, selection, status, dif
 
 ## Template contract
 
-A template is a complete, versioned mapping to native output. It declares a target ID, renderer, and artifact basename. `fields` is a tree of objects and arrays with explicit bindings at the leaves. The `key-value` renderer accepts only flat output. `key-equals-value` writes scalars as `key = value` and a one-level map as repeated `key = subkey=value` lines. `json`, `yaml`, and `toml` serialize structured data; TOML does not support `null`. `text` writes a layout declared in the template. This is an excerpt of a Kitty mapping:
+A template is a complete, versioned mapping to native output. It declares a target ID, renderer, and artifact basename. `fields` is a tree of objects and arrays with explicit bindings at the leaves. The `key-value` renderer accepts only flat output. `key-equals-value` writes scalars as `key = value` and a one-level map as repeated `key = subkey=value` lines. `json`, `yaml`, `toml`, and `plist` serialize structured data. TOML and XML property lists do not support `null`. `text` writes a layout declared in the template. This is an excerpt of a Kitty mapping:
 
 ```yaml
 version: 1
@@ -43,6 +43,8 @@ fields:
 ```
 
 Bindings use `{ token: <role>, fallback: [<role>, ...] }`, `{ literal: <scalar> }`, `{ metadata: name }`, or `{ action: omit }`. The only metadata binding is the theme name. `omit` can remove an object field but is invalid inside an array, where dropping a value would shift later entries.
+
+A token binding can also specify `channel: red`, `green`, or `blue` to output that component of its resolved `#RRGGBB` color as a number from 0 to 1. The conversion happens after fallback resolution and works with any renderer that accepts numbers.
 
 A token binding uses its first defined candidate, trying listed fallbacks in order. If no candidate exists, fail with the target, native field, and candidates. A broken token definition is an error, not a reason to try a fallback. To reset a field, use the native literal, such as `{ literal: "" }` for OMP terminal defaults or `{ literal: "none" }` for Kitty fields that accept it. Unlike a reset literal, `omit` writes no field. Themer does not execute template code or invoke target apps.
 

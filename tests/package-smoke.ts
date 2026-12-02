@@ -52,13 +52,16 @@ function verifyInstalled(
   const quickstart = execute('docs', 'quickstart')
   const extraTargets = [
     ['alacritty', 'colors.toml'],
+    ['bat', 'Themer.tmTheme'],
     ['btop', 'themer.theme'],
+    ['delta', 'Themer.tmTheme'],
     ['eza', 'theme.yml'],
     ['fzf', 'fzf.opts'],
     ['ghostty', 'themer'],
     ['helix', 'themer.toml'],
     ['herdr', 'theme.toml'],
     ['hermes', 'themer.yaml'],
+    ['iterm2', 'Themer.itermcolors'],
     ['k9s', 'themer.yaml'],
     ['lazygit', 'config.yml'],
     ['nvim', 'themer.lua'],
@@ -113,6 +116,10 @@ function verifyInstalled(
       throw new Error(`Installed CLI did not generate ${target}/${artifact}`)
     }
   }
+  const bat = readFileSync(join(work, 'preview/bat/Themer.tmTheme'))
+  const delta = readFileSync(join(work, 'preview/delta/Themer.tmTheme'))
+  if (!bat.equals(delta))
+    throw new Error('Bat and Delta must share one cache theme')
 }
 
 const platform = platformPackage()

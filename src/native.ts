@@ -1,5 +1,6 @@
 import { stringify as stringifyYaml } from 'yaml'
 import { Diagnostic } from './diagnostic.ts'
+import { plist } from './plist.ts'
 import { type Scalar, type Template } from './schema.ts'
 import { renderText } from './text.ts'
 
@@ -95,6 +96,7 @@ const serializers: Record<
   json: (fields) => `${JSON.stringify(fields, null, 2)}\n`,
   yaml: (fields) => stringifyYaml(fields),
   toml,
+  plist,
 }
 
 export function render(template: Template, fields: NativeObject): string {

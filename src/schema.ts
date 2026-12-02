@@ -12,8 +12,10 @@ const renderers = [
   'toml',
   'yaml',
   'text',
+  'plist',
 ] as const
 const renderer = { enum: renderers }
+const channels = ['red', 'green', 'blue'] as const
 const scalar = {
   anyOf: [
     { type: 'string' },
@@ -101,7 +103,11 @@ export const templateSchema = {
     node: {
       anyOf: [
         binding(
-          { token: role, fallback: { type: 'array', items: role } },
+          {
+            token: role,
+            fallback: { type: 'array', items: role },
+            channel: { enum: channels },
+          },
           'token',
         ),
         binding({ literal: scalar }, 'literal'),
@@ -117,7 +123,7 @@ export const templateSchema = {
 export type Scalar = string | number | boolean | null
 
 export type Binding =
-  | { token: string; fallback?: string[] }
+  | { token: string; fallback?: string[]; channel?: (typeof channels)[number] }
   | { literal: Scalar }
   | { metadata: 'name' }
   | { action: 'omit' }

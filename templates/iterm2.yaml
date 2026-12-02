@@ -1,0 +1,174 @@
+version: 1
+target: iterm2
+renderer: plist
+artifact: Themer.itermcolors
+fields:
+  Background Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: surface.default, channel: red }
+    Green Component: { token: surface.default, channel: green }
+    Blue Component: { token: surface.default, channel: blue }
+    Alpha Component: { literal: 1 }
+  Foreground Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: text.primary, channel: red }
+    Green Component: { token: text.primary, channel: green }
+    Blue Component: { token: text.primary, channel: blue }
+    Alpha Component: { literal: 1 }
+  Bold Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: text.primary, channel: red }
+    Green Component: { token: text.primary, channel: green }
+    Blue Component: { token: text.primary, channel: blue }
+    Alpha Component: { literal: 1 }
+  Cursor Color:
+    Color Space: { literal: sRGB }
+    Red Component:
+      { token: accent.primary, fallback: [text.primary], channel: red }
+    Green Component:
+      { token: accent.primary, fallback: [text.primary], channel: green }
+    Blue Component:
+      { token: accent.primary, fallback: [text.primary], channel: blue }
+    Alpha Component: { literal: 1 }
+  Cursor Text Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: surface.default, channel: red }
+    Green Component: { token: surface.default, channel: green }
+    Blue Component: { token: surface.default, channel: blue }
+    Alpha Component: { literal: 1 }
+  Selection Color:
+    Color Space: { literal: sRGB }
+    Red Component:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+        channel: red,
+      }
+    Green Component:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+        channel: green,
+      }
+    Blue Component:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+        channel: blue,
+      }
+    Alpha Component: { literal: 1 }
+  Selected Text Color:
+    Color Space: { literal: sRGB }
+    Red Component:
+      { token: selection.foreground, fallback: [text.primary], channel: red }
+    Green Component:
+      { token: selection.foreground, fallback: [text.primary], channel: green }
+    Blue Component:
+      { token: selection.foreground, fallback: [text.primary], channel: blue }
+    Alpha Component: { literal: 1 }
+  Link Color:
+    Color Space: { literal: sRGB }
+    Red Component:
+      { token: accent.primary, fallback: [text.primary], channel: red }
+    Green Component:
+      { token: accent.primary, fallback: [text.primary], channel: green }
+    Blue Component:
+      { token: accent.primary, fallback: [text.primary], channel: blue }
+    Alpha Component: { literal: 1 }
+  # ANSI order: black, red, green, yellow, blue, magenta, cyan, white.
+  Ansi 0 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.normal.black, channel: red }
+    Green Component: { token: terminal.ansi.normal.black, channel: green }
+    Blue Component: { token: terminal.ansi.normal.black, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 1 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.normal.red, channel: red }
+    Green Component: { token: terminal.ansi.normal.red, channel: green }
+    Blue Component: { token: terminal.ansi.normal.red, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 2 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.normal.green, channel: red }
+    Green Component: { token: terminal.ansi.normal.green, channel: green }
+    Blue Component: { token: terminal.ansi.normal.green, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 3 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.normal.yellow, channel: red }
+    Green Component: { token: terminal.ansi.normal.yellow, channel: green }
+    Blue Component: { token: terminal.ansi.normal.yellow, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 4 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.normal.blue, channel: red }
+    Green Component: { token: terminal.ansi.normal.blue, channel: green }
+    Blue Component: { token: terminal.ansi.normal.blue, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 5 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.normal.magenta, channel: red }
+    Green Component: { token: terminal.ansi.normal.magenta, channel: green }
+    Blue Component: { token: terminal.ansi.normal.magenta, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 6 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.normal.cyan, channel: red }
+    Green Component: { token: terminal.ansi.normal.cyan, channel: green }
+    Blue Component: { token: terminal.ansi.normal.cyan, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 7 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.normal.white, channel: red }
+    Green Component: { token: terminal.ansi.normal.white, channel: green }
+    Blue Component: { token: terminal.ansi.normal.white, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 8 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.bright.black, channel: red }
+    Green Component: { token: terminal.ansi.bright.black, channel: green }
+    Blue Component: { token: terminal.ansi.bright.black, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 9 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.bright.red, channel: red }
+    Green Component: { token: terminal.ansi.bright.red, channel: green }
+    Blue Component: { token: terminal.ansi.bright.red, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 10 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.bright.green, channel: red }
+    Green Component: { token: terminal.ansi.bright.green, channel: green }
+    Blue Component: { token: terminal.ansi.bright.green, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 11 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.bright.yellow, channel: red }
+    Green Component: { token: terminal.ansi.bright.yellow, channel: green }
+    Blue Component: { token: terminal.ansi.bright.yellow, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 12 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.bright.blue, channel: red }
+    Green Component: { token: terminal.ansi.bright.blue, channel: green }
+    Blue Component: { token: terminal.ansi.bright.blue, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 13 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.bright.magenta, channel: red }
+    Green Component: { token: terminal.ansi.bright.magenta, channel: green }
+    Blue Component: { token: terminal.ansi.bright.magenta, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 14 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.bright.cyan, channel: red }
+    Green Component: { token: terminal.ansi.bright.cyan, channel: green }
+    Blue Component: { token: terminal.ansi.bright.cyan, channel: blue }
+    Alpha Component: { literal: 1 }
+  Ansi 15 Color:
+    Color Space: { literal: sRGB }
+    Red Component: { token: terminal.ansi.bright.white, channel: red }
+    Green Component: { token: terminal.ansi.bright.white, channel: green }
+    Blue Component: { token: terminal.ansi.bright.white, channel: blue }
+    Alpha Component: { literal: 1 }
