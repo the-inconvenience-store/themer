@@ -149,7 +149,15 @@ export async function createTheme(name: string, out?: string): Promise<string> {
   checkName(name)
   const document = parseDocument(await Bun.file(starter).text())
   document.set('name', name)
-  const yaml = document.toString()
+  return saveTheme(name, document.toString(), out)
+}
+
+export function saveTheme(
+  name: string,
+  yaml: string,
+  out?: string,
+): Promise<string> {
+  checkName(name)
   return saveDocument('themes', name, out, (path) =>
     writeFile(path, yaml, { flag: 'wx' }),
   )

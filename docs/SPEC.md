@@ -68,6 +68,19 @@ validation:
 
 Use local `$ref`s for reusable rules. Themer does not fetch remote schemas or run asynchronous validators. Without `validation`, Themer still checks token bindings and renderer constraints, but does not check that the target app accepts the result. Even with validation, inspect output from untrusted templates before installing it.
 
+### Optional import mapping
+
+Add `import` to the same template to extract colors from native JSON, YAML, or TOML. `tokens` maps semantic roles to ordered JSON Pointers. `required` lists roles that must resolve.
+
+```yaml
+import:
+  required: [text.primary]
+  tokens:
+    text.primary: ['/colors/foreground', '/defaults/text']
+```
+
+Import skips missing pointers, `null`, and empty strings. A present value must be `#RRGGBB` or a 24-bit RGB integer; otherwise it fails rather than trying another pointer. Set `colorEncoding: hex` to reject integers when the source uses terminal palette indices rather than packed RGB. A missing optional role is omitted; no matches or a missing required role fails without writing. The output is an ordinary Themer theme, with one palette entry per distinct normalized color. Import is a semantic mapping, not a lossless reversal: it cannot recover unmapped colors, original aliases, style attributes, or behavior.
+
 ## CLI and file lookup
 
 The Themer home is `$XDG_CONFIG_HOME/themer`, defaulting to `~/.config/themer` when the environment variable is unset, empty, or not an absolute path. Named themes resolve in `themes/`; named templates resolve in `templates/`, falling back to a bundled recipe only if no local file exists. A name present with more than one supported extension (`.yaml`, `.yml`, `.json`) is ambiguous. Absolute paths and explicit relative paths such as `./themes/dusk.yaml` bypass lookup. There is no implicit current-directory discovery. Explicit paths are sufficient to build without a Themer home.
@@ -75,6 +88,7 @@ The Themer home is `$XDG_CONFIG_HOME/themer`, defaulting to `~/.config/themer` w
 | Command | Contract |
 | --- | --- |
 | `themer new twilight` | Write the [starter palette](../examples/dusk.yaml) with the requested name to `themes/twilight.yaml` under the Themer home. `--out <file>` writes elsewhere. Refuse an existing destination; the default also refuses if a local theme already uses that name. |
+| `themer import ./snapshot.json --from nvim --name twilight [--out ./twilight.yaml]` | Read structured native data using the selected template’s `import` mapping and write editable YAML. Uses the same named-theme location and no-overwrite rules as `new`; never runs app code. |
 | `themer template list [--json]` | List active templates by lookup name, showing the target ID, path, and whether the recipe is local or bundled. Local templates replace bundled entries of the same name. Ambiguous or invalid entries fail with a diagnostic rather than presenting an unusable template as active. |
 | `themer template get kitty` | Copy the bundled YAML recipe to `templates/kitty.yaml` under the Themer home. `--out <file>` writes a separate copy. Refuse an existing destination; the default also refuses if a local YAML or JSON template already uses that name. |
 | `themer build <theme> --target <name-or-path> --out <directory> [--json]` | Resolve a named theme or theme path. Require at least one `--target`; repeat the flag to build several. Render and validate all selected targets before writing. |

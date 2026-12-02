@@ -62,6 +62,32 @@ Review the generated files before installing them. Themer does not edit app conf
 
 Build any of these previews by replacing the `--target` flags in step 2 with the lookup names from `themer template list`.
 
+## Start from an existing theme
+
+Neovim colorschemes can execute Lua or Vimscript. Run only a scheme you trust **in Neovim** and export the colors it actually resolved. Themer reads the snapshot, not the scheme code. Replace `habamax` with your colorscheme name and run this from a scratch directory:
+
+```sh
+cat > capture-colors.lua <<'LUA'
+local highlights, ansi = {}, vim.empty_dict()
+for group in pairs(vim.api.nvim_get_hl(0, {})) do
+  highlights[group] = vim.api.nvim_get_hl(0, { name = group, link = false, create = false })
+end
+for i = 0, 15 do
+  local color = vim.g["terminal_color_" .. i]
+  if type(color) == "string" then color = vim.api.nvim_get_color_by_name(color) end
+  if type(color) == "number" and color >= 0 then ansi[tostring(i)] = color end
+end
+vim.fn.writefile({ vim.json.encode({ highlights = highlights, ansi = ansi }) }, "nvim-colors.json")
+LUA
+nvim --headless -i NONE '+colorscheme habamax' '+luafile capture-colors.lua' '+qa!'
+themer import ./nvim-colors.json --from nvim --name from-nvim
+themer build from-nvim --target kitty --target omp --out ./preview-imported
+```
+
+`import` prints the editable YAML path. It leaves the source and your app settings untouched. For transparent schemes, the mapping needs a usable foreground and background to build a standalone palette. When Neovim has no explicit terminal colors, the bundled mapping infers ANSI slots from UI and syntax colors. Review those slots before installing generated terminal themes.
+
+To import an OMP theme, run `themer import ./theme.json --from omp --name from-omp`. Resolve any variables, named colors, or terminal color indices to hex first. If the file has no `terminal` palette, add a background and the ANSI roles before building targets that require them. Use `--out ./theme.yaml` to keep the imported theme outside the Themer home.
+
 ## Schema reference
 
 ```sh

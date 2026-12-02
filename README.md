@@ -30,6 +30,8 @@ If you’re using the npm package, replace `bun src/cli.ts` in these examples wi
 
 `new` prints the path to the editable theme. Change its `palette` values and rebuild to preview new colors in `preview/kitty/theme.conf` and `preview/omp/theme.json`. Use a new output directory or pass `--overwrite` to replace existing artifacts.
 
+Already have a theme you like? [Import colors from Neovim or OMP](docs/quickstart.md#start-from-an-existing-theme), then use the resulting Themer YAML to build other targets.
+
 To change how Kitty uses the colors, export its template with `bun src/cli.ts template get kitty --out ./kitty.yaml`, edit the field mappings, and build with `--target ./kitty.yaml`. The exported file contains everything needed for that target, including any output validation.
 
 Run `template list` to see the bundled targets and `docs quickstart` for manual installation steps. For scripts and agents, `template list --json` and `build --json` produce versioned JSON; `schema theme` and `schema template` print the input schemas.

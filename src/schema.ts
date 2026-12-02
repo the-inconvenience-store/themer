@@ -1,4 +1,5 @@
 import { type ValidateFunction } from 'ajv'
+import { pointerPattern } from './pointer.ts'
 
 const rolePattern = '^[a-z][a-z0-9-]*(\\.[a-z][a-z0-9-]*)*$'
 const colorPattern = '^#[0-9A-Fa-f]{6}$'
@@ -15,6 +16,7 @@ const renderers = [
   'plist',
 ] as const
 const renderer = { enum: renderers }
+const colorEncodings = ['hex', 'hex-or-rgb24'] as const
 const channels = ['red', 'green', 'blue'] as const
 const scalar = {
   anyOf: [
@@ -88,6 +90,25 @@ export const templateSchema = {
     fields: fieldMap,
     layout: { type: 'string', minLength: 1 },
     validation: { anyOf: [{ type: 'object' }, { type: 'boolean' }] },
+    import: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['tokens'],
+      properties: {
+        colorEncoding: { enum: colorEncodings },
+        required: { type: 'array', uniqueItems: true, items: role },
+        tokens: {
+          type: 'object',
+          minProperties: 1,
+          propertyNames: role,
+          additionalProperties: {
+            type: 'array',
+            minItems: 1,
+            items: { type: 'string', pattern: pointerPattern },
+          },
+        },
+      },
+    },
   },
   anyOf: [
     {
@@ -138,11 +159,18 @@ export interface Theme {
   tokens: Record<string, string>
 }
 
+export interface ImportMapping {
+  colorEncoding?: (typeof colorEncodings)[number]
+  required?: string[]
+  tokens: Record<string, string[]>
+}
+
 export type Template = {
   version: 1
   target: string
   artifact: string
   fields: Fields
+  import?: ImportMapping
   validateOutput?: ValidateFunction
 } & (
   | { renderer: 'text'; layout: string }

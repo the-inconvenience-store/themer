@@ -2,6 +2,118 @@ version: 1
 target: nvim
 renderer: text
 artifact: themer.lua
+import:
+  required: [text.primary, surface.default]
+  tokens:
+    text.primary: [/highlights/Normal/fg]
+    text.muted:
+      [/highlights/LineNr/fg, /highlights/NonText/fg, /highlights/Comment/fg]
+    surface.default: [/highlights/Normal/bg]
+    surface.raised:
+      - /highlights/NormalFloat/bg
+      - /highlights/Pmenu/bg
+      - /highlights/CursorLine/bg
+      - /highlights/StatusLine/bg
+    border.default: [/highlights/WinSeparator/fg, /highlights/FloatBorder/fg]
+    accent.primary:
+      - /highlights/CursorLineNr/fg
+      - /highlights/MatchParen/fg
+      - /highlights/IncSearch/bg
+      - /highlights/Title/fg
+      - /highlights/Normal/fg
+    selection.foreground: [/highlights/Visual/fg, /highlights/PmenuSel/fg]
+    selection.background: [/highlights/Visual/bg, /highlights/PmenuSel/bg]
+    status.info.foreground: [/highlights/DiagnosticInfo/fg]
+    status.success.foreground: [/highlights/DiagnosticOk/fg]
+    status.warning.foreground: [/highlights/DiagnosticWarn/fg]
+    status.error.foreground: [/highlights/DiagnosticError/fg]
+    diff.added.foreground: [/highlights/Added/fg, /highlights/DiffAdd/fg]
+    diff.removed.foreground: [/highlights/Removed/fg, /highlights/DiffDelete/fg]
+    syntax.comment.foreground: [/highlights/Comment/fg, /highlights/@comment/fg]
+    syntax.string.foreground: [/highlights/String/fg, /highlights/@string/fg]
+    syntax.number.foreground:
+      - /highlights/Number/fg
+      - /highlights/Constant/fg
+      - /highlights/@number/fg
+    syntax.keyword.foreground:
+      - /highlights/Statement/fg
+      - /highlights/Keyword/fg
+      - /highlights/@keyword/fg
+    syntax.function.foreground:
+      - /highlights/Function/fg
+      - /highlights/@function/fg
+    syntax.type.foreground: [/highlights/Type/fg, /highlights/@type/fg]
+    # The terminal palette is separate. Approximate only when a slot is unset.
+    terminal.ansi.normal.black: [/ansi/0, /highlights/Normal/bg]
+    terminal.ansi.normal.red:
+      - /ansi/1
+      - /highlights/DiagnosticError/fg
+      - /highlights/Removed/fg
+      - /highlights/Normal/fg
+    terminal.ansi.normal.green:
+      - /ansi/2
+      - /highlights/DiagnosticOk/fg
+      - /highlights/Added/fg
+      - /highlights/String/fg
+      - /highlights/Normal/fg
+    terminal.ansi.normal.yellow:
+      - /ansi/3
+      - /highlights/DiagnosticWarn/fg
+      - /highlights/Number/fg
+      - /highlights/Normal/fg
+    terminal.ansi.normal.blue:
+      - /ansi/4
+      - /highlights/DiagnosticInfo/fg
+      - /highlights/Function/fg
+      - /highlights/Normal/fg
+    terminal.ansi.normal.magenta:
+      - /ansi/5
+      - /highlights/PreProc/fg
+      - /highlights/Statement/fg
+      - /highlights/Normal/fg
+    terminal.ansi.normal.cyan:
+      - /ansi/6
+      - /highlights/DiagnosticHint/fg
+      - /highlights/Type/fg
+      - /highlights/Normal/fg
+    terminal.ansi.normal.white: [/ansi/7, /highlights/Normal/fg]
+    terminal.ansi.bright.black:
+      - /ansi/8
+      - /highlights/Comment/fg
+      - /highlights/LineNr/fg
+      - /highlights/Normal/fg
+    terminal.ansi.bright.red:
+      - /ansi/9
+      - /highlights/Removed/fg
+      - /highlights/DiagnosticError/fg
+      - /highlights/Normal/fg
+    terminal.ansi.bright.green:
+      - /ansi/10
+      - /highlights/String/fg
+      - /highlights/Added/fg
+      - /highlights/DiagnosticOk/fg
+      - /highlights/Normal/fg
+    terminal.ansi.bright.yellow:
+      - /ansi/11
+      - /highlights/Number/fg
+      - /highlights/DiagnosticWarn/fg
+      - /highlights/Normal/fg
+    terminal.ansi.bright.blue:
+      - /ansi/12
+      - /highlights/Function/fg
+      - /highlights/DiagnosticInfo/fg
+      - /highlights/Normal/fg
+    terminal.ansi.bright.magenta:
+      - /ansi/13
+      - /highlights/Statement/fg
+      - /highlights/PreProc/fg
+      - /highlights/Normal/fg
+    terminal.ansi.bright.cyan:
+      - /ansi/14
+      - /highlights/Type/fg
+      - /highlights/DiagnosticHint/fg
+      - /highlights/Normal/fg
+    terminal.ansi.bright.white: [/ansi/15, /highlights/Normal/fg]
 layout: |
   local highlights = vim.json.decode(vim.base64.decode("{{base64-json:}}"))
   vim.cmd.highlight("clear")

@@ -2,6 +2,46 @@ version: 1
 target: omp
 renderer: json
 artifact: theme.json
+import:
+  colorEncoding: hex
+  required: [text.primary, accent.primary]
+  tokens:
+    text.primary: [/colors/text]
+    text.muted: [/colors/muted, /colors/dim]
+    surface.raised: [/colors/statusLineBg]
+    border.default: [/colors/border, /colors/borderMuted]
+    accent.primary: [/colors/accent]
+    focus.ring: [/colors/borderAccent]
+    selection.background: [/colors/selectedBg]
+    status.success.foreground: [/colors/success, /colors/statusLineGitClean]
+    status.warning.foreground: [/colors/warning, /colors/statusLineGitDirty]
+    status.error.foreground: [/colors/error]
+    diff.added.foreground: [/colors/toolDiffAdded]
+    diff.removed.foreground: [/colors/toolDiffRemoved]
+    syntax.comment.foreground: [/colors/syntaxComment]
+    syntax.string.foreground: [/colors/syntaxString]
+    syntax.number.foreground: [/colors/syntaxNumber]
+    syntax.keyword.foreground: [/colors/syntaxKeyword]
+    syntax.function.foreground: [/colors/syntaxFunction]
+    syntax.type.foreground: [/colors/syntaxType]
+    # Global background and ANSI slots are only present in explicit terminal overrides.
+    surface.default: [/terminal/background]
+    terminal.ansi.normal.black: [/terminal/ansi/0]
+    terminal.ansi.normal.red: [/terminal/ansi/1]
+    terminal.ansi.normal.green: [/terminal/ansi/2]
+    terminal.ansi.normal.yellow: [/terminal/ansi/3]
+    terminal.ansi.normal.blue: [/terminal/ansi/4]
+    terminal.ansi.normal.magenta: [/terminal/ansi/5]
+    terminal.ansi.normal.cyan: [/terminal/ansi/6]
+    terminal.ansi.normal.white: [/terminal/ansi/7]
+    terminal.ansi.bright.black: [/terminal/ansi/8]
+    terminal.ansi.bright.red: [/terminal/ansi/9]
+    terminal.ansi.bright.green: [/terminal/ansi/10]
+    terminal.ansi.bright.yellow: [/terminal/ansi/11]
+    terminal.ansi.bright.blue: [/terminal/ansi/12]
+    terminal.ansi.bright.magenta: [/terminal/ansi/13]
+    terminal.ansi.bright.cyan: [/terminal/ansi/14]
+    terminal.ansi.bright.white: [/terminal/ansi/15]
 fields:
   name: { metadata: name }
   colors:

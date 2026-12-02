@@ -1,14 +1,24 @@
 #!/usr/bin/env bun
+import { extname } from 'node:path'
+import { stringify } from 'yaml'
 import { Crust } from '@crustjs/core'
 import { help, version } from '@crustjs/extensions'
 import quickstart from '../docs/quickstart.md' with { type: 'text' }
 import metadata from '../package.json' with { type: 'json' }
 import { buildJson, buildJsonErrors } from './build-json.ts'
 import { compile } from './compiler.ts'
-import { listTemplates, loadTargets, loadTheme } from './documents.ts'
+import { Diagnostic } from './diagnostic.ts'
+import {
+  listTemplates,
+  loadTarget,
+  loadTargets,
+  loadTheme,
+  readImportSource,
+} from './documents.ts'
+import { importTheme } from './import-theme.ts'
 import { templateSchema, themeSchema } from './schema.ts'
 import { writeArtifacts } from './writer.ts'
-import { createTheme, exportTemplate } from './workspace.ts'
+import { createTheme, exportTemplate, saveTheme } from './workspace.ts'
 
 const app = new Crust('themer', {
   description: 'Compile semantic colors into native theme files.',
@@ -38,6 +48,53 @@ const app = new Crust('themer', {
         })
         .action(async ({ args, flags, stdout }) => {
           stdout(await createTheme(args.name, flags.out))
+        }),
+  )
+  .command(
+    'import',
+    {
+      description:
+        'Extract a Themer palette from native data. Example: themer import ./snapshot.json --from nvim --name dusk',
+    },
+    (command) =>
+      command
+        .args({
+          name: 'source',
+          type: 'string',
+          required: true,
+          description: 'Path to a native YAML, JSON, or TOML document',
+        })
+        .flags({
+          from: {
+            type: 'string',
+            required: true,
+            description:
+              'Template name or explicit path with an import mapping',
+          },
+          name: {
+            type: 'string',
+            required: true,
+            description: 'Name for the imported theme',
+          },
+          out: {
+            type: 'string',
+            description: 'Destination YAML file; defaults to the Themer home',
+          },
+        })
+        .action(async ({ args, flags, stdout }) => {
+          if (
+            flags.out !== undefined &&
+            !['.yaml', '.yml'].includes(extname(flags.out))
+          ) {
+            throw new Diagnostic(
+              'OUTPUT_FORMAT',
+              'Import destination must end in .yaml or .yml',
+            )
+          }
+          const template = await loadTarget(flags.from)
+          const source = await readImportSource(args.source)
+          const theme = importTheme(source, template, flags.name)
+          stdout(await saveTheme(theme.name, stringify(theme), flags.out))
         }),
   )
   .command(

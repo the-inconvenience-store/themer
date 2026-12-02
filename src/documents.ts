@@ -51,24 +51,39 @@ function parse(text: string, format: string): unknown {
   return document.toJS()
 }
 
-async function load<T>(
+const documentFormats = ['.yaml', '.yml', '.json']
+const importFormats = [...documentFormats, '.toml']
+
+async function readDocument(
   path: string,
-  validate: ValidateFunction<T>,
-): Promise<T> {
+  formats: string[],
+  expected: string,
+): Promise<unknown> {
   const format = extname(path)
-  if (!['.yaml', '.yml', '.json'].includes(format)) {
-    throw new Diagnostic('DOCUMENT_FORMAT', `${path}: expected YAML or JSON`, {
+  if (!formats.includes(format)) {
+    throw new Diagnostic('DOCUMENT_FORMAT', `${path}: expected ${expected}`, {
       path,
     })
   }
-  let value: unknown
   try {
-    value = parse(await Bun.file(path).text(), format)
+    const text = await Bun.file(path).text()
+    return format === '.toml' ? Bun.TOML.parse(text) : parse(text, format)
   } catch (error) {
     throw new Diagnostic('DOCUMENT_READ', `${path}: ${errorMessage(error)}`, {
       path,
     })
   }
+}
+
+export function readImportSource(path: string): Promise<unknown> {
+  return readDocument(path, importFormats, 'YAML, JSON, or TOML')
+}
+
+async function load<T>(
+  path: string,
+  validate: ValidateFunction<T>,
+): Promise<T> {
+  const value = await readDocument(path, documentFormats, 'YAML or JSON')
   if (!validate(value)) {
     throw new Diagnostic(
       'DOCUMENT_SCHEMA',
@@ -112,12 +127,12 @@ async function loadTemplate(path: string): Promise<Template> {
   }
 }
 
+export async function loadTarget(input: string): Promise<Template> {
+  return loadTemplate(await resolveDocument(input, 'templates'))
+}
+
 export async function loadTargets(
   paths: readonly string[],
 ): Promise<Template[]> {
-  return Promise.all(
-    paths.map(async (path) =>
-      loadTemplate(await resolveDocument(path, 'templates')),
-    ),
-  )
+  return Promise.all(paths.map(loadTarget))
 }

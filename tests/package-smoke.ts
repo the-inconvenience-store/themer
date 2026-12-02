@@ -120,6 +120,25 @@ function verifyInstalled(
   const delta = readFileSync(join(work, 'preview/delta/Themer.tmTheme'))
   if (!bat.equals(delta))
     throw new Error('Bat and Delta must share one cache theme')
+  verifyImportedAccent(execute, work)
+}
+
+function verifyImportedAccent(
+  execute: (...args: string[]) => string,
+  work: string,
+) {
+  execute(
+    'import',
+    './preview/omp/theme.json',
+    '--from',
+    'omp',
+    '--name',
+    'from-omp',
+  )
+  execute('build', 'from-omp', '--target', 'omp', '--out', 'roundtrip')
+  const imported = readFileSync(join(work, 'roundtrip/omp/theme.json'), 'utf8')
+  if (!/"accent"\s*:\s*"#C099E4"/.test(imported))
+    throw new Error('Installed import command did not preserve the OMP accent')
 }
 
 const platform = platformPackage()
