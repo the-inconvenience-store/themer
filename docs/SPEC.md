@@ -102,6 +102,8 @@ Install with `bun install --frozen-lockfile`. With Bun and Node.js 24 or later a
 
 Run `bun run package:smoke` against the host build. It makes temporary npm tarballs, installs them offline, and drives the installed CLI from outside the checkout. Use `bun run build --target <crust-target>` for a different platform. Building or checking does not publish.
 
+See the [release checklist](RELEASE.md) for platform verification and publication.
+
 ## Implementation order
 
 1. Prove `build` end to end with explicit theme and template paths. Compile Kitty and OMP from one theme, edit only the Kitty mapping, and verify that invalid OMP input prevents all writes. Cover alias chains, cycles, duplicate keys, and equivalent YAML/JSON documents through the CLI. Check the generated files against supported native app versions.
