@@ -2,8 +2,6 @@
 
 Create one color palette and preview native Kitty and OMP themes. Themer generates files; you choose whether to install them.
 
-If you're running from a source checkout, replace `themer` in the commands below with `bun /path/to/themer/src/cli.ts`.
-
 ## 1. Create and edit a theme
 
 ```sh
