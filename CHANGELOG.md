@@ -1,3 +1,15 @@
+## [0.3.0](https://github.com/the-inconvenience-store/themer/compare/v0.2.0...v0.3.0) (2026-12-02)
+
+### Features
+
+* publish Linux x64 and ARM64 builds for glibc ([aded239](https://github.com/the-inconvenience-store/themer/commit/aded2393c4d0d97b71bb8e7602e858acfb8de32a))
+* bundle fifteen native theme templates ([3265f1c](https://github.com/the-inconvenience-store/themer/commit/3265f1c94ff3ebd3e02d54d383f87b2118700c89))
+* **templates:** add Claude Code, Codex, Pi, and Qwen Code ([fc1fc8a](https://github.com/the-inconvenience-store/themer/commit/fc1fc8aeb0c2549399c97735061e1946bea6e809))
+
+### Bug Fixes
+
+* **templates:** preserve Aider completion selection colors ([7a283fe](https://github.com/the-inconvenience-store/themer/commit/7a283fe2f2cc09e78caa5d0355846fbd90fcdfd8))
+
 ## [0.2.0](https://github.com/the-inconvenience-store/themer/compare/v0.1.0...v0.2.0) (2026-12-02)
 
 ### ⚠ BREAKING CHANGES

@@ -4,7 +4,7 @@ Build matching themes for your terminal, editor, and CLI tools from one color pa
 
 ## Run Themer
 
-The published `0.2.0` npm package supports Apple Silicon macOS and requires Node.js 24 or newer. Run `npx` outside this source checkout:
+Themer requires Node.js 24 or later and supports Apple Silicon Macs and Linux (x64 and ARM64 with glibc).
 
 Install globally to use the `themer` command:
 
