@@ -286,3 +286,45 @@ test('duplicate artifact destinations are rejected before the first write', () =
   expect(result.stderr.toString()).toContain('DUPLICATE_OUTPUT')
   expect(existsSync(join(dir, 'out'))).toBe(false)
 })
+
+test('Kitty output contract supplies native reset values', async () => {
+  const dir = workspace()
+  const theme = input(dir, 'theme.yaml', themeYaml)
+  const kitty = input(
+    dir,
+    'kitty.yaml',
+    `${kittyYaml}  tab_bar_background: { action: reset }\n`,
+  )
+
+  const result = build(dir, theme, kitty)
+
+  expect(result.stderr.toString()).toBe('')
+  expect(result.exitCode).toBe(0)
+  expect(await Bun.file(join(dir, 'out/kitty/theme.conf')).text()).toContain(
+    'tab_bar_background none\n',
+  )
+})
+
+test('JSON output fields may use names reserved by YAML syntax', async () => {
+  const dir = workspace()
+  const theme = input(dir, 'theme.yaml', themeYaml)
+  const target = input(
+    dir,
+    'custom.json',
+    JSON.stringify({
+      version: 1,
+      target: 'custom',
+      renderer: 'json',
+      artifact: 'config.json',
+      fields: { '<<': { literal: 7 } },
+    }),
+  )
+
+  const result = build(dir, theme, target)
+
+  expect(result.stderr.toString()).toBe('')
+  expect(result.exitCode).toBe(0)
+  expect(await Bun.file(join(dir, 'out/custom/config.json')).text()).toBe(
+    '{\n  "<<": 7\n}\n',
+  )
+})

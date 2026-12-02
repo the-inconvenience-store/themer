@@ -1,7 +1,7 @@
 import { Crust } from '@crustjs/core'
 import { help } from '@crustjs/extensions'
 import { compile } from './compiler.ts'
-import { loadTemplate, loadTheme } from './documents.ts'
+import { loadTargets, loadTheme } from './documents.ts'
 import { writeArtifacts } from './writer.ts'
 
 const app = new Crust('themer', {
@@ -41,8 +41,8 @@ const app = new Crust('themer', {
         })
         .action(async ({ args, flags, stdout }) => {
           const theme = await loadTheme(args.theme)
-          const templates = await Promise.all(flags.target.map(loadTemplate))
-          const artifacts = compile(theme, templates)
+          const targets = await loadTargets(flags.target)
+          const artifacts = compile(theme, targets)
           const written = await writeArtifacts(
             artifacts,
             flags.out,

@@ -25,13 +25,13 @@ async function checkDirectory(path: string) {
 }
 
 async function preflight(
-  paths: readonly string[],
+  destinations: readonly { path: string }[],
   root: string,
   overwrite: boolean,
 ) {
   const seen = new Set<string>()
   await checkDirectory(root)
-  for (const path of paths) {
+  for (const { path } of destinations) {
     // Conservative on case-insensitive filesystems, even before any path exists.
     const key = path.toLowerCase()
     if (seen.has(key)) throw new Diagnostic('DUPLICATE_OUTPUT', path)
@@ -85,16 +85,16 @@ export async function writeArtifacts(
   overwrite: boolean,
 ) {
   const root = resolve(out)
-  const paths = artifacts.map(({ target, basename }) =>
-    join(root, target, basename),
-  )
-  await preflight(paths, root, overwrite)
+  const destinations = artifacts.map(({ target, basename, text }) => ({
+    path: join(root, target, basename),
+    text,
+  }))
+  await preflight(destinations, root, overwrite)
   const written: string[] = []
-  for (const artifact of artifacts) {
-    const path = join(root, artifact.target, artifact.basename)
+  for (const { path, text } of destinations) {
     try {
       // oxlint-disable-next-line no-await-in-loop -- Stop publishing after the first write error.
-      await writeArtifact(path, artifact.text, overwrite, written)
+      await writeArtifact(path, text, overwrite, written)
     } catch (error) {
       const partial = written.length
         ? `; already written: ${written.join(', ')}`

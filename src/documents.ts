@@ -4,14 +4,20 @@ import { isAbsolute, resolve, extname } from 'node:path'
 import { Diagnostic, errorMessage } from './diagnostic.ts'
 import {
   type Theme,
+  type OutputContract,
+  type OutputContractDefinition,
+  type Target,
   type Template,
   themeSchema,
+  outputContractSchema,
   templateSchema,
 } from './schema.ts'
 
 const ajv = new Ajv({ ownProperties: true, allowUnionTypes: true })
 const validateTheme = ajv.compile<Theme>(themeSchema)
 const validateTemplate = ajv.compile<Template>(templateSchema)
+const validateContract =
+  ajv.compile<OutputContractDefinition>(outputContractSchema)
 
 function explicitPath(input: string): string {
   if (
@@ -32,6 +38,9 @@ function parse(text: string, format: string): unknown {
   const problem = document.errors[0] ?? document.warnings[0]
   if (problem) throw problem
 
+  // The document parser detects duplicate keys; JSON.parse enforces JSON syntax.
+  if (format === '.json') return JSON.parse(text)
+
   visit(document, {
     Node(_key, node) {
       if (isAlias(node) || node.anchor || node.tag) {
@@ -51,8 +60,7 @@ function parse(text: string, format: string): unknown {
     },
   })
 
-  // Parse JSON strictly after the document parser has checked for duplicate keys.
-  return format === '.json' ? JSON.parse(text) : document.toJS()
+  return document.toJS()
 }
 
 async function load<T>(
@@ -83,6 +91,35 @@ export function loadTheme(path: string) {
   return load(path, validateTheme)
 }
 
-export function loadTemplate(path: string) {
-  return load(path, validateTemplate)
+async function loadContract(
+  target: string,
+): Promise<OutputContract | undefined> {
+  const path = new URL(`../contracts/${target}.json`, import.meta.url)
+  try {
+    const definition: unknown = JSON.parse(await Bun.file(path).text())
+    if (!validateContract(definition)) {
+      throw new Error(ajv.errorsText(validateContract.errors))
+    }
+    const { renderer, resets, schema } = definition
+    return { renderer, resets, validate: ajv.compile(schema) }
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
+      return undefined
+    throw new Diagnostic('OUTPUT_CONTRACT', `${target}: ${errorMessage(error)}`)
+  }
+}
+
+export async function loadTargets(paths: readonly string[]): Promise<Target[]> {
+  const contracts = new Map<string, Promise<OutputContract | undefined>>()
+  return Promise.all(
+    paths.map(async (path) => {
+      const template = await load(path, validateTemplate)
+      let contract = contracts.get(template.target)
+      if (!contract) {
+        contract = loadContract(template.target)
+        contracts.set(template.target, contract)
+      }
+      return { template, contract: await contract }
+    }),
+  )
 }

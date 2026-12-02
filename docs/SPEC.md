@@ -48,6 +48,12 @@ A token binding uses its first defined candidate, trying listed fallbacks in ord
 
 Ship complete Kitty and OMP recipes that work as-is. `template get` exports the bundled recipe, not the active local copy. Local templates replace bundled recipes; there is no merge or theme-specific override layer. Users can add targets that an existing renderer can express. Support key-value and JSON output first; generic renderers check that the output is well-formed, while bundled targets also enforce the native fields and values they support. Do not equate validation with loading or visual acceptance.
 
+### Output contracts
+
+Built-in native output contracts live in `contracts/<target-id>.json`. Each contains `version: 1`, the required `renderer`, a JSON Schema for the resolved native output, and `resets` mapping field paths to native literal values. A `*` matches one field or array index; the first matching rule wins. A target without a contract gets only the format checks of its renderer. Adding a contract that uses an existing renderer needs no engine code. Contracts are separate from templates: contracts describe what can be written, templates choose which semantic colors to write.
+
+The compiler emits resolved colors. The OMP contract supports hex, ANSI indices, and terminal reset values; it does not emit an OMP-specific `vars` graph.
+
 ## CLI and file lookup
 
 The Themer home is `$XDG_CONFIG_HOME/themer`, defaulting to `~/.config/themer`. Named themes resolve in `themes/`; named templates resolve in `templates/`, falling back to a bundled recipe only if no local file exists. A name present as both YAML and JSON is ambiguous and fails. Absolute paths and explicit relative paths such as `./themes/charizard.yaml` bypass lookup. There is no implicit current-directory discovery. Explicit paths are sufficient to build without a Themer home.
@@ -69,7 +75,7 @@ Every command has offline `--help` with an example. Build and template discovery
 
 - **Documents** loads schemas and theme/template documents, owns YAML/JSON parsing and v1 validation, and resolves named inputs. The CLI publishes the same schemas used by the loader.
 - **Compiler** takes validated documents and returns native artifacts or diagnostics. It resolves a theme once per build, applies each template, and checks native constraints. It does not read files, write files, or depend on CrustJS.
-- **Native output** has two format adapters: key-value and JSON. Target-specific rules govern native validation and reset values independently of the format. A custom target can use either format without inheriting Kitty or OMP validation. Bundled and local templates use the same compilation path.
+- **Native output** has two format adapters: key-value and JSON. Target rules are data, loaded before compilation. Bundled and local templates use the same compilation path.
 - **Artifact writer** preflights output destinations before writing and reports partial writes. CrustJS is the CLI adapter; it owns flags, presentation, and exit codes.
 
 ## Implementation order

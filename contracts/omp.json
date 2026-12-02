@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "renderer": "json",
+  "resets": [
+    { "path": ["colors", "*"], "value": "" },
+    { "path": ["export", "*"], "value": "" },
+    { "path": ["terminal", "*"], "value": "" },
+    { "path": ["terminal", "ansi", "*"], "value": "" }
+  ],
+  "schema": {
+    "description": "Resolved color theme files for Oh My Pi 19.4.1",
+    "type": "object",
+    "required": ["name", "colors"],
+    "additionalProperties": false,
+    "properties": {
+      "name": { "type": "string", "pattern": "\\S" },
+      "colors": {
+        "type": "object",
+        "required": [
+          "accent",
+          "border",
+          "borderAccent",
+          "borderMuted",
+          "success",
+          "error",
+          "warning",
+          "muted",
+          "dim",
+          "text",
+          "thinkingText",
+          "selectedBg",
+          "userMessageBg",
+          "customMessageBg",
+          "toolPendingBg",
+          "toolSuccessBg",
+          "toolErrorBg",
+          "statusLineBg",
+          "userMessageText",
+          "customMessageText",
+          "customMessageLabel",
+          "toolTitle",
+          "toolOutput",
+          "mdHeading",
+          "mdLink",
+          "mdLinkUrl",
+          "mdCode",
+          "mdCodeBlock",
+          "mdCodeBlockBorder",
+          "mdQuote",
+          "mdQuoteBorder",
+          "mdHr",
+          "mdListBullet",
+          "toolDiffAdded",
+          "toolDiffRemoved",
+          "toolDiffContext",
+          "syntaxComment",
+          "syntaxKeyword",
+          "syntaxFunction",
+          "syntaxVariable",
+          "syntaxString",
+          "syntaxNumber",
+          "syntaxType",
+          "syntaxOperator",
+          "syntaxPunctuation",
+          "thinkingOff",
+          "thinkingMinimal",
+          "thinkingLow",
+          "thinkingMedium",
+          "thinkingHigh",
+          "thinkingXhigh",
+          "bashMode",
+          "pythonMode",
+          "statusLineSep",
+          "statusLineModel",
+          "statusLinePath",
+          "statusLineGitClean",
+          "statusLineGitDirty",
+          "statusLineContext",
+          "statusLineSpend",
+          "statusLineStaged",
+          "statusLineDirty",
+          "statusLineUntracked",
+          "statusLineOutput",
+          "statusLineCost",
+          "statusLineSubagents"
+        ],
+        "additionalProperties": { "$ref": "#/$defs/color" }
+      },
+      "terminal": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "background": { "$ref": "#/$defs/color" },
+          "foreground": { "$ref": "#/$defs/color" },
+          "chrome": { "$ref": "#/$defs/color" },
+          "widget": { "$ref": "#/$defs/color" },
+          "ansi": {
+            "type": "array",
+            "minItems": 16,
+            "maxItems": 16,
+            "items": { "$ref": "#/$defs/color" }
+          }
+        }
+      },
+      "export": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "pageBg": { "$ref": "#/$defs/color" },
+          "cardBg": { "$ref": "#/$defs/color" },
+          "infoBg": { "$ref": "#/$defs/color" }
+        }
+      }
+    },
+    "$defs": {
+      "color": {
+        "anyOf": [
+          { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          { "type": "integer", "minimum": 0, "maximum": 255 },
+          { "const": "" }
+        ]
+      }
+    }
+  }
+}
