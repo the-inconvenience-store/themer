@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: ghostty
 renderer: key-equals-value
-artifact: themer
+extension: ''
 fields:
   background: { token: surface.default }
   foreground: { token: text.primary }

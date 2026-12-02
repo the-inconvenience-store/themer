@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: k9s
 renderer: yaml
-artifact: themer.yaml
+extension: yaml
 fields:
   k9s:
     body:

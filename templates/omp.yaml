@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: omp
 renderer: json
-artifact: theme.json
+extension: json
 import:
   colorEncoding: hex
   required: [text.primary, accent.primary]

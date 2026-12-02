@@ -50,10 +50,10 @@ test('build --json reports files and which validation actually ran', async () =>
   writeFileSync(
     custom,
     JSON.stringify({
-      version: 1,
+      version: 2,
       target: 'custom',
       renderer: 'json',
-      artifact: 'theme.json',
+      extension: 'json',
       fields: { accent: { token: 'accent.primary' } },
     }),
   )
@@ -63,8 +63,8 @@ test('build --json reports files and which validation actually ran', async () =>
   expect(result.exitCode).toBe(0)
   expect(result.stderr.toString()).toBe('')
   const report: unknown = JSON.parse(result.stdout.toString())
-  const customPath = join(dir, 'out/custom/theme.json')
-  const kittyPath = join(dir, 'out/kitty/theme.conf')
+  const customPath = join(dir, 'out/custom/dusk.json')
+  const kittyPath = join(dir, 'out/kitty/dusk.conf')
   expect(report).toEqual({
     version: 1,
     ok: true,
@@ -121,7 +121,7 @@ test.each([
 
 test('build --json reports a destination conflict with no published files', () => {
   const dir = workspace()
-  const path = join(dir, 'out/omp/theme.json')
+  const path = join(dir, 'out/omp/dusk.json')
   mkdirSync(join(dir, 'out/omp'), { recursive: true })
   writeFileSync(path, 'existing file')
 
@@ -153,8 +153,8 @@ test.skipIf(process.platform === 'win32' || process.getuid?.() === 0)(
       expect(result.exitCode).toBe(1)
       expect(result.stderr.toString()).toBe('')
       const report: unknown = JSON.parse(result.stdout.toString())
-      const written = join(dir, 'out/kitty/theme.conf')
-      const failed = join(blocked, 'theme.json')
+      const written = join(dir, 'out/kitty/dusk.conf')
+      const failed = join(blocked, 'dusk.json')
       expect(report).toMatchObject({
         version: 1,
         ok: false,

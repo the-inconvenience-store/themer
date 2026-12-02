@@ -42,10 +42,10 @@ function run(dir: string, ...args: string[]) {
   })
 }
 
-const recipe = `version: 1
+const recipe = `version: 2
 target: unfamiliar-editor
 renderer: json
-artifact: colors.json
+extension: json
 fields:
   name: { metadata: name }
   foreground: { token: text.primary }
@@ -61,12 +61,17 @@ import:
 
 const styles = { 'style~set': { 'fg/main': ['#119933', '#0a0b0c'] } }
 
-async function buildColors(dir: string, theme: string, template: string) {
+async function buildColors(
+  dir: string,
+  theme: string,
+  template: string,
+  filename: string,
+) {
   const result = run(dir, 'build', theme, '--target', template, '--out', 'out')
   expect(result.stderr.toString()).toBe('')
   expect(result.exitCode).toBe(0)
   const artifact: unknown = await Bun.file(
-    join(dir, 'out/unfamiliar-editor/colors.json'),
+    join(dir, 'out/unfamiliar-editor', filename),
   ).json()
   return artifact
 }
@@ -115,7 +120,9 @@ test('imports nested native colors using a user recipe and builds the result', a
   if (!isMap(palette)) throw new Error('Expected a theme palette mapping')
   expect(palette.items).toHaveLength(2)
 
-  expect(await buildColors(dir, destination, template)).toEqual({
+  expect(
+    await buildColors(dir, destination, template, 'borrowed.json'),
+  ).toEqual({
     name: 'borrowed',
     foreground: '#0A0B0C',
     background: '#000000',
@@ -164,7 +171,7 @@ test('imports a YAML color map with a bundled recipe without exporting it', asyn
   expect(built.stderr.toString()).toBe('')
   expect(built.exitCode).toBe(0)
   const artifact: unknown = await Bun.file(
-    join(dir, 'out/omp/theme.json'),
+    join(dir, 'out/omp/borrowed.json'),
   ).json()
   expect(artifact).toMatchObject({
     name: 'borrowed',
@@ -196,7 +203,7 @@ primary = 0xffffff
 
   expect(result.stderr.toString()).toBe('')
   expect(result.exitCode).toBe(0)
-  expect(await buildColors(dir, 'local', 'editor')).toEqual({
+  expect(await buildColors(dir, 'local', 'editor', 'local.json')).toEqual({
     name: 'local',
     foreground: '#ABCDEF',
     background: '#FFFFFF',

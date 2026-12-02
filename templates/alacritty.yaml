@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: alacritty
 renderer: toml
-artifact: colors.toml
+extension: toml
 fields:
   colors:
     primary:

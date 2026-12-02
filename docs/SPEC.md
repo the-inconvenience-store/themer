@@ -1,4 +1,4 @@
-# Themer v1
+# Themer specification
 
 Themer compiles a shared color theme into native theme files. Run `themer template list` for the bundled targets. Themer does not install or activate themes; users put the generated files where their apps expect them.
 
@@ -29,20 +29,22 @@ Start with reusable text, surface, border, accent, focus, selection, status, dif
 
 ## Template contract
 
-A template is a complete, versioned mapping to native output. It declares a target ID, renderer, and artifact basename. `fields` is a tree of objects and arrays with explicit bindings at the leaves. The `key-value` renderer accepts only flat output. `key-equals-value` writes scalars as `key = value` and a one-level map as repeated `key = subkey=value` lines. `json`, `yaml`, `toml`, and `plist` serialize structured data. TOML and XML property lists do not support `null`. `text` writes a layout declared in the template. This is an excerpt of a Kitty mapping:
+A version-2 template declares a target ID, renderer, and output extension without a leading dot. Use `extension: ''` for an extensionless file. `fields` is a tree of objects and arrays with explicit bindings at the leaves. The `key-value` renderer accepts only flat output. `key-equals-value` writes scalars as `key = value` and a one-level map as repeated `key = subkey=value` lines. `json`, `yaml`, `toml`, and `plist` serialize structured data. TOML and XML property lists do not support `null`. `text` writes a layout declared in the template. This is an excerpt of a Kitty mapping:
 
 ```yaml
-version: 1
+version: 2
 target: kitty
 renderer: key-value
-artifact: charizard.conf
+extension: conf
 fields:
   foreground: { token: text.primary }
   background: { token: surface.default }
   cursor: { token: accent.primary, fallback: [text.primary] }
 ```
 
-Bindings use `{ token: <role>, fallback: [<role>, ...] }`, `{ literal: <scalar> }`, `{ metadata: name }`, or `{ action: omit }`. The only metadata binding is the theme name. `omit` can remove an object field but is invalid inside an array, where dropping a value would shift later entries.
+To migrate a version-1 template, set `version: 2` and replace the full `artifact` name with `extension`. Keep the suffix's case (`tmTheme`, for example). An extension contains up to 32 ASCII letters or digits.
+
+Bindings use `{ token: <role>, fallback: [<role>, ...] }`, `{ literal: <scalar> }`, `{ metadata: name }`, `{ metadata: slug }`, or `{ action: omit }`. `name` preserves the original theme name; `slug` matches the export's basename without the extension. `omit` can remove an object field but is invalid inside an array, where dropping a value would shift later entries.
 
 A token binding can also specify `channel: red`, `green`, or `blue` to output that component of its resolved `#RRGGBB` color as a number from 0 to 1. The conversion happens after fallback resolution and works with any renderer that accepts numbers.
 
@@ -97,7 +99,9 @@ The Themer home is `$XDG_CONFIG_HOME/themer`, defaulting to `~/.config/themer` w
 
 Try two bundled recipes with `bun src/cli.ts new twilight` followed by `bun src/cli.ts build twilight --target kitty --target omp --out ./preview`. The Kitty recipe maps the 16 ANSI slots from the theme explicitly. Export a recipe by name, edit the copy, then build with its local name or its explicit path. `template list --json` returns `{ "version": 1, "templates": [...] }`, with `name`, `target`, `source`, and `path` for each entry.
 
-`build` writes to `<out>/<target-id>/<artifact>` using safe path segments. Reject duplicate destinations and refuse to overwrite existing artifacts unless `--overwrite` is explicit. A validation failure writes no artifacts; a later filesystem failure must report which files were written. Equal inputs and template versions produce byte-identical artifacts. Themer never discovers app config destinations, invokes an app, or edits unrelated files. There is no `apply` command.
+`build` writes to `<out>/<target-id>/<slug>.<extension>` (no dot for an empty extension). The slug comes from the theme's `name`, not the input path or lookup name. Themer decomposes Unicode, removes combining marks, lowercases, and replaces runs of non-ASCII-alphanumeric characters with a hyphen, trimming hyphens at either end. Windows-reserved device names get a `theme-` prefix. Empty slugs and slugs over 200 characters fail with `OUTPUT_NAME`.
+
+Different names can produce the same slug. `build` rejects duplicate destinations in one invocation, including paths that differ only in case, and refuses to replace existing files unless `--overwrite` is explicit. Validation failures write no artifacts; a later filesystem failure reports which files were written. Themer does not invoke apps or install artifacts. Rename the file during manual installation if the app requires a fixed filename.
 
 Every command has offline `--help` with an example. Build and template discovery support `--json` with a versioned result, stable diagnostic codes, target IDs, and relevant paths. In JSON mode stdout contains only the result. Document exit codes and which validation ran; never prompt. No MCP server.
 
@@ -111,7 +115,7 @@ Every command has offline `--help` with an example. Build and template discovery
 
 ## Module design
 
-- **Documents** loads schemas and theme/template documents, owns YAML/JSON parsing and v1 validation, and resolves named inputs. The CLI publishes the same schemas used by the loader.
+- **Documents** loads and validates version-1 themes and version-2 templates and resolves named inputs. The CLI publishes the same schemas used by the loader.
 - **Compiler** takes validated documents and returns native artifacts or diagnostics. It resolves a theme once per build, applies each template, and checks native constraints. It does not read files, write files, or depend on CrustJS.
 - **Native output** serializes data or interpolates a template-owned text layout. It applies any validation declared in the template before rendering. Bundled and local templates use the same compilation path.
 - **Artifact writer** preflights output destinations before writing and reports partial writes. CrustJS is the CLI adapter; it owns flags, presentation, and exit codes.

@@ -28,7 +28,7 @@ bun src/cli.ts build twilight --target kitty --target omp --out ./preview
 
 If you’re using the npm package, replace `bun src/cli.ts` in these examples with `npx @the-inconvenience-store/themer`.
 
-`new` prints the path to the editable theme. Change its `palette` values and rebuild to preview new colors in `preview/kitty/theme.conf` and `preview/omp/theme.json`. Use a new output directory or pass `--overwrite` to replace existing artifacts.
+`new` prints the path to the editable theme. Change its `palette` values and rebuild to preview new colors in `preview/kitty/twilight.conf` and `preview/omp/twilight.json`. Filenames come from the theme's `name`. Use a new output directory or pass `--overwrite` to replace existing artifacts.
 
 Already have a theme you like? [Import colors from Neovim or OMP](docs/quickstart.md#start-from-an-existing-theme), then use the resulting Themer YAML to build other targets.
 

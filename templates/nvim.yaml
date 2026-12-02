@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: nvim
 renderer: text
-artifact: themer.lua
+extension: lua
 import:
   required: [text.primary, surface.default]
   tokens:

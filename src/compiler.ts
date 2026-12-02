@@ -17,6 +17,7 @@ export interface Artifact {
 
 interface Context {
   name: string
+  slug: string
   target: string
   tokens: ReadonlyMap<string, string>
 }
@@ -38,7 +39,7 @@ const channelShift = { red: 16, green: 8, blue: 0 }
 
 function bind(node: Binding, path: readonly string[], ctx: Context) {
   if ('literal' in node) return node.literal
-  if ('metadata' in node) return ctx.name
+  if ('metadata' in node) return ctx[node.metadata]
   if ('action' in node) return omitted
   const candidates = [node.token, ...(node.fallback ?? [])]
   for (const token of candidates) {
@@ -97,21 +98,43 @@ function evaluateFields(
   return Object.fromEntries(entries)
 }
 
+function themeSlug(name: string): string {
+  const normalized = name
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+  const slug = /^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])$/.test(normalized)
+    ? `theme-${normalized}`
+    : normalized
+  if (!slug || slug.length > 200) {
+    throw new Diagnostic(
+      'OUTPUT_NAME',
+      'Theme name must produce a filename slug of 1 to 200 ASCII letters, digits, or hyphens',
+      { field: 'name' },
+    )
+  }
+  return slug
+}
+
 export function compile(
   theme: Theme,
   templates: readonly Template[],
 ): Artifact[] {
+  const slug = themeSlug(theme.name)
   const tokens = resolveTokens(theme)
   return templates.map((template) => {
-    const { target, artifact: basename } = template
+    const { target, extension } = template
     const fields = evaluateFields(template.fields, [], {
       name: theme.name,
+      slug,
       target,
       tokens,
     })
     return {
       target,
-      basename,
+      basename: extension ? `${slug}.${extension}` : slug,
       text: render(template, fields),
       validation: template.validateOutput ? 'renderer-and-schema' : 'renderer',
     }

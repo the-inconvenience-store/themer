@@ -44,10 +44,10 @@ palette: { ink: '#F1DAB3' }
 tokens: { text.primary: '{palette.ink}' }
 `
 
-const localKitty = `version: 1
+const localKitty = `version: 2
 target: kitty
 renderer: key-value
-artifact: local.conf
+extension: cfg
 fields:
   foreground: { token: text.primary }
 `
@@ -69,7 +69,7 @@ test('build resolves both theme and template names from the Themer home', async 
 
   expect(result.stderr.toString()).toBe('')
   expect(result.exitCode).toBe(0)
-  expect(await Bun.file(join(dir, 'out/kitty/local.conf')).text()).toBe(
+  expect(await Bun.file(join(dir, 'out/kitty/dusk.cfg')).text()).toBe(
     'foreground #F1DAB3\n',
   )
 })
@@ -89,7 +89,7 @@ test.each(['', 'relative-config'])(
 
     expect(result.stderr.toString()).toBe('')
     expect(result.exitCode).toBe(0)
-    expect(await Bun.file(join(dir, 'out/kitty/local.conf')).text()).toBe(
+    expect(await Bun.file(join(dir, 'out/kitty/dusk.cfg')).text()).toBe(
       'foreground #F1DAB3\n',
     )
   },
@@ -129,7 +129,7 @@ test.each([
   ])
   expect(explicit.stderr.toString()).toBe('')
   expect(explicit.exitCode).toBe(0)
-  expect(await Bun.file(join(dir, 'out/kitty/local.conf')).text()).toBe(
+  expect(await Bun.file(join(dir, 'out/kitty/dusk.cfg')).text()).toBe(
     'foreground #F1DAB3\n',
   )
 })
@@ -170,11 +170,11 @@ test('bundled Kitty and OMP templates build the example with no local mappings',
 
   expect(result.stderr.toString()).toBe('')
   expect(result.exitCode).toBe(0)
-  const kitty = await Bun.file(join(dir, 'out/kitty/theme.conf')).text()
+  const kitty = await Bun.file(join(dir, 'out/kitty/dusk.conf')).text()
   expect(kitty).toContain('color1 #E4777A\n')
   expect(kitty).toContain('color9 #FFA09D\n')
   const omp: unknown = JSON.parse(
-    await Bun.file(join(dir, 'out/omp/theme.json')).text(),
+    await Bun.file(join(dir, 'out/omp/dusk.json')).text(),
   )
   expect(omp).toMatchObject({
     name: 'dusk',
@@ -267,10 +267,10 @@ test('new writes an editable theme that builds both bundled targets by name', as
   expect(built.stderr.toString()).toBe('')
   expect(built.exitCode).toBe(0)
   const omp: unknown = JSON.parse(
-    await Bun.file(join(dir, 'out/omp/theme.json')).text(),
+    await Bun.file(join(dir, 'out/omp/twilight.json')).text(),
   )
   expect(omp).toMatchObject({ name: 'twilight', colors: { accent: '#C099E4' } })
-  expect(await Bun.file(join(dir, 'out/kitty/theme.conf')).text()).toContain(
+  expect(await Bun.file(join(dir, 'out/kitty/twilight.conf')).text()).toContain(
     'color9 #FFA09D\n',
   )
 })
@@ -293,9 +293,7 @@ test('new --out writes only to the requested file and never replaces it', async 
   ])
   expect(build.stderr.toString()).toBe('')
   expect(build.exitCode).toBe(0)
-  const omp: unknown = JSON.parse(
-    await Bun.file(join(dir, 'out/omp/theme.json')).text(),
-  )
+  const omp: unknown = await Bun.file(join(dir, 'out/omp/42.json')).json()
   expect(omp).toMatchObject({ name: '42' })
   writeFileSync(path, 'edited by the user')
 
@@ -325,10 +323,10 @@ test('template list shows active local overrides and bundled defaults by lookup 
   input(
     join(local, 'custom.json'),
     JSON.stringify({
-      version: 1,
+      version: 2,
       target: 'editor',
       renderer: 'json',
-      artifact: 'theme.json',
+      extension: 'json',
       fields: { foreground: { token: 'text.primary' } },
     }),
   )

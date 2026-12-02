@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: kitty
 renderer: key-value
-artifact: theme.conf
+extension: conf
 fields:
   foreground: { token: text.primary }
   background: { token: surface.default }

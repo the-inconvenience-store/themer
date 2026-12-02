@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: bat
 renderer: plist
-artifact: Themer.tmTheme
+extension: tmTheme
 # Keep the syntax palette in sync with delta.yaml: both use the bat theme cache.
 fields:
   name: { metadata: name }

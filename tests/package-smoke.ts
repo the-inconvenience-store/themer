@@ -51,25 +51,25 @@ function verifyInstalled(
     run(['node', launcher, ...args], work, env)
   const quickstart = execute('docs', 'quickstart')
   const extraTargets = [
-    ['alacritty', 'colors.toml'],
-    ['bat', 'Themer.tmTheme'],
-    ['btop', 'themer.theme'],
-    ['delta', 'Themer.tmTheme'],
-    ['eza', 'theme.yml'],
-    ['fzf', 'fzf.opts'],
-    ['ghostty', 'themer'],
-    ['helix', 'themer.toml'],
-    ['herdr', 'theme.toml'],
-    ['hermes', 'themer.yaml'],
-    ['iterm2', 'Themer.itermcolors'],
-    ['k9s', 'themer.yaml'],
-    ['lazygit', 'config.yml'],
-    ['nvim', 'themer.lua'],
-    ['starship', 'starship.toml'],
-    ['tmux', 'themer.conf'],
-    ['wezterm', 'themer.toml'],
-    ['yazi', 'flavor.toml'],
-    ['zed', 'themer.json'],
+    ['alacritty', 'twilight.toml'],
+    ['bat', 'twilight.tmTheme'],
+    ['btop', 'twilight.theme'],
+    ['delta', 'twilight.tmTheme'],
+    ['eza', 'twilight.yml'],
+    ['fzf', 'twilight.opts'],
+    ['ghostty', 'twilight'],
+    ['helix', 'twilight.toml'],
+    ['herdr', 'twilight.toml'],
+    ['hermes', 'twilight.yaml'],
+    ['iterm2', 'twilight.itermcolors'],
+    ['k9s', 'twilight.yaml'],
+    ['lazygit', 'twilight.yml'],
+    ['nvim', 'twilight.lua'],
+    ['starship', 'twilight.toml'],
+    ['tmux', 'twilight.conf'],
+    ['wezterm', 'twilight.toml'],
+    ['yazi', 'twilight.toml'],
+    ['zed', 'twilight.json'],
   ] as const
   if (!quickstart.includes('# Themer quickstart'))
     throw new Error('Installed CLI is missing its quickstart')
@@ -96,9 +96,9 @@ function verifyInstalled(
     'preview',
     '--json',
   )
-  const kitty = readFileSync(join(work, 'preview/kitty/theme.conf'), 'utf8')
+  const kitty = readFileSync(join(work, 'preview/kitty/twilight.conf'), 'utf8')
   const omp: unknown = JSON.parse(
-    readFileSync(join(work, 'preview/omp/theme.json'), 'utf8'),
+    readFileSync(join(work, 'preview/omp/twilight.json'), 'utf8'),
   )
   if (
     !kitty.includes('cursor #C099E4\n') ||
@@ -116,8 +116,8 @@ function verifyInstalled(
       throw new Error(`Installed CLI did not generate ${target}/${artifact}`)
     }
   }
-  const bat = readFileSync(join(work, 'preview/bat/Themer.tmTheme'))
-  const delta = readFileSync(join(work, 'preview/delta/Themer.tmTheme'))
+  const bat = readFileSync(join(work, 'preview/bat/twilight.tmTheme'))
+  const delta = readFileSync(join(work, 'preview/delta/twilight.tmTheme'))
   if (!bat.equals(delta))
     throw new Error('Bat and Delta must share one cache theme')
   verifyImportedAccent(execute, work)
@@ -129,14 +129,17 @@ function verifyImportedAccent(
 ) {
   execute(
     'import',
-    './preview/omp/theme.json',
+    './preview/omp/twilight.json',
     '--from',
     'omp',
     '--name',
     'from-omp',
   )
   execute('build', 'from-omp', '--target', 'omp', '--out', 'roundtrip')
-  const imported = readFileSync(join(work, 'roundtrip/omp/theme.json'), 'utf8')
+  const imported = readFileSync(
+    join(work, 'roundtrip/omp/from-omp.json'),
+    'utf8',
+  )
   if (!/"accent"\s*:\s*"#C099E4"/.test(imported))
     throw new Error('Installed import command did not preserve the OMP accent')
 }

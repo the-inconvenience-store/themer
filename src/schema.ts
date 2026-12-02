@@ -75,17 +75,18 @@ const fieldMap = {
 
 export const templateSchema = {
   $schema: draft,
-  title: 'Themer template v1',
+  title: 'Themer template v2',
   type: 'object',
-  required: ['version', 'target', 'renderer', 'artifact', 'fields'],
+  required: ['version', 'target', 'renderer', 'extension', 'fields'],
   additionalProperties: false,
   properties: {
-    version,
+    version: { const: 2 },
     target: { type: 'string', pattern: '^[a-z][a-z0-9-]*$' },
     renderer,
-    artifact: {
+    extension: {
       type: 'string',
-      pattern: '^[a-zA-Z0-9]([a-zA-Z0-9._-]*[a-zA-Z0-9])?$',
+      maxLength: 32,
+      pattern: '^[A-Za-z0-9]*(?![\\s\\S])',
     },
     fields: fieldMap,
     layout: { type: 'string', minLength: 1 },
@@ -132,7 +133,7 @@ export const templateSchema = {
           'token',
         ),
         binding({ literal: scalar }, 'literal'),
-        binding({ metadata: { const: 'name' } }, 'metadata'),
+        binding({ metadata: { enum: ['name', 'slug'] } }, 'metadata'),
         binding({ action: { const: 'omit' } }, 'action'),
         fieldMap,
         { type: 'array', items: { $ref: '#/definitions/node' } },
@@ -146,7 +147,7 @@ export type Scalar = string | number | boolean | null
 export type Binding =
   | { token: string; fallback?: string[]; channel?: (typeof channels)[number] }
   | { literal: Scalar }
-  | { metadata: 'name' }
+  | { metadata: 'name' | 'slug' }
   | { action: 'omit' }
 
 export type Fields = { [name: string]: TemplateNode }
@@ -166,9 +167,9 @@ export interface ImportMapping {
 }
 
 export type Template = {
-  version: 1
+  version: 2
   target: string
-  artifact: string
+  extension: string
   fields: Fields
   import?: ImportMapping
   validateOutput?: ValidateFunction

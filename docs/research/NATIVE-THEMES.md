@@ -4,10 +4,10 @@ The versions below pin the source contracts and verification routes. They are no
 
 | Consumer | Source baseline | Generated file | Native activation |
 | --- | --- | --- | --- |
-| Yazi | [26.9.1](https://github.com/sxyazi/yazi/releases/tag/v26.9.1) | `yazi/flavor.toml` | Select `flavors/themer.yazi` in `[flavor]`, or load the same TOML as `theme.toml`. |
-| Herdr | [0.9.5](https://github.com/herdrdev/herdr/releases/tag/v0.9.5) | `herdr/theme.toml` | Merge `[theme.custom]` into `config.toml`. |
-| Hermes Agent (Nous Research) | [0.23.5](https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.5) | `hermes/themer.yaml` | Copy to `$HERMES_HOME/skins/themer.yaml`; select `/skin themer` or set `display.skin: themer`. |
-| Neovim | [0.12.5](https://github.com/neovim/neovim/releases/tag/v0.12.5) | `nvim/themer.lua` | Put it in `colors/` on `runtimepath` and run `:colorscheme themer`. |
+| Yazi | [26.9.1](https://github.com/sxyazi/yazi/releases/tag/v26.9.1) | `yazi/dusk.toml` | Copy as `theme.toml`, or install as `flavors/dusk.yazi/flavor.toml` and select `dusk` in `[flavor]`. |
+| Herdr | [0.9.5](https://github.com/herdrdev/herdr/releases/tag/v0.9.5) | `herdr/dusk.toml` | Merge `[theme.custom]` into `config.toml`. |
+| Hermes Agent (Nous Research) | [0.23.5](https://github.com/NousResearch/hermes-agent/releases/tag/v0.23.5) | `hermes/dusk.yaml` | Copy to `$HERMES_HOME/skins/dusk.yaml`; select `/skin dusk` or set `display.skin: dusk`. |
+| Neovim | [0.12.5](https://github.com/neovim/neovim/releases/tag/v0.12.5) | `nvim/dusk.lua` | Put it in `colors/` on `runtimepath` and run `:colorscheme dusk`. |
 
 ## Isolate the run
 
@@ -37,20 +37,20 @@ Stop the named Herdr server below before removing `"$scratch"`. Do not point any
 
 The [26.9.1 dark preset](https://github.com/sxyazi/yazi/blob/v26.9.1/yazi-config/preset/theme-dark.toml) is the reference for native sections such as `[mgr]`, `[indicator]`, `[mode]`, and `[status]`. Styles are tables with `fg`, `bg`, and optional boolean attributes such as `bold`, `italic`, and `underline`. `[mgr.cwd]` with `fg = "#C099E4"` and `[mgr]` with `cwd = { fg = "#C099E4" }` express the same style. Modern `[indicator]` entries style the hovered row; terminal-wide `[app].overall.bg` depends on OSC 11 support. The [tagged loader](https://github.com/sxyazi/yazi/blob/v26.9.1/yazi-config/src/lib.rs) overlays the selected flavor over the light/dark preset and then overlays the user's `theme.toml`. The [tagged path resolver](https://github.com/sxyazi/yazi/blob/v26.9.1/yazi-fs/src/xdg.rs) accepts an absolute `YAZI_CONFIG_HOME`.
 
-The generated `flavor.toml` covers file-manager chrome, not preview syntax. For flavor installation, use `flavors/themer.yazi/flavor.toml` and a sibling `tmtheme.xml` for code highlighting; the [26.9.1 flavor loader](https://github.com/sxyazi/yazi/blob/v26.9.1/yazi-config/src/theme/flavor.rs) resolves these paths. The [official flavor template](https://github.com/yazi-rs/flavor-template/tree/0aeb3b2e78dee6c63771a9bedb03977f1fccb356) provides a sample XML sidecar to use in scratch, not a matching Themer preview palette. For a direct UI theme without a sidecar, copy the generated TOML to your isolated `theme.toml` instead.
+The generated `dusk.toml` covers file-manager chrome, not preview syntax. For flavor installation, copy it as `flavors/dusk.yazi/flavor.toml` with a sibling `tmtheme.xml` for code highlighting. The [26.9.1 flavor loader](https://github.com/sxyazi/yazi/blob/v26.9.1/yazi-config/src/theme/flavor.rs) resolves these paths. The [official flavor template](https://github.com/yazi-rs/flavor-template/tree/0aeb3b2e78dee6c63771a9bedb03977f1fccb356) provides a sample XML sidecar, not a matching Themer preview palette. For a direct UI theme without a sidecar, copy the generated TOML to your isolated `theme.toml` instead.
 
 **Verify the UI styles:**
 
 ```sh
 mkdir -p "$scratch/yazi" "$scratch/files"
 printf 'sample preview\n' > "$scratch/files/sample.txt"
-cp "$scratch/out/yazi/flavor.toml" "$scratch/yazi/theme.toml"
+cp "$scratch/out/yazi/dusk.toml" "$scratch/yazi/theme.toml"
 in_scratch YAZI_CONFIG_HOME="$scratch/yazi" yazi "$scratch/files"
 ```
 
 Wait for `sample.txt` and check that the current path foreground and `Normal` mode background use `#C099E4` (`192;153;228` in RGB terminal output). Quit with `q`. Treat a config warning followed by a preset fallback as a failure.
 
-To verify flavor selection instead, put the generated file in `flavors/themer.yazi/` with `tmtheme.xml`. Replace the scratch `theme.toml` with a `[flavor]` table containing both `dark = "themer"` and `light = "themer"`. Use a terminal that answers appearance queries. A bare PTY that never replies can show preset colors even when both slots are set. For an automated PTY, reply to `ESC [ ?996n` with `ESC [ ?997;1n` and to `ESC ] 11;? BEL` with `ESC ] 11;rgb:2424/2121/2b2b ESC \` (notation spaces are not bytes).
+To verify flavor selection instead, copy the generated file as `flavors/dusk.yazi/flavor.toml` alongside `tmtheme.xml`. Set both `dark = "dusk"` and `light = "dusk"` in `[flavor]` in the scratch `theme.toml`. Use a terminal that answers appearance queries. A bare PTY that never replies can show preset colors even when both slots are set. For an automated PTY, reply to `ESC [ ?996n` with `ESC [ ?997;1n` and to `ESC ] 11;? BEL` with `ESC ] 11;rgb:2424/2121/2b2b ESC \` (notation spaces are not bytes).
 
 ## Herdr
 
@@ -64,7 +64,7 @@ Herdr does not discover a standalone `theme.toml`; merge the generated section i
 {
   printf '%s\n' 'onboarding = false' '' '[terminal]' \
     'default_shell = "/bin/sh"' 'shell_mode = "non_login"' ''
-  cat "$scratch/out/herdr/theme.toml"
+  cat "$scratch/out/herdr/dusk.toml"
 } > "$scratch/herdr.toml"
 
 in_scratch HERDR_CONFIG_PATH="$scratch/herdr.toml" herdr config check
@@ -77,7 +77,7 @@ Expect `config: ok`. In the attached UI, check the sidebar background `#24212B` 
 
 ## Hermes Agent
 
-The [0.23.5 skin loader](https://github.com/NousResearch/hermes-agent/blob/v0.23.5/hermes_cli/skin_engine.py) reads `$HERMES_HOME/skins/<name>.yaml`; it requires a `name` in the YAML mapping. Discovery uses that internal name, but activation opens the filename, so match both (`themer.yaml` and `name: themer`). The `colors` map uses quoted hex strings. Missing base colors inherit `default`; missing or unreadable skins can fall back to the built-in `default`, so check actual active colors. The [tagged YAML loader](https://github.com/NousResearch/hermes-agent/blob/v0.23.5/hermes_yaml.py) uses ruamel.yaml with YAML 1.1 rules. The [tagged home resolver](https://github.com/NousResearch/hermes-agent/blob/v0.23.5/hermes_constants.py) honors `HERMES_HOME`.
+The [0.23.5 skin loader](https://github.com/NousResearch/hermes-agent/blob/v0.23.5/hermes_cli/skin_engine.py) reads `$HERMES_HOME/skins/<name>.yaml`. Discovery uses the internal `name`, but activation opens the filename. Themer sets both from the slug (`dusk.yaml` and `name: dusk`). Missing base colors inherit `default`; missing or unreadable skins can fall back to the built-in default, so check actual active colors. The [tagged YAML loader](https://github.com/NousResearch/hermes-agent/blob/v0.23.5/hermes_yaml.py) uses ruamel.yaml with YAML 1.1 rules. The [tagged home resolver](https://github.com/NousResearch/hermes-agent/blob/v0.23.5/hermes_constants.py) honors `HERMES_HOME`.
 
 This is a [terminal skin](https://hermes-agent.nousresearch.com/docs/user-guide/features/skins), not the [dashboard theme format](https://hermes-agent.nousresearch.com/docs/user-guide/features/extending-the-dashboard#themes) under `dashboard-themes/`. The [tagged TUI color mapping](https://github.com/NousResearch/hermes-agent/blob/v0.23.5/ui-tui/src/theme.ts) consumes keys such as `background` and `diff_added_word` that are not classic CLI prompt styles, and can adapt colors for contrast and terminal capabilities.
 
@@ -85,12 +85,12 @@ This is a [terminal skin](https://hermes-agent.nousresearch.com/docs/user-guide/
 
 ```sh
 mkdir -p "$scratch/hermes/skins"
-cp "$scratch/out/hermes/themer.yaml" "$scratch/hermes/skins/themer.yaml"
-printf 'display:\n  skin: themer\n' > "$scratch/hermes/config.yaml"
+cp "$scratch/out/hermes/dusk.yaml" "$scratch/hermes/skins/dusk.yaml"
+printf 'display:\n  skin: dusk\n' > "$scratch/hermes/config.yaml"
 in_scratch HERMES_HOME="$scratch/hermes" hermes chat
 ```
 
-Check `/skin` for `themer`, then switch away and run `/skin themer`. Observe the banner or prompt accent change without sending a model request. A clean profile may be stopped by first-run setup; do not copy real credentials or repair a local installation for this check.
+Check `/skin` for `dusk`, then switch away and run `/skin dusk`. Observe the banner or prompt accent change without sending a model request. A clean profile may be stopped by first-run setup; do not copy real credentials or repair a local installation for this check.
 
 **Verify the native loader without the launcher:** Use a [0.23.5 source archive](https://codeload.github.com/NousResearch/hermes-agent/tar.gz/refs/tags/v0.23.5) extracted into scratch, Python 3.14, `uv`, and the [tagged ruamel.yaml pin](https://github.com/NousResearch/hermes-agent/blob/v0.23.5/pyproject.toml). With the same scratch skin and config as above, run:
 
@@ -105,10 +105,10 @@ from hermes_cli.skin_engine import (
 from hermes_constants import get_hermes_home
 from hermes_yaml import safe_load
 
-assert any(s['name'] == 'themer' and s['source'] == 'user' for s in list_skins())
+assert any(s['name'] == 'dusk' and s['source'] == 'user' for s in list_skins())
 init_skin_from_config(safe_load((get_hermes_home() / 'config.yaml').read_text()))
 skin = get_active_skin()
-assert skin.name == 'themer' and skin.get_color('banner_title').upper() == '#C099E4'
+assert skin.name == 'dusk' and skin.get_color('banner_title').upper() == '#C099E4'
 styles = get_prompt_toolkit_style_overrides()
 assert styles['prompt'].upper() == '#C099E4'
 assert styles['status-bar'].split()[0].upper() == 'BG:#353141'
@@ -126,10 +126,10 @@ This exercises the upstream loader, selector, and classic CLI style mapping, not
 
 ```sh
 mkdir -p "$scratch/config/nvim/colors"
-cp "$scratch/out/nvim/themer.lua" "$scratch/config/nvim/colors/themer.lua"
+cp "$scratch/out/nvim/dusk.lua" "$scratch/config/nvim/colors/dusk.lua"
 in_scratch nvim --headless -u NONE -i NONE \
-  '+set termguicolors' '+colorscheme themer' \
-  '+lua local h=vim.api.nvim_get_hl; local n=h(0,{name="Normal",create=false}); local v=h(0,{name="PmenuSel",link=false,create=false}); if vim.g.colors_name~="themer" or n.fg~=0xE5CCD8 or n.bg~=0x24212B or v.bg~=0x655B70 then vim.cmd.cquit() end; print("themer colors applied")' \
+  '+set termguicolors' '+colorscheme dusk' \
+  '+lua local h=vim.api.nvim_get_hl; local n=h(0,{name="Normal",create=false}); local v=h(0,{name="PmenuSel",link=false,create=false}); if vim.g.colors_name~="dusk" or n.fg~=0xE5CCD8 or n.bg~=0x24212B or v.bg~=0x655B70 then vim.cmd.cquit() end; print("dusk colors applied")' \
   '+qa!'
 ```
 

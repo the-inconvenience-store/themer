@@ -19,7 +19,7 @@ themer template list
 themer build twilight --target kitty --target omp --out ./preview
 ```
 
-Inspect `preview/kitty/theme.conf` and `preview/omp/theme.json`. A build writes only to the output directory and refuses to replace files unless you pass `--overwrite`.
+Inspect `preview/kitty/twilight.conf` and `preview/omp/twilight.json`. Themer names exports from the theme's `name`: `Midnight Blue` becomes `midnight-blue` plus the template's extension. A build writes only to the output directory and refuses to replace files unless you pass `--overwrite`.
 
 ## 3. Customize a mapping
 
@@ -39,26 +39,26 @@ Without `--out`, `template get kitty` saves a local template under `$XDG_CONFIG_
 
 Review the generated files before installing them. Themer does not edit app config or reload apps.
 
-- **Kitty:** Add `include /absolute/path/to/theme.conf` to `kitty.conf`, pointing at the generated file you want to use.
-- **OMP:** Copy the generated JSON to `~/.omp/agent/themes/twilight.json` or the `themes/` directory of your active profile. In `/settings`, select `twilight` for the dark or light theme slot your terminal uses.
-- **Yazi:** Merge `preview/yazi/flavor.toml` into `theme.toml` in your Yazi config directory, then reopen Yazi. This changes the interface, not code-preview syntax colors. To use it as a named flavor instead, place it in `flavors/themer.yazi/`, supply a `tmtheme.xml` for syntax previews, and select `themer` in `[flavor]`.
-- **Herdr:** Merge `[theme.custom]` from `preview/herdr/theme.toml` into your Herdr config. Any existing `[theme.custom.light]` or `[theme.custom.dark]` palette can take precedence in its matching mode. Reload with `herdr server reload-config`.
-- **Hermes Agent:** Copy `preview/hermes/themer.yaml` to `skins/themer.yaml` under `$HERMES_HOME` (default `~/.hermes`), then run `/skin themer` in the CLI.
-- **Neovim:** Copy `preview/nvim/themer.lua` to `colors/themer.lua` under `stdpath('config')`. Enable `termguicolors` and run `:colorscheme themer`.
-- **Ghostty:** Set `theme = /absolute/path/to/preview/ghostty/themer` in your [Ghostty config](https://ghostty.org/docs/features/theme), then reload it. Existing color settings in that config override the theme.
-- **Helix:** Copy `preview/helix/themer.toml` into `themes/` in your [Helix config directory](https://docs.helix-editor.com/themes.html). Run `:theme themer`, or set `theme = "themer"` in `config.toml`.
-- **Starship:** Merge `palette = "themer"` and `[palettes.themer]` from `preview/starship/starship.toml` into your [Starship config](https://starship.rs/config/#color-palettes). The selector is a top-level key. To use the colors, set `style = "fg:accent bg:background"` under `[directory]` or reference palette names in other module styles. Hard-coded colors stay unchanged.
-- **Alacritty:** Add the absolute path to `preview/alacritty/colors.toml` to the `import` array under `[general]` in `alacritty.toml`. Existing `[colors]` entries in your main config take precedence.
-- **WezTerm:** Copy `preview/wezterm/themer.toml` into `colors/` in your [WezTerm config directory](https://wezterm.org/config/appearance.html). Set `config.color_scheme = 'Themer'` in your Lua config.
-- **Zed:** Copy `preview/zed/themer.json` into `themes/` in your [Zed config directory](https://zed.dev/docs/themes). Reopen Zed and choose your theme name (for example, `twilight`) from the Theme Selector. The bundled mapping declares a dark theme; export it and change `appearance` for a light palette.
-- **LazyGit:** Pass `--use-config-file="/absolute/path/to/preview/lazygit/config.yml"`. To keep a base config, pass a comma-separated list with the theme last. `lazygit --print-config-dir` shows the default location.
-- **eza:** Put `preview/eza/theme.yml` in your eza config directory (or a directory named by `EZA_CONFIG_DIR`) as `theme.yml`. Keep color output enabled and unset `EZA_COLORS` if it overrides the settings you want.
-- **K9s:** Copy `preview/k9s/themer.yaml` to the skins directory reported by `k9s info`. Launch with `K9S_SKIN=themer`, or set `k9s.ui.skin: themer` in your config.
-- **fzf:** Point `FZF_DEFAULT_OPTS_FILE` at the absolute path to `preview/fzf/fzf.opts`, or copy its `--color` line into your existing options file. Later options can override these colors.
-- **tmux:** Source `preview/tmux/themer.conf` with `tmux source-file /absolute/path/to/themer.conf`. For persistent colors, add a `source-file` line after your theme plugin runs. The fragment sets styles, not bindings.
-- **btop:** Copy `preview/btop/themer.theme` into `btop/themes/` under your config directory, then select `themer` under Options → General → Color theme.
-- **bat and delta:** Copy either `preview/bat/Themer.tmTheme` or `preview/delta/Themer.tmTheme` into `$(bat --config-dir)/themes/` and run `bat cache --build`. The files are interchangeable. Use `bat --theme=Themer` or `delta --syntax-theme=Themer`. If Delta cannot find the theme, check that it reads the same Bat cache and uses a compatible cache version.
-- **iTerm2:** In Settings → Profiles → Colors → Color Presets… → Import…, choose `preview/iterm2/Themer.itermcolors`. Then select **Themer** for the profile you want to recolor.
+- **Kitty:** Add `include /absolute/path/to/preview/kitty/twilight.conf` to `kitty.conf`.
+- **OMP:** Copy `preview/omp/twilight.json` into `~/.omp/agent/themes/` or the `themes/` directory of your active profile. In `/settings`, select the filename stem (`twilight`) for the dark or light slot your terminal uses.
+- **Yazi:** Merge `preview/yazi/twilight.toml` into `theme.toml` in your Yazi config directory, then reopen Yazi. To use it as a named flavor instead, copy it to `flavors/twilight.yazi/flavor.toml`, supply a sibling `tmtheme.xml` for syntax previews, and select `twilight` in `[flavor]`.
+- **Herdr:** Merge `[theme.custom]` from `preview/herdr/twilight.toml` into your Herdr config. Any existing `[theme.custom.light]` or `[theme.custom.dark]` palette can take precedence in its matching mode. Reload with `herdr server reload-config`.
+- **Hermes Agent:** Copy `preview/hermes/twilight.yaml` into `$HERMES_HOME/skins/` (default `~/.hermes/skins/`), then run `/skin twilight`. Keep the filename: its stem matches the skin ID inside the file.
+- **Neovim:** Copy `preview/nvim/twilight.lua` into `colors/` under `stdpath('config')`. Enable `termguicolors` and run `:colorscheme twilight`.
+- **Ghostty:** Set `theme = /absolute/path/to/preview/ghostty/twilight` in your [Ghostty config](https://ghostty.org/docs/features/theme), then reload it. Existing color settings in that config override the theme.
+- **Helix:** Copy `preview/helix/twilight.toml` into `themes/` in your [Helix config directory](https://docs.helix-editor.com/themes.html). Run `:theme twilight`, or set `theme = "twilight"` in `config.toml`.
+- **Starship:** Merge `palette = "themer"` and `[palettes.themer]` from `preview/starship/twilight.toml` into your [Starship config](https://starship.rs/config/#color-palettes). The selector is a top-level key. Set `style = "fg:accent bg:background"` under `[directory]` or reference palette names in other module styles. Hard-coded colors stay unchanged.
+- **Alacritty:** Add the absolute path to `preview/alacritty/twilight.toml` to the `import` array under `[general]` in `alacritty.toml`. Existing `[colors]` entries in your main config take precedence.
+- **WezTerm:** Copy `preview/wezterm/twilight.toml` into `colors/` in your [WezTerm config directory](https://wezterm.org/config/appearance.html). Set `config.color_scheme = 'twilight'` in your Lua config. Use the original theme name if it differs from the filename stem.
+- **Zed:** Copy `preview/zed/twilight.json` into `themes/` in your [Zed config directory](https://zed.dev/docs/themes). Reopen Zed and choose the original theme name from the Theme Selector. The bundled mapping declares a dark theme; export it and change `appearance` for a light palette.
+- **LazyGit:** Pass `--use-config-file="/absolute/path/to/preview/lazygit/twilight.yml"`. To keep a base config, pass a comma-separated list with the theme last. `lazygit --print-config-dir` shows the default location.
+- **eza:** Copy `preview/eza/twilight.yml` to your eza config directory (or a directory named by `EZA_CONFIG_DIR`) as `theme.yml`. Keep color output enabled and unset `EZA_COLORS` if it overrides the settings you want.
+- **K9s:** Copy `preview/k9s/twilight.yaml` to the skins directory reported by `k9s info`. Launch with `K9S_SKIN=twilight`, or set `k9s.ui.skin: twilight` in your config.
+- **fzf:** Point `FZF_DEFAULT_OPTS_FILE` at the absolute path to `preview/fzf/twilight.opts`, or copy its `--color` line into your existing options file. Later options can override these colors.
+- **tmux:** Run `tmux source-file /absolute/path/to/preview/tmux/twilight.conf`. For persistent colors, add a `source-file` line after your theme plugin runs. The fragment sets styles, not bindings.
+- **btop:** Copy `preview/btop/twilight.theme` into `btop/themes/` under your config directory, then select `twilight` under Options → General → Color theme.
+- **bat and delta:** Copy either `preview/bat/twilight.tmTheme` or `preview/delta/twilight.tmTheme` into `$(bat --config-dir)/themes/` and run `bat cache --build`. The files are interchangeable. Use `bat --theme=twilight` or `delta --syntax-theme=twilight`. If Delta cannot find the theme, check that it reads the same Bat cache and uses a compatible cache version.
+- **iTerm2:** In Settings → Profiles → Colors → Color Presets… → Import…, choose `preview/iterm2/twilight.itermcolors`. Then select **twilight** for the profile you want to recolor.
 
 Build any of these previews by replacing the `--target` flags in step 2 with the lookup names from `themer template list`.
 
@@ -95,4 +95,4 @@ themer schema theme
 themer schema template
 ```
 
-Both commands print the draft-07 JSON Schema for version-1 YAML and JSON inputs. They check document shape. `build` also resolves tokens and checks any optional output `validation` in the template. Passing validation does not prove an app will load the result.
+The commands print the draft-07 JSON Schemas for version-1 themes and version-2 templates. To migrate a custom v1 template, set `version: 2` and replace `artifact` with `extension` (for example, `artifact: theme.conf` becomes `extension: conf`). `build` also resolves tokens and checks any optional output `validation`. Passing validation does not prove an app will load the result.

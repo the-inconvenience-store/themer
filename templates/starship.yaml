@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: starship
 renderer: toml
-artifact: starship.toml
+extension: toml
 fields:
   palette: { literal: themer }
   palettes:

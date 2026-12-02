@@ -94,7 +94,8 @@ const serializers: Record<
   'key-value': keyValue,
   'key-equals-value': keyEqualsValue,
   json: (fields) => `${JSON.stringify(fields, null, 2)}\n`,
-  yaml: (fields) => stringifyYaml(fields),
+  // Quote strings that older YAML 1.1 consumers would read as scalars of another type.
+  yaml: (fields) => stringifyYaml(fields, { schema: 'yaml-1.1' }),
   toml,
   plist,
 }

@@ -1,65 +1,18 @@
-import { afterEach, expect, test } from 'bun:test'
-import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { expect, test } from 'bun:test'
+import { existsSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import {
+  build,
+  buildCommand,
+  buildWorkspace,
+  cli,
+  input,
+  kittyYaml,
+  omp,
+  themeYaml,
+} from './build-fixture.ts'
 
-const cli = join(import.meta.dir, '../src/cli.ts')
-const omp = join(import.meta.dir, '../templates/omp.yaml')
-const temporary: string[] = []
-
-afterEach(() => {
-  for (const directory of temporary.splice(0)) {
-    rmSync(directory, { recursive: true, force: true })
-  }
-})
-
-function workspace() {
-  const directory = mkdtempSync(join(tmpdir(), 'themer-test-'))
-  temporary.push(directory)
-  return directory
-}
-
-function input(directory: string, name: string, text: string) {
-  const path = join(directory, name)
-  writeFileSync(path, text)
-  return path
-}
-
-function build(directory: string, theme: string, ...targets: string[]) {
-  return Bun.spawnSync(
-    [
-      process.execPath,
-      cli,
-      'build',
-      theme,
-      ...targets.flatMap((target) => ['--target', target]),
-      '--out',
-      'out',
-    ],
-    { cwd: directory, stdout: 'pipe', stderr: 'pipe' },
-  )
-}
-
-const themeYaml = `version: 1
-name: charizard
-palette:
-  cream: '#FFF0D4'
-  ember: '#F29C38'
-tokens:
-  text.primary: '{palette.cream}'
-  accent.primary: '{tokens.accent.base}'
-  surface.default: '#24212B'
-  accent.base: '{palette.ember}'
-`
-
-const kittyYaml = `version: 1
-target: kitty
-renderer: key-value
-artifact: theme.conf
-fields:
-  foreground: { token: text.primary }
-  cursor: { token: missing.role, fallback: [accent.primary] }
-`
+const workspace = buildWorkspace()
 
 test('build renders native Kitty colors from explicit paths and follows alias chains', async () => {
   const dir = workspace()
@@ -70,163 +23,8 @@ test('build renders native Kitty colors from explicit paths and follows alias ch
 
   expect(result.stderr.toString()).toBe('')
   expect(result.exitCode).toBe(0)
-  expect(await Bun.file(join(dir, 'out/kitty/theme.conf')).text()).toBe(
+  expect(await Bun.file(join(dir, 'out/kitty/charizard.conf')).text()).toBe(
     'cursor #F29C38\nforeground #FFF0D4\n',
-  )
-})
-
-test('bundled Ghostty uses repeated palette options with all 16 ANSI slots', async () => {
-  const dir = workspace()
-  const dusk = join(import.meta.dir, '../examples/dusk.yaml')
-  const template = join(import.meta.dir, '../templates/ghostty.yaml')
-  const result = build(dir, dusk, template)
-
-  expect(result.stderr.toString()).toBe('')
-  expect(result.exitCode).toBe(0)
-  const artifact = await Bun.file(join(dir, 'out/ghostty/themer')).text()
-  expect(
-    artifact.split('\n').filter((line) => line.startsWith('palette = ')),
-  ).toEqual(
-    [
-      '24212B',
-      'E4777A',
-      'A1C28F',
-      'DFAE71',
-      '8FAAF9',
-      'C099E4',
-      '85C7C9',
-      'E5CCD8',
-      '655B70',
-      'FFA09D',
-      'C1DFAC',
-      'FBD094',
-      'B6C6FF',
-      'DFC0FF',
-      'A9E2E4',
-      'F5E7EB',
-    ].map((value, index) => `palette = ${index}=#${value}`),
-  )
-})
-
-test.each([
-  [
-    'key-equals-value',
-    'palette: { "0": { literal: "safe\\nconfig-file = unexpected.conf" } }',
-    'palette.0: expected a safe option name and a single-line scalar',
-  ],
-  ['toml', 'option: { literal: null }', 'TOML cannot represent null'],
-  ['plist', 'option: { literal: null }', 'property lists cannot contain null'],
-])(
-  '%s rejects values its native format cannot represent before any writes',
-  (renderer, field, message) => {
-    const dir = workspace()
-    const theme = input(dir, 'theme.yaml', themeYaml)
-    const kitty = input(dir, 'kitty.yaml', kittyYaml)
-    const incompatible = input(
-      dir,
-      'incompatible.yaml',
-      `version: 1
-target: incompatible
-renderer: ${renderer}
-artifact: theme.txt
-fields:
-  ${field}
-`,
-    )
-
-    const result = build(dir, theme, kitty, incompatible)
-
-    expect(result.exitCode).toBe(1)
-    expect(result.stderr.toString()).toContain(message)
-    expect(existsSync(join(dir, 'out'))).toBe(false)
-  },
-)
-
-test('a custom layout composes native text without a registered target', async () => {
-  const dir = workspace()
-  const theme = input(dir, 'theme.yaml', themeYaml)
-  const template = input(
-    dir,
-    'layout.json',
-    JSON.stringify({
-      version: 1,
-      target: 'unknown-editor',
-      renderer: 'text',
-      artifact: 'interface.txt',
-      layout:
-        'color={{/styles/foreground~1primary}}\nlabel={{json:/labels/0}}\nencoded={{base64-json:/labels}}\n',
-      fields: {
-        styles: { 'foreground/primary': { token: 'text.primary' } },
-        labels: [{ literal: '"a\\b"' }],
-      },
-    }),
-  )
-
-  const result = build(dir, theme, template)
-  expect(result.stderr.toString()).toBe('')
-  expect(result.exitCode).toBe(0)
-  const [color, label, encoded] = (
-    await Bun.file(join(dir, 'out/unknown-editor/interface.txt')).text()
-  ).split('\n')
-  expect(color).toBe('color=#FFF0D4')
-  expect(label).toBe('label="\\"a\\\\b\\""')
-  expect(
-    Buffer.from(encoded?.slice('encoded='.length) ?? '', 'base64').toString(),
-  ).toBe('["\\"a\\\\b\\""]')
-})
-
-test.each([
-  ['{{/missing}}', 'field does not exist'],
-  ['{{/__proto__}}', 'field does not exist'],
-  ['{{/note}}', 'expected a single-line scalar'],
-  ['{{/note', 'unclosed interpolation'],
-])(
-  'a malformed layout %s prevents the entire build from writing',
-  (layout, message) => {
-    const dir = workspace()
-    const theme = input(dir, 'theme.yaml', themeYaml)
-    const kitty = input(dir, 'kitty.yaml', kittyYaml)
-    const template = input(
-      dir,
-      'layout.json',
-      JSON.stringify({
-        version: 1,
-        target: 'unknown-editor',
-        renderer: 'text',
-        artifact: 'interface.txt',
-        layout,
-        fields: { note: { literal: 'first\nsecond' } },
-      }),
-    )
-    const result = build(dir, theme, kitty, template)
-    expect(result.exitCode).toBe(1)
-    expect(result.stderr.toString()).toContain(message)
-    expect(existsSync(join(dir, 'out'))).toBe(false)
-  },
-)
-
-test('an unknown target writes nested XML plist values and normalized color channels', async () => {
-  const dir = workspace()
-  const theme = input(dir, 'theme.yaml', themeYaml)
-  const template = input(
-    dir,
-    'palette.yaml',
-    `version: 1
-target: unknown-plist
-renderer: plist
-artifact: colors.plist
-fields:
-  'key<&':
-    - { token: absent.role, fallback: [accent.primary], channel: green }
-    - { literal: 'text<&' }
-    - { literal: true }
-`,
-  )
-  expect(build(dir, theme, template).exitCode).toBe(0)
-  expect(
-    await Bun.file(join(dir, 'out/unknown-plist/colors.plist')).text(),
-  ).toContain(
-    '<key>key&lt;&amp;</key>\n  <array>\n    <real>0.611764705882353</real>\n    <string>text&lt;&amp;</string>\n    <true/>\n  </array>',
   )
 })
 
@@ -235,8 +33,8 @@ test('one theme builds Kitty and OMP, and editing Kitty only changes its artifac
   const theme = input(dir, 'theme.yaml', themeYaml)
   const kitty = input(dir, 'kitty.yaml', kittyYaml)
   const output = join(dir, 'out')
-  const ompArtifact = Bun.file(join(output, 'omp/theme.json'))
-  const kittyArtifact = Bun.file(join(output, 'kitty/theme.conf'))
+  const ompArtifact = Bun.file(join(output, 'omp/charizard.json'))
+  const kittyArtifact = Bun.file(join(output, 'kitty/charizard.conf'))
 
   const first = build(dir, theme, kitty, omp)
   expect(first.stderr.toString()).toBe('')
@@ -258,6 +56,34 @@ test('one theme builds Kitty and OMP, and editing Kitty only changes its artifac
   expect(second.exitCode).toBe(0)
   expect(await kittyArtifact.text()).toContain('cursor #FFF0D4\n')
   expect(await ompArtifact.text()).toBe(originalOmp)
+})
+
+test.each([
+  {
+    label: 'an extension containing a path',
+    source: kittyYaml.replace('extension: conf', "extension: '../escape'"),
+  },
+  {
+    label: 'an unknown renderer',
+    source: kittyYaml.replace('renderer: key-value', 'renderer: native-kitty'),
+  },
+  {
+    label: 'a legacy v1 template',
+    source: kittyYaml
+      .replace('version: 2', 'version: 1')
+      .replace('extension: conf', 'artifact: theme.conf'),
+  },
+])('rejects $label before writing any artifacts', ({ source }) => {
+  const dir = workspace()
+  const theme = input(dir, 'theme.yaml', themeYaml)
+  const target = input(dir, 'invalid.yaml', source)
+
+  const result = build(dir, theme, omp, target)
+
+  expect(result.exitCode).toBe(1)
+  expect(result.stderr.toString()).toContain('DOCUMENT_SCHEMA')
+  expect(result.stderr.toString()).toContain(target)
+  expect(existsSync(join(dir, 'out'))).toBe(false)
 })
 
 test('a missing required OMP field prevents writing any target', async () => {
@@ -301,8 +127,8 @@ test('equivalent YAML and JSON themes render byte-identical artifacts', async ()
 
   expect(build(yamlDir, yaml, kitty).exitCode).toBe(0)
   expect(build(jsonDir, json, kitty).exitCode).toBe(0)
-  expect(await Bun.file(join(jsonDir, 'out/kitty/theme.conf')).text()).toBe(
-    await Bun.file(join(yamlDir, 'out/kitty/theme.conf')).text(),
+  expect(await Bun.file(join(jsonDir, 'out/kitty/charizard.conf')).text()).toBe(
+    await Bun.file(join(yamlDir, 'out/kitty/charizard.conf')).text(),
   )
 })
 
@@ -345,10 +171,10 @@ test('JSON templates can bind native field names that also name binding operator
   const target = input(
     dir,
     'custom.yaml',
-    `version: 1
+    `version: 2
 target: custom
 renderer: json
-artifact: config.json
+extension: json
 fields:
   metadata:
     literal: { metadata: name }
@@ -364,7 +190,7 @@ fields:
   expect(result.stderr.toString()).toBe('')
   expect(result.exitCode).toBe(0)
   const native: unknown = JSON.parse(
-    await Bun.file(join(dir, 'out/custom/config.json')).text(),
+    await Bun.file(join(dir, 'out/custom/charizard.json')).text(),
   )
   expect(native).toEqual({
     metadata: { literal: 'charizard' },
@@ -379,10 +205,10 @@ test('rejects omitting array entries instead of shifting later slots', () => {
     dir,
     'bad-array.json',
     JSON.stringify({
-      version: 1,
+      version: 2,
       target: 'custom',
       renderer: 'json',
-      artifact: 'config.json',
+      extension: 'json',
       fields: { slots: [{ action: 'omit' }, { literal: 7 }] },
     }),
   )
@@ -396,12 +222,45 @@ test('rejects omitting array entries instead of shifting later slots', () => {
   expect(existsSync(join(dir, 'out'))).toBe(false)
 })
 
+test('concurrent builds of different themes share an output directory', async () => {
+  const dir = workspace()
+  const charizard = input(dir, 'red.yaml', themeYaml)
+  const blastoise = input(
+    dir,
+    'blue.yaml',
+    themeYaml.replace('charizard', 'blastoise').replace('#F29C38', '#5599EE'),
+  )
+  const kitty = input(dir, 'kitty.yaml', kittyYaml)
+
+  const results = await Promise.all(
+    [charizard, blastoise].map((theme) => {
+      const process = Bun.spawn(buildCommand(theme, kitty), {
+        cwd: dir,
+        stdout: 'ignore',
+        stderr: 'pipe',
+      })
+      return Promise.all([process.exited, new Response(process.stderr).text()])
+    }),
+  )
+
+  expect(results).toEqual([
+    [0, ''],
+    [0, ''],
+  ])
+  expect(
+    await Bun.file(join(dir, 'out/kitty/charizard.conf')).text(),
+  ).toContain('cursor #F29C38\n')
+  expect(
+    await Bun.file(join(dir, 'out/kitty/blastoise.conf')).text(),
+  ).toContain('cursor #5599EE\n')
+})
+
 test('an existing artifact blocks the whole build unless overwrite is explicit', async () => {
   const dir = workspace()
   const theme = input(dir, 'theme.yaml', themeYaml)
   const kitty = input(dir, 'kitty.yaml', kittyYaml)
   expect(build(dir, theme, kitty).exitCode).toBe(0)
-  const artifact = Bun.file(join(dir, 'out/kitty/theme.conf'))
+  const artifact = Bun.file(join(dir, 'out/kitty/charizard.conf'))
   writeFileSync(
     kitty,
     kittyYaml.replace('fallback: [accent.primary]', 'fallback: [text.primary]'),
@@ -432,17 +291,25 @@ test('an existing artifact blocks the whole build unless overwrite is explicit',
   expect(await artifact.text()).toContain('cursor #FFF0D4\n')
 })
 
-test('duplicate artifact destinations are rejected before the first write', () => {
-  const dir = workspace()
-  const theme = input(dir, 'theme.yaml', themeYaml)
-  const kitty = input(dir, 'kitty.yaml', kittyYaml)
+test.each(['conf', 'CONF'])(
+  'duplicate destinations with extension %s fail before writing',
+  (extension) => {
+    const dir = workspace()
+    const theme = input(dir, 'theme.yaml', themeYaml)
+    const kitty = input(dir, 'kitty.yaml', kittyYaml)
 
-  const result = build(dir, theme, kitty, kitty)
+    const second = input(
+      dir,
+      'second.yaml',
+      kittyYaml.replace('extension: conf', `extension: ${extension}`),
+    )
+    const result = build(dir, theme, kitty, second)
 
-  expect(result.exitCode).toBe(1)
-  expect(result.stderr.toString()).toContain('DUPLICATE_OUTPUT')
-  expect(existsSync(join(dir, 'out'))).toBe(false)
-})
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr.toString()).toContain('DUPLICATE_OUTPUT')
+    expect(existsSync(join(dir, 'out'))).toBe(false)
+  },
+)
 
 test('templates can write a native reset literal without validation', async () => {
   const dir = workspace()
@@ -457,9 +324,9 @@ test('templates can write a native reset literal without validation', async () =
 
   expect(result.stderr.toString()).toBe('')
   expect(result.exitCode).toBe(0)
-  expect(await Bun.file(join(dir, 'out/kitty/theme.conf')).text()).toContain(
-    'tab_bar_background none\n',
-  )
+  expect(
+    await Bun.file(join(dir, 'out/kitty/charizard.conf')).text(),
+  ).toContain('tab_bar_background none\n')
 })
 
 test('JSON output fields may use names reserved by YAML syntax', async () => {
@@ -469,10 +336,10 @@ test('JSON output fields may use names reserved by YAML syntax', async () => {
     dir,
     'custom.json',
     JSON.stringify({
-      version: 1,
+      version: 2,
       target: 'custom',
       renderer: 'json',
-      artifact: 'config.json',
+      extension: 'json',
       fields: { '<<': { literal: 7 } },
     }),
   )
@@ -481,7 +348,7 @@ test('JSON output fields may use names reserved by YAML syntax', async () => {
 
   expect(result.stderr.toString()).toBe('')
   expect(result.exitCode).toBe(0)
-  expect(await Bun.file(join(dir, 'out/custom/config.json')).text()).toBe(
+  expect(await Bun.file(join(dir, 'out/custom/charizard.json')).text()).toBe(
     '{\n  "<<": 7\n}\n',
   )
 })
@@ -490,10 +357,10 @@ test('inline validation checks resolved data and does not attach to other templa
   const dir = workspace()
   const theme = input(dir, 'theme.yaml', themeYaml)
   const recipe = {
-    version: 1,
+    version: 2,
     target: 'custom',
     renderer: 'json',
-    artifact: 'config.json',
+    extension: 'json',
     fields: {
       foreground: { token: 'text.primary' },
       mode: { literal: 'auto' },
@@ -518,7 +385,7 @@ test('inline validation checks resolved data and does not attach to other templa
   expect(result.stderr.toString()).toBe('')
   expect(result.exitCode).toBe(0)
   const output: unknown = JSON.parse(
-    await Bun.file(join(dir, 'out/custom/config.json')).text(),
+    await Bun.file(join(dir, 'out/custom/charizard.json')).text(),
   )
   expect(output).toEqual({ foreground: '#FFF0D4', mode: 'auto' })
 })
@@ -535,10 +402,10 @@ test.each([
       dir,
       'invalid-schema.json',
       JSON.stringify({
-        version: 1,
+        version: 2,
         target: 'custom',
         renderer: 'json',
-        artifact: 'config.json',
+        extension: 'json',
         fields: { foreground: { token: 'text.primary' } },
         validation,
       }),

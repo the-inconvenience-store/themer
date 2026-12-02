@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: tmux
 renderer: text
-artifact: themer.conf
+extension: conf
 layout: |
   set -g status-style "fg={{/status-style/fg}},bg={{/status-style/bg}}"
   set -g message-style "fg={{/message-style/fg}},bg={{/message-style/bg}}"

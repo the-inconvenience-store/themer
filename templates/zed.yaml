@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: zed
 renderer: json
-artifact: themer.json
+extension: json
 fields:
   $schema: { literal: 'https://zed.dev/schema/themes/v0.2.0.json' }
   author: { literal: Themer }

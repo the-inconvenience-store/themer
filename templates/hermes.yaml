@@ -1,10 +1,10 @@
-version: 1
+version: 2
 target: hermes
 renderer: yaml
-artifact: themer.yaml
+extension: yaml
 fields:
   # Hermes lists skins by their internal name but opens them by filename.
-  name: { literal: themer }
+  name: { metadata: slug }
   colors:
     background: { token: surface.default }
     banner_border:
@@ -110,7 +110,7 @@ validation:
   required: [name, colors]
   additionalProperties: false
   properties:
-    name: { const: themer }
+    name: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
     colors:
       type: object
       propertyNames:

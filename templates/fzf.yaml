@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: fzf
 renderer: text
-artifact: fzf.opts
+extension: opts
 layout: |
   --color=fg:{{/fg}},bg:{{/bg}},hl:{{/hl}},fg+:{{/fg+}},bg+:{{/bg+}},hl+:{{/hl+}},query:{{/query}},info:{{/info}},border:{{/border}},gutter:{{/gutter}},prompt:{{/prompt}},pointer:{{/pointer}},marker:{{/marker}},spinner:{{/spinner}},header:{{/header}}
 fields:

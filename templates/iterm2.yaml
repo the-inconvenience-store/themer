@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: iterm2
 renderer: plist
-artifact: Themer.itermcolors
+extension: itermcolors
 fields:
   Background Color:
     Color Space: { literal: sRGB }

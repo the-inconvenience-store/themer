@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: lazygit
 renderer: yaml
-artifact: config.yml
+extension: yml
 fields:
   gui:
     theme:

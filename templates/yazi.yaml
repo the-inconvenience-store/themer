@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: yazi
 renderer: toml
-artifact: flavor.toml
+extension: toml
 fields:
   app:
     overall:

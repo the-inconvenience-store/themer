@@ -6,33 +6,53 @@ import { parse } from 'yaml'
 
 const cli = join(import.meta.dir, '../src/cli.ts')
 
+const template = {
+  version: 2,
+  target: 'custom',
+  renderer: 'json',
+  fields: { slug: { metadata: 'slug' } },
+}
+
 const documents = [
   {
     kind: 'theme',
     example: '../examples/dusk.yaml',
-    invalid: {
-      version: 1,
-      name: 'dusk',
-      palette: { ink: 'black' },
-      tokens: {},
-    },
+    valid: [],
+    invalid: [
+      {
+        version: 1,
+        name: 'dusk',
+        palette: { ink: 'black' },
+        tokens: {},
+      },
+    ],
   },
   {
     kind: 'template',
     example: '../templates/kitty.yaml',
-    invalid: {
-      version: 1,
-      target: 'kitty',
-      renderer: 'key-value',
-      artifact: 'theme.conf',
-      fields: { cursor: { action: 'reset' } },
-    },
+    valid: [
+      { ...template, extension: '' },
+      { ...template, extension: 'Tm9' },
+    ],
+    invalid: [
+      template,
+      { ...template, version: 1, extension: 'json' },
+      { ...template, extension: 'json', artifact: 'theme.json' },
+      {
+        ...template,
+        extension: 'json',
+        fields: { cursor: { action: 'reset' } },
+      },
+      ...['.json', 'tar.gz', '../json', '\\json', 'a-b', 'json ', 9].map(
+        (extension) => Object.assign({ extension }, template),
+      ),
+    ],
   },
 ]
 
 test.each(documents)(
   'published $kind schema validates work outside Themer',
-  async ({ kind, example, invalid }) => {
+  async ({ kind, example, valid, invalid }) => {
     const result = Bun.spawnSync([process.execPath, cli, 'schema', kind], {
       cwd: tmpdir(),
       stdout: 'pipe',
@@ -49,6 +69,7 @@ test.each(documents)(
       await Bun.file(join(import.meta.dir, example)).text(),
     )
     expect(validate(sample)).toBe(true)
-    expect(validate(invalid)).toBe(false)
+    for (const document of valid) expect(validate(document)).toBe(true)
+    for (const document of invalid) expect(validate(document)).toBe(false)
   },
 )

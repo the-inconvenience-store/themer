@@ -40,7 +40,7 @@ The smoke test packs and installs the staged npm launcher and platform package o
 ## 3. Publish and test from npm
 
 - [ ] Once the release is approved and npm authentication is ready, run `bun run crust publish` from the checkout. If publishing stops partway through, rerun from the same stage; Crust skips versions that already exist.
-- [ ] Run the public install smoke on each supported platform. Use the released version in place of `0.1.0` if different:
+- [ ] Set `THEMER_RELEASE_VERSION` to the version just published, then run the public install smoke on each supported platform:
 
 ```sh
 (
@@ -50,13 +50,14 @@ The smoke test packs and installs the staged npm launcher and platform package o
   cd "$work"
   export XDG_CONFIG_HOME="$work/config"
   export npm_config_cache="$work/npm-cache"
-  npx --yes @the-inconvenience-store/themer@0.1.0 --version
-  npx --yes @the-inconvenience-store/themer@0.1.0 docs quickstart
-  npx --yes @the-inconvenience-store/themer@0.1.0 new twilight
-  npx --yes @the-inconvenience-store/themer@0.1.0 build twilight --target kitty --target omp --out ./preview --json > result.json
+  package="@the-inconvenience-store/themer@${THEMER_RELEASE_VERSION:?Set the released version}"
+  npx --yes "$package" --version
+  npx --yes "$package" docs quickstart
+  npx --yes "$package" new twilight
+  npx --yes "$package" build twilight --target kitty --target omp --out ./preview --json > result.json
   node -e 'if (require("./result.json").ok !== true) process.exit(1)'
-  test -s preview/kitty/theme.conf
-  test -s preview/omp/theme.json
+  test -s preview/kitty/twilight.conf
+  test -s preview/omp/twilight.json
 )
 ```
 

@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: helix
 renderer: toml
-artifact: themer.toml
+extension: toml
 fields:
   ui.background:
     bg: { token: surface.default }

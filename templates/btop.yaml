@@ -1,7 +1,7 @@
-version: 1
+version: 2
 target: btop
 renderer: text
-artifact: themer.theme
+extension: theme
 layout: |
   theme[main_bg]="{{/main_bg}}"
   theme[main_fg]="{{/main_fg}}"

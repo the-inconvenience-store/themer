@@ -1,10 +1,10 @@
-version: 1
+version: 2
 target: wezterm
 renderer: toml
-artifact: themer.toml
+extension: toml
 fields:
   metadata:
-    name: { literal: Themer }
+    name: { metadata: name }
   colors:
     foreground: { token: text.primary }
     background: { token: surface.default }
