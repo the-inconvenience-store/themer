@@ -48,7 +48,9 @@
     "runtime": "bun",
     "artifact": "binary",
     "targets": [
-      "host"
+      "bun-darwin-arm64",
+      "bun-linux-x64",
+      "bun-linux-arm64"
     ],
     "include": [
       "examples",

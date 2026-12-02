@@ -4,7 +4,7 @@ Create one color palette and generate matching themes for terminals, editors, sh
 
 ## Run Themer
 
-The published npm package supports Apple Silicon macOS and requires Node.js 24 or newer:
+The published `0.2.0` npm package supports Apple Silicon macOS and requires Node.js 24 or newer. Run `npx` outside this source checkout:
 
 ```sh
 npx @the-inconvenience-store/themer docs quickstart
@@ -26,7 +26,7 @@ bun src/cli.ts new twilight
 bun src/cli.ts build twilight --target kitty --target omp --out ./preview
 ```
 
-If you’re using the npm package, replace `bun src/cli.ts` in these examples with `npx @the-inconvenience-store/themer`.
+Outside the checkout, use `npx @the-inconvenience-store/themer` in place of `bun src/cli.ts`.
 
 `new` prints the path to the editable theme. Change its `palette` values and rebuild to preview new colors in `preview/kitty/twilight.conf` and `preview/omp/twilight.json`. Filenames come from the theme's `name`. Use a new output directory or pass `--overwrite` to replace existing artifacts.
 
@@ -34,11 +34,11 @@ Already have a theme you like? [Import colors from Neovim or OMP](docs/quickstar
 
 To change how Kitty uses the colors, export its template with `bun src/cli.ts template get kitty --out ./kitty.yaml`, edit the field mappings, and build with `--target ./kitty.yaml`. The exported file contains everything needed for that target, including any output validation.
 
-Run `template list` to see the bundled targets and `docs quickstart` for manual installation steps. For scripts and agents, `template list --json` and `build --json` produce versioned JSON; `schema theme` and `schema template` print the input schemas.
+Run `template list` to see the bundled targets and `docs install` for [manual installation steps](docs/install.md). For scripts and agents, `template list --json` and `build --json` produce versioned JSON; `schema theme` and `schema template` print the input schemas.
 
 ## Release development
 
-The local package smoke test is verified on Apple Silicon macOS. See the [release checklist](https://github.com/the-inconvenience-store/themer/blob/main/docs/RELEASE.md) for packaging, platform verification, and npm publication.
+The next npm release is configured for Apple Silicon macOS and glibc Linux (x64 and ARM64). See the [release checklist](https://github.com/the-inconvenience-store/themer/blob/main/docs/RELEASE.md) for host smoke tests and publication.
 
 ## License
 
