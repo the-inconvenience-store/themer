@@ -1,3 +1,9 @@
+## [0.4.0](https://github.com/the-inconvenience-store/themer/compare/v0.3.0...v0.4.0) (2026-12-02)
+
+### Features
+
+* **import:** reverse native themes from build templates ([51f3046](https://github.com/the-inconvenience-store/themer/commit/51f30465ddc74010e46052cf4553a5cba358254d))
+
 ## [0.3.0](https://github.com/the-inconvenience-store/themer/compare/v0.2.0...v0.3.0) (2026-12-02)
 
 ### Features
