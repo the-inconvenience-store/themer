@@ -1,16 +1,16 @@
 # Themer
 
-Create one color palette and generate matching themes for **Kitty**, **Oh My Pi (OMP)**, **Yazi**, **Herdr**, **Hermes Agent**, and **Neovim**. Themer maps reusable color roles to each app’s native settings. It never installs a theme, changes app config, or reloads an app.
+Create one color palette and generate matching themes for terminals, editors, shell prompts, and other tools. Themer maps reusable color roles to each app’s native settings. It never installs a theme, changes app config, or reloads an app.
 
 ## Run Themer
 
-The first npm release is planned for `@the-inconvenience-store/themer`. Once it is published, use Node.js 24 or newer on a supported platform:
+The published npm package supports Apple Silicon macOS and requires Node.js 24 or newer:
 
 ```sh
 npx @the-inconvenience-store/themer docs quickstart
 ```
 
-To use the CLI before publication, run it from the checkout with Bun 1.4.4:
+To use templates not yet in the published release, run from the checkout with the Bun version pinned in `package.json`:
 
 ```sh
 bun install --frozen-lockfile

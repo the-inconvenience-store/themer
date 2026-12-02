@@ -1,6 +1,6 @@
 # Themer v1
 
-Themer compiles a shared color theme into native theme files for Kitty, Oh My Pi (OMP), Yazi, Herdr, Hermes Agent, and Neovim. It does not install or activate them. Users put the generated files where their apps expect them and follow each app's activation instructions.
+Themer compiles a shared color theme into native theme files. Run `themer template list` for the bundled targets. Themer does not install or activate themes; users put the generated files where their apps expect them.
 
 Use TypeScript on Bun with CrustJS for the CLI and packaging. Implement the small color and reference resolver directly; do not depend on Style Dictionary. This spec supersedes the proposed install workflow in [IDEA.md](IDEA.md).
 
@@ -29,7 +29,7 @@ Start with reusable text, surface, border, accent, focus, selection, status, dif
 
 ## Template contract
 
-A template is a complete, versioned mapping to native output. It declares a target ID, renderer, and artifact basename. `fields` is a tree of objects and arrays with explicit bindings at the leaves. The `key-value` renderer accepts only flat output. `json`, `yaml`, and `toml` serialize structured data; TOML does not support `null`. The `nvim` renderer takes a map of Neovim highlight group names to `nvim_set_hl` attributes and emits a loadable Lua colorscheme. This is an excerpt of a Kitty mapping:
+A template is a complete, versioned mapping to native output. It declares a target ID, renderer, and artifact basename. `fields` is a tree of objects and arrays with explicit bindings at the leaves. The `key-value` renderer accepts only flat output. `key-equals-value` writes scalars as `key = value` and a one-level map as repeated `key = subkey=value` lines. `json`, `yaml`, and `toml` serialize structured data; TOML does not support `null`. The `nvim` renderer takes a map of Neovim highlight group names to `nvim_set_hl` attributes and emits a loadable Lua colorscheme. This is an excerpt of a Kitty mapping:
 
 ```yaml
 version: 1
@@ -95,7 +95,7 @@ Every command has offline `--help` with an example. Build and template discovery
 
 - **Documents** loads schemas and theme/template documents, owns YAML/JSON parsing and v1 validation, and resolves named inputs. The CLI publishes the same schemas used by the loader.
 - **Compiler** takes validated documents and returns native artifacts or diagnostics. It resolves a theme once per build, applies each template, and checks native constraints. It does not read files, write files, or depend on CrustJS.
-- **Native output** serializes key-value, JSON, YAML, TOML, and Neovim highlight data. It applies any validation declared in the template before serialization. Bundled and local templates use the same compilation path.
+- **Native output** serializes text configuration, JSON, YAML, TOML, and Neovim highlight data. It applies any validation declared in the template before serialization. Bundled and local templates use the same compilation path.
 - **Artifact writer** preflights output destinations before writing and reports partial writes. CrustJS is the CLI adapter; it owns flags, presentation, and exit codes.
 
 ## Packaging

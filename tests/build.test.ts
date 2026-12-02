@@ -75,7 +75,45 @@ test('build renders native Kitty colors from explicit paths and follows alias ch
   )
 })
 
+test('bundled Ghostty uses repeated palette options with all 16 ANSI slots', async () => {
+  const dir = workspace()
+  const dusk = join(import.meta.dir, '../examples/dusk.yaml')
+  const template = join(import.meta.dir, '../templates/ghostty.yaml')
+  const result = build(dir, dusk, template)
+
+  expect(result.stderr.toString()).toBe('')
+  expect(result.exitCode).toBe(0)
+  const artifact = await Bun.file(join(dir, 'out/ghostty/themer')).text()
+  expect(
+    artifact.split('\n').filter((line) => line.startsWith('palette = ')),
+  ).toEqual(
+    [
+      '24212B',
+      'E4777A',
+      'A1C28F',
+      'DFAE71',
+      '8FAAF9',
+      'C099E4',
+      '85C7C9',
+      'E5CCD8',
+      '655B70',
+      'FFA09D',
+      'C1DFAC',
+      'FBD094',
+      'B6C6FF',
+      'DFC0FF',
+      'A9E2E4',
+      'F5E7EB',
+    ].map((value, index) => `palette = ${index}=#${value}`),
+  )
+})
+
 test.each([
+  [
+    'key-equals-value',
+    'palette: { "0": { literal: "safe\\nconfig-file = unexpected.conf" } }',
+    'palette.0: expected a safe option name and a single-line scalar',
+  ],
   ['toml', 'option: { literal: null }', 'TOML cannot represent null'],
   [
     'nvim',

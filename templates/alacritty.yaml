@@ -1,0 +1,80 @@
+version: 1
+target: alacritty
+renderer: toml
+artifact: colors.toml
+fields:
+  colors:
+    primary:
+      foreground: { token: text.primary }
+      background: { token: surface.default }
+    cursor:
+      text: { token: surface.default }
+      cursor: { token: accent.primary, fallback: [text.primary] }
+    selection:
+      text: { token: selection.foreground, fallback: [text.primary] }
+      background:
+        {
+          token: selection.background,
+          fallback: [surface.raised, surface.default],
+        }
+    normal:
+      black: { token: terminal.ansi.normal.black }
+      red: { token: terminal.ansi.normal.red }
+      green: { token: terminal.ansi.normal.green }
+      yellow: { token: terminal.ansi.normal.yellow }
+      blue: { token: terminal.ansi.normal.blue }
+      magenta: { token: terminal.ansi.normal.magenta }
+      cyan: { token: terminal.ansi.normal.cyan }
+      white: { token: terminal.ansi.normal.white }
+    bright:
+      black: { token: terminal.ansi.bright.black }
+      red: { token: terminal.ansi.bright.red }
+      green: { token: terminal.ansi.bright.green }
+      yellow: { token: terminal.ansi.bright.yellow }
+      blue: { token: terminal.ansi.bright.blue }
+      magenta: { token: terminal.ansi.bright.magenta }
+      cyan: { token: terminal.ansi.bright.cyan }
+      white: { token: terminal.ansi.bright.white }
+
+validation:
+  type: object
+  required: [colors]
+  additionalProperties: false
+  properties:
+    colors:
+      type: object
+      required: [primary, cursor, selection, normal, bright]
+      additionalProperties: false
+      properties:
+        primary:
+          type: object
+          required: [foreground, background]
+          additionalProperties: false
+          properties:
+            foreground: { $ref: '#/$defs/hex' }
+            background: { $ref: '#/$defs/hex' }
+        cursor:
+          type: object
+          required: [text, cursor]
+          additionalProperties: false
+          properties:
+            text: { $ref: '#/$defs/hex' }
+            cursor: { $ref: '#/$defs/hex' }
+        selection:
+          type: object
+          required: [text, background]
+          additionalProperties: false
+          properties:
+            text: { $ref: '#/$defs/hex' }
+            background: { $ref: '#/$defs/hex' }
+        normal: { $ref: '#/$defs/ansi' }
+        bright: { $ref: '#/$defs/ansi' }
+  $defs:
+    hex: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+    ansi:
+      type: object
+      required: [black, red, green, yellow, blue, magenta, cyan, white]
+      additionalProperties: false
+      patternProperties:
+        '^(black|red|green|yellow|blue|magenta|cyan|white)$':
+          $ref: '#/$defs/hex'

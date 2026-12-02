@@ -1,0 +1,227 @@
+version: 1
+target: helix
+renderer: toml
+artifact: themer.toml
+fields:
+  ui.background:
+    bg: { token: surface.default }
+  ui.background.separator:
+    fg: { token: border.default, fallback: [text.muted, text.primary] }
+  ui.cursor:
+    modifiers: [{ literal: reversed }]
+  ui.cursor.primary:
+    fg: { token: surface.default }
+    bg: { token: accent.primary, fallback: [text.primary] }
+  ui.cursor.match:
+    underline:
+      color: { token: focus.ring, fallback: [accent.primary, text.primary] }
+      style: { literal: line }
+  ui.cursorline.primary:
+    bg: { token: surface.raised, fallback: [surface.default] }
+  ui.linenr: { token: text.muted, fallback: [text.primary] }
+  ui.linenr.selected: { token: accent.primary, fallback: [text.primary] }
+  ui.statusline:
+    fg: { token: text.primary }
+    bg: { token: surface.raised, fallback: [surface.default] }
+  ui.statusline.inactive:
+    fg: { token: text.muted, fallback: [text.primary] }
+    bg: { token: surface.default }
+  ui.bufferline:
+    fg: { token: text.muted, fallback: [text.primary] }
+    bg: { token: surface.raised, fallback: [surface.default] }
+  ui.bufferline.active:
+    fg: { token: accent.primary, fallback: [text.primary] }
+    bg: { token: surface.default }
+    modifiers: [{ literal: bold }]
+  ui.popup:
+    bg: { token: surface.raised, fallback: [surface.default] }
+  ui.help:
+    fg: { token: text.primary }
+    bg: { token: surface.raised, fallback: [surface.default] }
+  ui.window: { token: border.default, fallback: [text.muted, text.primary] }
+  ui.text: { token: text.primary }
+  ui.text.focus:
+    fg: { token: selection.foreground, fallback: [text.primary] }
+    bg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+  ui.text.inactive: { token: text.muted, fallback: [text.primary] }
+  ui.text.directory: { token: accent.primary, fallback: [text.primary] }
+  ui.virtual: { token: border.default, fallback: [text.muted, text.primary] }
+  ui.virtual.inlay-hint: { token: text.muted, fallback: [text.primary] }
+  ui.selection:
+    fg: { token: selection.foreground, fallback: [text.primary] }
+    bg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+  ui.menu:
+    fg: { token: text.primary }
+    bg: { token: surface.raised, fallback: [surface.default] }
+  ui.menu.selected:
+    fg: { token: selection.foreground, fallback: [text.primary] }
+    bg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+  ui.highlight:
+    bg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+  comment:
+    fg:
+      { token: syntax.comment.foreground, fallback: [text.muted, text.primary] }
+    modifiers: [{ literal: italic }]
+  string:
+    {
+      token: syntax.string.foreground,
+      fallback: [status.success.foreground, text.primary],
+    }
+  constant:
+    {
+      token: syntax.number.foreground,
+      fallback: [status.warning.foreground, text.primary],
+    }
+  constant.character.escape:
+    { token: status.info.foreground, fallback: [accent.primary, text.primary] }
+  keyword:
+    {
+      token: syntax.keyword.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  function:
+    {
+      token: syntax.function.foreground,
+      fallback: [status.info.foreground, accent.primary, text.primary],
+    }
+  type:
+    {
+      token: syntax.type.foreground,
+      fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+    }
+  constructor:
+    {
+      token: syntax.type.foreground,
+      fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+    }
+  variable: { token: text.primary }
+  operator: { token: text.muted, fallback: [text.primary] }
+  punctuation: { token: text.muted, fallback: [text.primary] }
+  tag:
+    {
+      token: syntax.keyword.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  attribute:
+    {
+      token: syntax.function.foreground,
+      fallback: [status.info.foreground, accent.primary, text.primary],
+    }
+  markup.heading:
+    fg: { token: accent.primary, fallback: [text.primary] }
+    modifiers: [{ literal: bold }]
+  markup.bold:
+    modifiers: [{ literal: bold }]
+  markup.italic:
+    modifiers: [{ literal: italic }]
+  markup.strikethrough:
+    modifiers: [{ literal: crossed_out }]
+  markup.link.url:
+    fg:
+      {
+        token: status.info.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    underline:
+      style: { literal: line }
+  markup.raw:
+    {
+      token: syntax.string.foreground,
+      fallback: [status.success.foreground, text.primary],
+    }
+  error: { token: status.error.foreground, fallback: [text.primary] }
+  warning: { token: status.warning.foreground, fallback: [text.primary] }
+  info: { token: status.info.foreground, fallback: [text.primary] }
+  hint: { token: text.muted, fallback: [text.primary] }
+  diagnostic:
+    underline:
+      style: { literal: curl }
+  diagnostic.error:
+    underline:
+      color: { token: status.error.foreground, fallback: [text.primary] }
+      style: { literal: curl }
+  diagnostic.warning:
+    underline:
+      color: { token: status.warning.foreground, fallback: [text.primary] }
+      style: { literal: curl }
+  diagnostic.info:
+    underline:
+      color: { token: status.info.foreground, fallback: [text.primary] }
+      style: { literal: curl }
+  diagnostic.hint:
+    underline:
+      color: { token: text.muted, fallback: [text.primary] }
+      style: { literal: curl }
+  diagnostic.unnecessary:
+    modifiers: [{ literal: dim }]
+  diagnostic.deprecated:
+    modifiers: [{ literal: crossed_out }]
+  diff.plus:
+    {
+      token: diff.added.foreground,
+      fallback: [status.success.foreground, text.primary],
+    }
+  diff.minus:
+    {
+      token: diff.removed.foreground,
+      fallback: [status.error.foreground, text.primary],
+    }
+  diff.delta:
+    {
+      token: diff.modified.foreground,
+      fallback: [status.info.foreground, text.primary],
+    }
+  diff.delta.conflict:
+    { token: status.warning.foreground, fallback: [text.primary] }
+validation:
+  type: object
+  required: [ui.background, ui.text]
+  propertyNames: { pattern: '^[a-z][a-z0-9_.-]*$' }
+  additionalProperties:
+    anyOf:
+      - { $ref: '#/definitions/color' }
+      - type: object
+        additionalProperties: false
+        minProperties: 1
+        properties:
+          fg: { $ref: '#/definitions/color' }
+          bg: { $ref: '#/definitions/color' }
+          modifiers:
+            type: array
+            items:
+              enum:
+                [
+                  bold,
+                  dim,
+                  italic,
+                  slow_blink,
+                  rapid_blink,
+                  reversed,
+                  hidden,
+                  crossed_out,
+                ]
+          underline:
+            type: object
+            additionalProperties: false
+            required: [style]
+            properties:
+              color: { $ref: '#/definitions/color' }
+              style: { enum: [line, curl, dashed, dotted, double_line] }
+  definitions:
+    color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

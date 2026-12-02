@@ -1,0 +1,80 @@
+version: 1
+target: wezterm
+renderer: toml
+artifact: themer.toml
+fields:
+  metadata:
+    name: { literal: Themer }
+  colors:
+    foreground: { token: text.primary }
+    background: { token: surface.default }
+    cursor_fg: { token: surface.default }
+    cursor_bg: { token: accent.primary, fallback: [text.primary] }
+    cursor_border: { token: accent.primary, fallback: [text.primary] }
+    selection_fg: { token: selection.foreground, fallback: [text.primary] }
+    selection_bg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+    # ANSI order: black, red, green, yellow, blue, magenta, cyan, white.
+    ansi:
+      - { token: terminal.ansi.normal.black }
+      - { token: terminal.ansi.normal.red }
+      - { token: terminal.ansi.normal.green }
+      - { token: terminal.ansi.normal.yellow }
+      - { token: terminal.ansi.normal.blue }
+      - { token: terminal.ansi.normal.magenta }
+      - { token: terminal.ansi.normal.cyan }
+      - { token: terminal.ansi.normal.white }
+    brights:
+      - { token: terminal.ansi.bright.black }
+      - { token: terminal.ansi.bright.red }
+      - { token: terminal.ansi.bright.green }
+      - { token: terminal.ansi.bright.yellow }
+      - { token: terminal.ansi.bright.blue }
+      - { token: terminal.ansi.bright.magenta }
+      - { token: terminal.ansi.bright.cyan }
+      - { token: terminal.ansi.bright.white }
+
+validation:
+  type: object
+  required: [metadata, colors]
+  additionalProperties: false
+  properties:
+    metadata:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name: { type: string, minLength: 1 }
+    colors:
+      type: object
+      required:
+        - foreground
+        - background
+        - cursor_fg
+        - cursor_bg
+        - cursor_border
+        - selection_fg
+        - selection_bg
+        - ansi
+        - brights
+      additionalProperties: false
+      properties:
+        foreground: { $ref: '#/$defs/hex' }
+        background: { $ref: '#/$defs/hex' }
+        cursor_fg: { $ref: '#/$defs/hex' }
+        cursor_bg: { $ref: '#/$defs/hex' }
+        cursor_border: { $ref: '#/$defs/hex' }
+        selection_fg: { $ref: '#/$defs/hex' }
+        selection_bg: { $ref: '#/$defs/hex' }
+        ansi: { $ref: '#/$defs/ansi' }
+        brights: { $ref: '#/$defs/ansi' }
+  $defs:
+    hex: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+    ansi:
+      type: array
+      minItems: 8
+      maxItems: 8
+      items: { $ref: '#/$defs/hex' }

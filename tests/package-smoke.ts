@@ -51,10 +51,16 @@ function verifyInstalled(
     run(['node', launcher, ...args], work, env)
   const quickstart = execute('docs', 'quickstart')
   const extraTargets = [
+    ['alacritty', 'colors.toml'],
+    ['ghostty', 'themer'],
+    ['helix', 'themer.toml'],
     ['herdr', 'theme.toml'],
     ['hermes', 'themer.yaml'],
     ['nvim', 'themer.lua'],
+    ['starship', 'starship.toml'],
+    ['wezterm', 'themer.toml'],
     ['yazi', 'flavor.toml'],
+    ['zed', 'themer.json'],
   ] as const
   if (!quickstart.includes('# Themer quickstart'))
     throw new Error('Installed CLI is missing its quickstart')

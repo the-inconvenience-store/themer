@@ -1,0 +1,246 @@
+version: 1
+target: zed
+renderer: json
+artifact: themer.json
+fields:
+  $schema: { literal: 'https://zed.dev/schema/themes/v0.2.0.json' }
+  author: { literal: Themer }
+  name: { metadata: name }
+  themes:
+    - name: { metadata: name }
+      appearance: { literal: dark }
+      style:
+        background: { token: surface.default }
+        surface.background:
+          { token: surface.raised, fallback: [surface.default] }
+        elevated_surface.background:
+          { token: surface.raised, fallback: [surface.default] }
+        border: { token: border.default, fallback: [text.muted, text.primary] }
+        border.variant:
+          { token: border.default, fallback: [text.muted, text.primary] }
+        border.focused:
+          { token: focus.ring, fallback: [accent.primary, text.primary] }
+        element.background:
+          { token: surface.raised, fallback: [surface.default] }
+        element.hover: { token: surface.raised, fallback: [surface.default] }
+        element.selected:
+          {
+            token: selection.background,
+            fallback: [surface.raised, surface.default],
+          }
+        ghost_element.hover:
+          { token: surface.raised, fallback: [surface.default] }
+        ghost_element.selected:
+          {
+            token: selection.background,
+            fallback: [surface.raised, surface.default],
+          }
+        text: { token: text.primary }
+        text.muted: { token: text.muted, fallback: [text.primary] }
+        text.placeholder: { token: text.muted, fallback: [text.primary] }
+        text.accent: { token: accent.primary, fallback: [text.primary] }
+        icon: { token: text.primary }
+        icon.muted: { token: text.muted, fallback: [text.primary] }
+        icon.accent: { token: accent.primary, fallback: [text.primary] }
+        status_bar.background:
+          { token: surface.raised, fallback: [surface.default] }
+        title_bar.background:
+          { token: surface.raised, fallback: [surface.default] }
+        title_bar.inactive_background: { token: surface.default }
+        toolbar.background: { token: surface.default }
+        tab_bar.background:
+          { token: surface.raised, fallback: [surface.default] }
+        tab.inactive_background:
+          { token: surface.raised, fallback: [surface.default] }
+        tab.active_background: { token: surface.default }
+        panel.background: { token: surface.raised, fallback: [surface.default] }
+        scrollbar.thumb.background:
+          { token: border.default, fallback: [text.muted, text.primary] }
+        editor.foreground: { token: text.primary }
+        editor.background: { token: surface.default }
+        editor.gutter.background: { token: surface.default }
+        editor.active_line.background:
+          { token: surface.raised, fallback: [surface.default] }
+        editor.line_number: { token: text.muted, fallback: [text.primary] }
+        editor.active_line_number:
+          { token: accent.primary, fallback: [text.primary] }
+        editor.invisible:
+          { token: border.default, fallback: [text.muted, text.primary] }
+        search.match_background:
+          { token: surface.raised, fallback: [surface.default] }
+        search.active_match_background:
+          {
+            token: selection.background,
+            fallback: [surface.raised, surface.default],
+          }
+        players:
+          - cursor: { token: accent.primary, fallback: [text.primary] }
+            background: { token: accent.primary, fallback: [text.primary] }
+            selection:
+              {
+                token: selection.background,
+                fallback: [surface.raised, surface.default],
+              }
+        link_text.hover:
+          {
+            token: status.info.foreground,
+            fallback: [accent.primary, text.primary],
+          }
+        error: { token: status.error.foreground, fallback: [text.primary] }
+        warning: { token: status.warning.foreground, fallback: [text.primary] }
+        info: { token: status.info.foreground, fallback: [text.primary] }
+        hint: { token: text.muted, fallback: [text.primary] }
+        success: { token: status.success.foreground, fallback: [text.primary] }
+        created:
+          {
+            token: diff.added.foreground,
+            fallback: [status.success.foreground, text.primary],
+          }
+        deleted:
+          {
+            token: diff.removed.foreground,
+            fallback: [status.error.foreground, text.primary],
+          }
+        modified:
+          {
+            token: diff.modified.foreground,
+            fallback: [status.info.foreground, text.primary],
+          }
+        conflict: { token: status.warning.foreground, fallback: [text.primary] }
+        version_control.added:
+          {
+            token: diff.added.foreground,
+            fallback: [status.success.foreground, text.primary],
+          }
+        version_control.deleted:
+          {
+            token: diff.removed.foreground,
+            fallback: [status.error.foreground, text.primary],
+          }
+        version_control.modified:
+          {
+            token: diff.modified.foreground,
+            fallback: [status.info.foreground, text.primary],
+          }
+        syntax:
+          comment:
+            color:
+              {
+                token: syntax.comment.foreground,
+                fallback: [text.muted, text.primary],
+              }
+            font_style: { literal: italic }
+          string:
+            color:
+              {
+                token: syntax.string.foreground,
+                fallback: [status.success.foreground, text.primary],
+              }
+          string.escape:
+            color:
+              {
+                token: status.info.foreground,
+                fallback: [accent.primary, text.primary],
+              }
+          constant:
+            color:
+              {
+                token: syntax.number.foreground,
+                fallback: [status.warning.foreground, text.primary],
+              }
+          number:
+            color:
+              {
+                token: syntax.number.foreground,
+                fallback: [status.warning.foreground, text.primary],
+              }
+          boolean:
+            color:
+              {
+                token: syntax.number.foreground,
+                fallback: [status.warning.foreground, text.primary],
+              }
+          keyword:
+            color:
+              {
+                token: syntax.keyword.foreground,
+                fallback: [accent.primary, text.primary],
+              }
+          function:
+            color:
+              {
+                token: syntax.function.foreground,
+                fallback:
+                  [status.info.foreground, accent.primary, text.primary],
+              }
+          type:
+            color:
+              {
+                token: syntax.type.foreground,
+                fallback:
+                  [terminal.ansi.normal.cyan, accent.primary, text.primary],
+              }
+          constructor:
+            color:
+              {
+                token: syntax.type.foreground,
+                fallback:
+                  [terminal.ansi.normal.cyan, accent.primary, text.primary],
+              }
+          variable:
+            color: { token: text.primary }
+          operator:
+            color: { token: text.muted, fallback: [text.primary] }
+          punctuation:
+            color: { token: text.muted, fallback: [text.primary] }
+          tag:
+            color:
+              {
+                token: syntax.keyword.foreground,
+                fallback: [accent.primary, text.primary],
+              }
+          title:
+            color: { token: accent.primary, fallback: [text.primary] }
+            font_weight: { literal: 700 }
+validation:
+  type: object
+  required: [$schema, author, name, themes]
+  properties:
+    $schema: { const: 'https://zed.dev/schema/themes/v0.2.0.json' }
+    author: { $ref: '#/definitions/name' }
+    name: { $ref: '#/definitions/name' }
+    themes:
+      type: array
+      minItems: 1
+      items:
+        type: object
+        required: [name, appearance, style]
+        properties:
+          name: { $ref: '#/definitions/name' }
+          appearance: { enum: [light, dark] }
+          style:
+            type: object
+            required: [editor.background, editor.foreground, syntax]
+            properties:
+              editor.background: { $ref: '#/definitions/color' }
+              editor.foreground: { $ref: '#/definitions/color' }
+              players:
+                type: array
+                items:
+                  type: object
+                  required: [cursor, selection]
+                  additionalProperties: { $ref: '#/definitions/color' }
+              syntax:
+                type: object
+                additionalProperties:
+                  type: object
+                  required: [color]
+                  properties:
+                    color: { $ref: '#/definitions/color' }
+                    font_style: { enum: [normal, italic, oblique] }
+                    font_weight:
+                      { enum: [100, 200, 300, 400, 500, 600, 700, 800, 900] }
+            additionalProperties: { $ref: '#/definitions/color' }
+  definitions:
+    name: { type: string, pattern: '\S' }
+    color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

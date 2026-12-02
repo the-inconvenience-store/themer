@@ -45,8 +45,14 @@ Review the generated files before installing them. Themer does not edit app conf
 - **Herdr:** Merge `[theme.custom]` from `preview/herdr/theme.toml` into your Herdr config. Any existing `[theme.custom.light]` or `[theme.custom.dark]` palette can take precedence in its matching mode. Reload with `herdr server reload-config`.
 - **Hermes Agent:** Copy `preview/hermes/themer.yaml` to `skins/themer.yaml` under `$HERMES_HOME` (default `~/.hermes`), then run `/skin themer` in the CLI.
 - **Neovim:** Copy `preview/nvim/themer.lua` to `colors/themer.lua` under `stdpath('config')`. Enable `termguicolors` and run `:colorscheme themer`.
+- **Ghostty:** Set `theme = /absolute/path/to/preview/ghostty/themer` in your [Ghostty config](https://ghostty.org/docs/features/theme), then reload it. Existing color settings in that config override the theme.
+- **Helix:** Copy `preview/helix/themer.toml` into `themes/` in your [Helix config directory](https://docs.helix-editor.com/themes.html). Run `:theme themer`, or set `theme = "themer"` in `config.toml`.
+- **Starship:** Merge `palette = "themer"` and `[palettes.themer]` from `preview/starship/starship.toml` into your [Starship config](https://starship.rs/config/#color-palettes). The selector is a top-level key. To use the colors, set `style = "fg:accent bg:background"` under `[directory]` or reference palette names in other module styles. Hard-coded colors stay unchanged.
+- **Alacritty:** Add the absolute path to `preview/alacritty/colors.toml` to the `import` array under `[general]` in `alacritty.toml`. Existing `[colors]` entries in your main config take precedence.
+- **WezTerm:** Copy `preview/wezterm/themer.toml` into `colors/` in your [WezTerm config directory](https://wezterm.org/config/appearance.html). Set `config.color_scheme = 'Themer'` in your Lua config.
+- **Zed:** Copy `preview/zed/themer.json` into `themes/` in your [Zed config directory](https://zed.dev/docs/themes). Reopen Zed and choose your theme name (for example, `twilight`) from the Theme Selector. The bundled mapping declares a dark theme; export it and change `appearance` for a light palette.
 
-Build any of these previews by replacing the `--target` flags in step 2 with the targets you want: `yazi`, `herdr`, `hermes`, or `nvim`.
+Build any of these previews by replacing the `--target` flags in step 2 with the lookup names from `themer template list`.
 
 ## Schema reference
 

@@ -5,11 +5,13 @@ import { type Scalar, type Template } from './schema.ts'
 export type NativeObject = { [name: string]: NativeValue }
 export type NativeValue = Scalar | NativeObject | NativeValue[]
 
+const optionName = /^[a-zA-Z_][a-zA-Z0-9_-]*$/
+
 function keyValue(fields: NativeObject, target: string): string {
   let text = ''
   for (const [key, value] of Object.entries(fields)) {
     if (
-      !/^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(key) ||
+      !optionName.test(key) ||
       value === null ||
       typeof value === 'object' ||
       /[\r\n\0]/.test(String(value))
@@ -21,6 +23,39 @@ function keyValue(fields: NativeObject, target: string): string {
       )
     }
     text += `${key} ${value}\n`
+  }
+  return text
+}
+
+function keyEqualsValue(fields: NativeObject, target: string): string {
+  let text = ''
+  function fail(field: string): never {
+    throw new Diagnostic(
+      'OUTPUT_FORMAT',
+      `${target} ${field}: expected a safe option name and a single-line scalar`,
+      { target, field },
+    )
+  }
+  function scalar(value: NativeValue, field: string) {
+    if (
+      value === null ||
+      typeof value === 'object' ||
+      /[\r\n\0]/.test(String(value))
+    )
+      fail(field)
+    return String(value)
+  }
+  for (const [key, value] of Object.entries(fields)) {
+    if (!optionName.test(key)) fail(key)
+    if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+      text += `${key} = ${scalar(value, key)}\n`
+      continue
+    }
+    for (const [subkey, entry] of Object.entries(value)) {
+      const field = `${key}.${subkey}`
+      if (!/^[a-zA-Z0-9_][a-zA-Z0-9_-]*$/.test(subkey)) fail(field)
+      text += `${key} = ${subkey}=${scalar(entry, field)}\n`
+    }
   }
   return text
 }
@@ -55,6 +90,7 @@ const serializers: Record<
   (fields: NativeObject, target: string) => string
 > = {
   'key-value': keyValue,
+  'key-equals-value': keyEqualsValue,
   json: (fields) => `${JSON.stringify(fields, null, 2)}\n`,
   yaml: (fields) => stringifyYaml(fields),
   toml,

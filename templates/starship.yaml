@@ -1,0 +1,50 @@
+version: 1
+target: starship
+renderer: toml
+artifact: starship.toml
+fields:
+  palette: { literal: themer }
+  palettes:
+    themer:
+      foreground: { token: text.primary }
+      background: { token: surface.default }
+      muted: { token: text.muted, fallback: [text.primary] }
+      accent: { token: accent.primary, fallback: [text.primary] }
+      info:
+        {
+          token: status.info.foreground,
+          fallback: [terminal.ansi.normal.blue, accent.primary, text.primary],
+        }
+      success:
+        {
+          token: status.success.foreground,
+          fallback: [terminal.ansi.normal.green, accent.primary, text.primary],
+        }
+      warning:
+        {
+          token: status.warning.foreground,
+          fallback: [terminal.ansi.normal.yellow, accent.primary, text.primary],
+        }
+      error:
+        {
+          token: status.error.foreground,
+          fallback: [terminal.ansi.normal.red, accent.primary, text.primary],
+        }
+
+# Starship 1.27.0 selects a named palette independently of prompt modules.
+validation:
+  type: object
+  required: [palette, palettes]
+  additionalProperties: false
+  properties:
+    palette: { const: themer }
+    palettes:
+      type: object
+      required: [themer]
+      additionalProperties: false
+      properties:
+        themer:
+          type: object
+          minProperties: 1
+          propertyNames: { pattern: '^[a-z][a-z0-9_-]*$' }
+          additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

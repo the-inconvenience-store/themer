@@ -5,7 +5,14 @@ const colorPattern = '^#[0-9A-Fa-f]{6}$'
 const color = { type: 'string', pattern: colorPattern }
 const role = { type: 'string', pattern: rolePattern }
 const version = { const: 1 }
-const renderers = ['key-value', 'json', 'toml', 'yaml', 'nvim'] as const
+const renderers = [
+  'key-value',
+  'key-equals-value',
+  'json',
+  'toml',
+  'yaml',
+  'nvim',
+] as const
 const renderer = { enum: renderers }
 const scalar = {
   anyOf: [
