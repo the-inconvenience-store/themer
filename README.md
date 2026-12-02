@@ -1,45 +1,44 @@
 # Themer
 
-Create one color palette and generate matching themes for terminals, editors, shell prompts, and other tools. Themer maps reusable color roles to each app’s native settings. It never installs a theme, changes app config, or reloads an app.
+Build matching themes for your terminal, editor, and CLI tools from one color palette. Themer generates each app’s native theme file. You decide when to install and activate it.
 
 ## Run Themer
 
 The published `0.2.0` npm package supports Apple Silicon macOS and requires Node.js 24 or newer. Run `npx` outside this source checkout:
 
+Install globally to use the `themer` command:
+
+```sh
+npm install --global @the-inconvenience-store/themer
+```
+
+Or try Themer without a global install:
+
 ```sh
 npx @the-inconvenience-store/themer docs quickstart
 ```
 
-To use templates not yet in the published release, run from the checkout with the Bun version pinned in `package.json`:
+To run any example below with `npx`, replace `themer` with `npx @the-inconvenience-store/themer`.
+
+## Build your first theme
+
+Create a starter palette and generate themes for Kitty and OMP:
 
 ```sh
-bun install --frozen-lockfile
-bun src/cli.ts docs quickstart
-bun src/cli.ts docs install
+themer new twilight
+themer build twilight --target kitty --target omp --out ./preview
 ```
 
-## Build a theme
+`new` prints the path to your palette file. Edit its `palette` colors, then rebuild to see the changes in `preview/kitty/twilight.conf` and `preview/omp/twilight.json`. Use a different output directory or add `--overwrite` to replace an existing export.
 
-From the checkout, create a starter and build both targets into a fresh output directory:
+Run `themer template list` to see which apps your version supports. Follow the [installation guide](docs/install.md) to apply the generated files.
 
-```sh
-bun src/cli.ts new twilight
-bun src/cli.ts build twilight --target kitty --target omp --out ./preview
-```
+## Make it yours
 
-Outside the checkout, use `npx @the-inconvenience-store/themer` in place of `bun src/cli.ts`.
+- **Start with a theme you already use.** [Import colors from Neovim or OMP](docs/quickstart.md#start-from-an-existing-theme), then use that palette to build themes for other apps.
+- **Change how an app uses your colors.** Run `themer template get kitty --out ./kitty.yaml`, edit the mappings, then build with `--target ./kitty.yaml`.
 
-`new` prints the path to the editable theme. Change its `palette` values and rebuild to preview new colors in `preview/kitty/twilight.conf` and `preview/omp/twilight.json`. Filenames come from the theme's `name`. Use a new output directory or pass `--overwrite` to replace existing artifacts.
-
-Already have a theme you like? [Import colors from Neovim or OMP](docs/quickstart.md#start-from-an-existing-theme), then use the resulting Themer YAML to build other targets.
-
-To change how Kitty uses the colors, export its template with `bun src/cli.ts template get kitty --out ./kitty.yaml`, edit the field mappings, and build with `--target ./kitty.yaml`. The exported file contains everything needed for that target, including any output validation.
-
-Run `template list` to see the bundled targets. From the checkout, use `docs install` for [manual installation steps](docs/install.md); in the published `0.2.0` CLI, those steps are part of `docs quickstart`. For scripts and agents, `template list --json` and `build --json` produce versioned JSON; `schema theme` and `schema template` print the input schemas.
-
-## Release development
-
-The next npm release is configured for Apple Silicon macOS and glibc Linux (x64 and ARM64). See the [release checklist](https://github.com/the-inconvenience-store/themer/blob/main/docs/RELEASE.md) for host smoke tests and publication.
+Run `themer docs quickstart` for a walkthrough. For scripts and agents, `themer template list --json` and `themer build --json` return structured output. Use `themer schema theme` and `themer schema template` for the input schemas.
 
 ## License
 
