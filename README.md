@@ -2,7 +2,7 @@
 
 Build matching themes for your terminal, editor, and CLI tools from one color palette. Themer generates each app’s native theme file. You decide when to install and activate it.
 
-## Run Themer
+## Install
 
 Themer requires Node.js 24 or later and supports Apple Silicon Macs and Linux (x64 and ARM64 with glibc).
 
