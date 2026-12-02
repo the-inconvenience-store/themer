@@ -42,17 +42,25 @@ fields:
   cursor: { token: accent.primary, fallback: [text.primary] }
 ```
 
-Bindings use `{ token: <role>, fallback: [<role>, ...] }`, `{ literal: <scalar> }`, `{ metadata: name }`, or `{ action: omit | reset }`. The only metadata binding is the theme name. `omit` can remove an object field but is invalid inside an array, where dropping a value would shift later entries.
+Bindings use `{ token: <role>, fallback: [<role>, ...] }`, `{ literal: <scalar> }`, `{ metadata: name }`, or `{ action: omit }`. The only metadata binding is the theme name. `omit` can remove an object field but is invalid inside an array, where dropping a value would shift later entries.
 
-A token binding uses its first defined candidate, trying listed fallbacks in order. If no candidate exists, fail with the target, native field, and candidates. A broken token definition is an error, not a reason to try a fallback. An explicit `omit` action emits no field. An explicit `reset` action emits the target's native reset or inheritance value; reject it where unsupported. Templates cannot execute commands or load code.
+A token binding uses its first defined candidate, trying listed fallbacks in order. If no candidate exists, fail with the target, native field, and candidates. A broken token definition is an error, not a reason to try a fallback. To reset a field, use the native literal, such as `{ literal: "" }` for OMP terminal defaults or `{ literal: "none" }` for Kitty fields that accept it. Unlike a reset literal, `omit` writes no field. Themer does not execute template code or invoke target apps.
 
-Ship complete Kitty and OMP recipes that work as-is. `template get` exports the bundled recipe, not the active local copy. Local templates replace bundled recipes; there is no merge or theme-specific override layer. Users can add targets that an existing renderer can express. Support key-value and JSON output first; generic renderers check that the output is well-formed, while bundled targets also enforce the native fields and values they support. Do not equate validation with loading or visual acceptance.
+Ship complete Kitty and OMP templates that work as-is. `template get` exports the entire bundled template, including any validation, not the active local copy. Local templates replace bundled templates; there is no merge layer. A new target that uses the key-value or JSON renderer needs only a template.
 
-### Output contracts
+### Optional output validation
 
-Built-in native output contracts live in `contracts/<target-id>.json`. Each contains `version: 1`, the required `renderer`, a JSON Schema for the resolved native output, and `resets` mapping field paths to native literal values. A `*` matches one field or array index; the first matching rule wins. A target without a contract gets only the format checks of its renderer. Adding a contract that uses an existing renderer needs no engine code. Contracts are separate from templates: contracts describe what can be written, templates choose which semantic colors to write.
+Add a top-level `validation` JSON Schema (draft 7) to check resolved output before any artifacts are written. The schema sees native field names and values, not token bindings. For example, the following requires an output field named `foreground` to contain a color:
 
-The compiler emits resolved colors. The OMP contract supports hex, ANSI indices, and terminal reset values; it does not emit an OMP-specific `vars` graph.
+```yaml
+validation:
+  type: object
+  required: [foreground]
+  properties:
+    foreground: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+```
+
+Use local `$ref`s for reusable rules. Themer does not fetch remote schemas or run asynchronous validators. Without `validation`, Themer still checks token bindings and renderer constraints, but does not check that the target app accepts the result. Even with validation, inspect output from untrusted templates before installing it.
 
 ## CLI and file lookup
 
@@ -77,7 +85,7 @@ Every command has offline `--help` with an example. Build and template discovery
 
 - **Documents** loads schemas and theme/template documents, owns YAML/JSON parsing and v1 validation, and resolves named inputs. The CLI publishes the same schemas used by the loader.
 - **Compiler** takes validated documents and returns native artifacts or diagnostics. It resolves a theme once per build, applies each template, and checks native constraints. It does not read files, write files, or depend on CrustJS.
-- **Native output** has two format adapters: key-value and JSON. Target rules are data, loaded before compilation. Bundled and local templates use the same compilation path.
+- **Native output** has two format adapters: key-value and JSON. Both apply any validation declared in the template before serialization. Bundled and local templates use the same compilation path.
 - **Artifact writer** preflights output destinations before writing and reports partial writes. CrustJS is the CLI adapter; it owns flags, presentation, and exit codes.
 
 ## Implementation order

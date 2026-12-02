@@ -1,16 +1,10 @@
 import { Diagnostic } from './diagnostic.ts'
-import {
-  render,
-  resetValue,
-  type NativeObject,
-  type NativeValue,
-} from './native.ts'
+import { render, type NativeObject, type NativeValue } from './native.ts'
 import { resolveTokens } from './resolve.ts'
 import {
   type Binding,
   type Fields,
-  type OutputContract,
-  type Target,
+  type Template,
   type Theme,
 } from './schema.ts'
 
@@ -23,7 +17,6 @@ export interface Artifact {
 interface Context {
   name: string
   target: string
-  contract?: OutputContract
   tokens: ReadonlyMap<string, string>
 }
 
@@ -43,11 +36,7 @@ function isBinding(node: Binding | Fields): node is Binding {
 function bind(node: Binding, path: readonly string[], ctx: Context) {
   if ('literal' in node) return node.literal
   if ('metadata' in node) return ctx.name
-  if ('action' in node) {
-    return node.action === 'omit'
-      ? omitted
-      : resetValue(ctx.target, path, ctx.contract)
-  }
+  if ('action' in node) return omitted
   const candidates = [node.token, ...(node.fallback ?? [])]
   for (const token of candidates) {
     const color = ctx.tokens.get(token)
@@ -97,22 +86,18 @@ function evaluateFields(
   return Object.fromEntries(entries)
 }
 
-export function compile(theme: Theme, targets: readonly Target[]): Artifact[] {
+export function compile(
+  theme: Theme,
+  templates: readonly Template[],
+): Artifact[] {
   const tokens = resolveTokens(theme)
-  return targets.map(({ template, contract }) => {
+  return templates.map((template) => {
     const { target, artifact: basename } = template
-    if (contract && template.renderer !== contract.renderer) {
-      throw new Diagnostic(
-        'NATIVE_FORMAT',
-        `${target} requires the ${contract.renderer} renderer`,
-      )
-    }
     const fields = evaluateFields(template.fields, [], {
       name: theme.name,
       target,
-      contract,
       tokens,
     })
-    return { target, basename, text: render({ template, contract }, fields) }
+    return { target, basename, text: render(template, fields) }
   })
 }

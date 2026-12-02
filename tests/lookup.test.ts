@@ -376,3 +376,28 @@ test('template list refuses to advertise an ambiguous override as active', () =>
   expect(result.stdout.toString()).toBe('')
   expect(result.stderr.toString()).toContain('DOCUMENT_AMBIGUOUS')
 })
+
+test('an exported Kitty template keeps its color-only output validation', async () => {
+  const dir = workspace()
+  const newTheme = run(dir, ['new', 'dusk'])
+  const exported = run(dir, ['template', 'get', 'kitty'])
+  expect(newTheme.exitCode).toBe(0)
+  expect(exported.exitCode).toBe(0)
+  const path = join(dir, 'config/themer/templates/kitty.yaml')
+  const template = await Bun.file(path).text()
+  writeFileSync(
+    path,
+    template.replace('fields:\n', 'fields:\n  font_size: { literal: 14 }\n'),
+  )
+  const result = run(dir, [
+    'build',
+    'dusk',
+    '--target',
+    'kitty',
+    '--out',
+    'out',
+  ])
+  expect(result.exitCode).toBe(1)
+  expect(result.stderr.toString()).toContain('NATIVE_VALUE: kitty font_size')
+  expect(existsSync(join(dir, 'out'))).toBe(false)
+})

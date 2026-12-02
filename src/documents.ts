@@ -4,21 +4,22 @@ import { extname } from 'node:path'
 import { Diagnostic, errorMessage } from './diagnostic.ts'
 import {
   type Theme,
-  type OutputContract,
-  type OutputContractDefinition,
-  type Target,
   type Template,
   themeSchema,
-  outputContractSchema,
   templateSchema,
 } from './schema.ts'
 import { listTemplateLocations, resolveDocument } from './workspace.ts'
 
-const ajv = new Ajv({ ownProperties: true, allowUnionTypes: true })
+const ajv = new Ajv({
+  ownProperties: true,
+  allowUnionTypes: true,
+  addUsedSchema: false,
+})
 const validateTheme = ajv.compile<Theme>(themeSchema)
-const validateTemplate = ajv.compile<Template>(templateSchema)
-const validateContract =
-  ajv.compile<OutputContractDefinition>(outputContractSchema)
+type TemplateDocument = Omit<Template, 'validateOutput'> & {
+  validation?: object | boolean
+}
+const validateTemplate = ajv.compile<TemplateDocument>(templateSchema)
 
 function parse(text: string, format: string): unknown {
   const document = parseDocument(text)
@@ -81,44 +82,36 @@ export async function listTemplates() {
   const locations = await listTemplateLocations()
   return Promise.all(
     locations.map(async ({ name, path, source }) => {
-      const { target } = await load(path, validateTemplate)
+      const { target } = await loadTemplate(path)
       return { name, path, source, target }
     }),
   )
 }
 
-async function loadContract(
-  target: string,
-): Promise<OutputContract | undefined> {
-  const path = new URL(`../contracts/${target}.json`, import.meta.url)
+async function loadTemplate(path: string): Promise<Template> {
+  const { validation, ...template } = await load(path, validateTemplate)
+  if (validation === undefined) return template
+
   try {
-    const definition: unknown = JSON.parse(await Bun.file(path).text())
-    if (!validateContract(definition)) {
-      throw new Error(ajv.errorsText(validateContract.errors))
+    const validateOutput = ajv.compile(validation)
+    if ('$async' in validateOutput) {
+      throw new Error('Asynchronous output validation is not supported')
     }
-    const { renderer, resets, schema } = definition
-    return { renderer, resets, validate: ajv.compile(schema) }
+    return { ...template, validateOutput }
   } catch (error) {
-    if (error instanceof Error && 'code' in error && error.code === 'ENOENT')
-      return undefined
-    throw new Diagnostic('OUTPUT_CONTRACT', `${target}: ${errorMessage(error)}`)
+    throw new Diagnostic(
+      'OUTPUT_VALIDATION_SCHEMA',
+      `${path}: ${errorMessage(error)}`,
+    )
   }
 }
 
-export async function loadTargets(paths: readonly string[]): Promise<Target[]> {
-  const contracts = new Map<string, Promise<OutputContract | undefined>>()
+export async function loadTargets(
+  paths: readonly string[],
+): Promise<Template[]> {
   return Promise.all(
-    paths.map(async (path) => {
-      const template = await load(
-        await resolveDocument(path, 'templates'),
-        validateTemplate,
-      )
-      let contract = contracts.get(template.target)
-      if (!contract) {
-        contract = loadContract(template.target)
-        contracts.set(template.target, contract)
-      }
-      return { template, contract: await contract }
-    }),
+    paths.map(async (path) =>
+      loadTemplate(await resolveDocument(path, 'templates')),
+    ),
   )
 }

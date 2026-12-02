@@ -64,6 +64,7 @@ export const templateSchema = {
       pattern: '^[a-zA-Z0-9]([a-zA-Z0-9._-]*[a-zA-Z0-9])?$',
     },
     fields: fieldMap,
+    validation: { type: ['object', 'boolean'] },
   },
   $defs: {
     node: {
@@ -74,33 +75,10 @@ export const templateSchema = {
         ),
         binding({ literal: scalar }, 'literal'),
         binding({ metadata: { const: 'name' } }, 'metadata'),
-        binding({ action: { enum: ['omit', 'reset'] } }, 'action'),
+        binding({ action: { const: 'omit' } }, 'action'),
         fieldMap,
         { type: 'array', items: { $ref: '#/$defs/node' } },
       ],
-    },
-  },
-}
-
-export const outputContractSchema = {
-  type: 'object',
-  required: ['version', 'renderer', 'schema', 'resets'],
-  additionalProperties: false,
-  properties: {
-    version,
-    renderer,
-    schema: { type: 'object' },
-    resets: {
-      type: 'array',
-      items: {
-        type: 'object',
-        required: ['path', 'value'],
-        additionalProperties: false,
-        properties: {
-          path: { type: 'array', minItems: 1, items: { type: 'string' } },
-          value: scalar,
-        },
-      },
     },
   },
 }
@@ -111,7 +89,7 @@ export type Binding =
   | { token: string; fallback?: string[] }
   | { literal: Scalar }
   | { metadata: 'name' }
-  | { action: 'omit' | 'reset' }
+  | { action: 'omit' }
 
 export type Fields = { [name: string]: TemplateNode }
 type TemplateNode = Binding | Fields | TemplateNode[]
@@ -129,23 +107,5 @@ export interface Template {
   renderer: 'key-value' | 'json'
   artifact: string
   fields: Fields
-}
-
-export interface OutputContractDefinition {
-  version: 1
-  renderer: Template['renderer']
-  schema: object
-  resets: { path: string[]; value: Scalar }[]
-}
-
-export type OutputContract = Pick<
-  OutputContractDefinition,
-  'renderer' | 'resets'
-> & {
-  validate: ValidateFunction
-}
-
-export interface Target {
-  template: Template
-  contract?: OutputContract
+  validateOutput?: ValidateFunction
 }

@@ -289,13 +289,13 @@ test('duplicate artifact destinations are rejected before the first write', () =
   expect(existsSync(join(dir, 'out'))).toBe(false)
 })
 
-test('Kitty output contract supplies native reset values', async () => {
+test('templates can write a native reset literal without validation', async () => {
   const dir = workspace()
   const theme = input(dir, 'theme.yaml', themeYaml)
   const kitty = input(
     dir,
     'kitty.yaml',
-    `${kittyYaml}  tab_bar_background: { action: reset }\n`,
+    `${kittyYaml}  tab_bar_background: { literal: 'none' }\n`,
   )
 
   const result = build(dir, theme, kitty)
@@ -330,3 +330,67 @@ test('JSON output fields may use names reserved by YAML syntax', async () => {
     '{\n  "<<": 7\n}\n',
   )
 })
+
+test('inline validation checks resolved data and does not attach to other templates with the same target', async () => {
+  const dir = workspace()
+  const theme = input(dir, 'theme.yaml', themeYaml)
+  const recipe = {
+    version: 1,
+    target: 'custom',
+    renderer: 'json',
+    artifact: 'config.json',
+    fields: {
+      foreground: { token: 'text.primary' },
+      mode: { literal: 'auto' },
+    },
+  }
+  const validation = {
+    type: 'object',
+    properties: { foreground: { const: '#FFF0D4' }, mode: { const: 'manual' } },
+  }
+  const strict = input(
+    dir,
+    'strict.json',
+    JSON.stringify({ ...recipe, validation }),
+  )
+  const fail = build(dir, theme, strict)
+  expect(fail.exitCode).toBe(1)
+  expect(fail.stderr.toString()).toContain('NATIVE_VALUE: custom mode')
+  expect(existsSync(join(dir, 'out'))).toBe(false)
+
+  const plain = input(dir, 'plain.json', JSON.stringify(recipe))
+  const result = build(dir, theme, plain)
+  expect(result.stderr.toString()).toBe('')
+  expect(result.exitCode).toBe(0)
+  const output: unknown = JSON.parse(
+    await Bun.file(join(dir, 'out/custom/config.json')).text(),
+  )
+  expect(output).toEqual({ foreground: '#FFF0D4', mode: 'auto' })
+})
+
+test.each([
+  { $async: true, type: 'object' },
+  { $ref: 'https://example.invalid/schema.json' },
+])(
+  'rejects unsupported inline output validation before writing: %j',
+  (validation) => {
+    const dir = workspace()
+    const theme = input(dir, 'theme.yaml', themeYaml)
+    const target = input(
+      dir,
+      'invalid-schema.json',
+      JSON.stringify({
+        version: 1,
+        target: 'custom',
+        renderer: 'json',
+        artifact: 'config.json',
+        fields: { foreground: { token: 'text.primary' } },
+        validation,
+      }),
+    )
+    const result = build(dir, theme, target)
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr.toString()).toContain('OUTPUT_VALIDATION_SCHEMA')
+    expect(existsSync(join(dir, 'out'))).toBe(false)
+  },
+)

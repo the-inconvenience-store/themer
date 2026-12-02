@@ -1,27 +1,8 @@
 import { Diagnostic } from './diagnostic.ts'
-import { type OutputContract, type Scalar, type Target } from './schema.ts'
+import { type Scalar, type Template } from './schema.ts'
 
 export type NativeObject = { [name: string]: NativeValue }
 export type NativeValue = Scalar | NativeObject | NativeValue[]
-
-export function resetValue(
-  target: string,
-  path: readonly string[],
-  contract?: OutputContract,
-): Scalar {
-  const reset = contract?.resets.find(
-    ({ path: pattern }) =>
-      pattern.length === path.length &&
-      pattern.every(
-        (segment, index) => segment === '*' || segment === path[index],
-      ),
-  )
-  if (reset) return reset.value
-  throw new Diagnostic(
-    'UNSUPPORTED_RESET',
-    `${target} ${path.join('.')}: no native reset value`,
-  )
-}
 
 function keyValue(fields: NativeObject, target: string): string {
   let text = ''
@@ -42,13 +23,13 @@ function keyValue(fields: NativeObject, target: string): string {
   return text
 }
 
-function checkContract(
+function checkOutput(
   target: string,
   fields: NativeObject,
-  contract: OutputContract,
+  validateOutput: NonNullable<Template['validateOutput']>,
 ) {
-  if (contract.validate(fields)) return
-  const issue = contract.validate.errors?.[0]
+  if (validateOutput(fields)) return
+  const issue = validateOutput.errors?.[0]
   if (!issue)
     throw new Diagnostic('NATIVE_VALUE', `${target}: invalid native output`)
   const path = issue.instancePath
@@ -64,12 +45,9 @@ function checkContract(
   )
 }
 
-export function render(
-  { template, contract }: Target,
-  fields: NativeObject,
-): string {
-  const { target, renderer } = template
-  if (contract) checkContract(target, fields, contract)
+export function render(template: Template, fields: NativeObject): string {
+  const { target, renderer, validateOutput } = template
+  if (validateOutput) checkOutput(target, fields, validateOutput)
   return renderer === 'json'
     ? `${JSON.stringify(fields, null, 2)}\n`
     : keyValue(fields, target)

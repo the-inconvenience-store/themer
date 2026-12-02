@@ -6,7 +6,7 @@ fields:
   foreground: { token: text.primary }
   background: { token: surface.default }
   cursor: { token: accent.primary, fallback: [text.primary] }
-  cursor_text_color: { action: reset }
+  cursor_text_color: { literal: background }
   selection_foreground:
     { token: selection.foreground, fallback: [text.primary] }
   selection_background:
@@ -40,3 +40,24 @@ fields:
   color13: { token: terminal.ansi.bright.magenta }
   color14: { token: terminal.ansi.bright.cyan }
   color15: { token: terminal.ansi.bright.white }
+
+# Validate theme settings without allowing unrelated Kitty directives.
+validation:
+  type: object
+  additionalProperties: false
+  patternProperties:
+    '^color(?:[0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])$':
+      $ref: '#/$defs/hex'
+    '^(foreground|background|url_color|(active|inactive|bell)_border_color|(active|inactive)_tab_(foreground|background))$':
+      $ref: '#/$defs/hex'
+    '^(cursor|selection_(foreground|background)|tab_bar_(background|margin_color)|visual_bell_color)$':
+      anyOf:
+        - { $ref: '#/$defs/hex' }
+        - { const: 'none' }
+  properties:
+    cursor_text_color:
+      anyOf:
+        - { $ref: '#/$defs/hex' }
+        - { const: background }
+  $defs:
+    hex: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
