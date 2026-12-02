@@ -1,0 +1,135 @@
+version: 1
+target: nvim
+renderer: nvim
+artifact: themer.lua
+fields:
+  Normal:
+    fg: { token: text.primary }
+    bg: { token: surface.default }
+  NormalFloat:
+    fg: { token: text.primary }
+    bg: { token: surface.raised, fallback: [surface.default] }
+  FloatBorder:
+    fg: { token: border.default, fallback: [text.muted, text.primary] }
+    bg: { token: surface.raised, fallback: [surface.default] }
+  CursorLine:
+    bg: { token: surface.raised, fallback: [surface.default] }
+  LineNr:
+    fg: { token: text.muted, fallback: [text.primary] }
+  CursorLineNr:
+    fg: { token: accent.primary, fallback: [text.primary] }
+    bold: { literal: true }
+  Visual:
+    fg: { token: selection.foreground, fallback: [text.primary] }
+    bg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+  Search:
+    fg: { token: surface.default }
+    bg:
+      {
+        token: status.warning.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+  IncSearch:
+    fg: { token: surface.default }
+    bg: { token: accent.primary, fallback: [text.primary] }
+  MatchParen:
+    fg: { token: accent.primary, fallback: [text.primary] }
+    underline: { literal: true }
+  Pmenu:
+    link: { literal: NormalFloat }
+  PmenuSel:
+    link: { literal: Visual }
+  StatusLine:
+    fg: { token: text.primary }
+    bg: { token: surface.raised, fallback: [surface.default] }
+  StatusLineNC:
+    fg: { token: text.muted, fallback: [text.primary] }
+    bg: { token: surface.default }
+  WinSeparator:
+    fg: { token: border.default, fallback: [text.muted, text.primary] }
+  Comment:
+    fg:
+      { token: syntax.comment.foreground, fallback: [text.muted, text.primary] }
+    italic: { literal: true }
+  String:
+    fg:
+      {
+        token: syntax.string.foreground,
+        fallback: [status.success.foreground, text.primary],
+      }
+  Constant:
+    fg:
+      {
+        token: syntax.number.foreground,
+        fallback: [status.warning.foreground, text.primary],
+      }
+  Number:
+    link: { literal: Constant }
+  Identifier:
+    fg: { token: text.primary }
+  Function:
+    fg:
+      {
+        token: syntax.function.foreground,
+        fallback: [status.info.foreground, accent.primary, text.primary],
+      }
+  Statement:
+    fg:
+      {
+        token: syntax.keyword.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+  Type:
+    fg:
+      {
+        token: syntax.type.foreground,
+        fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+      }
+  Special:
+    fg: { token: status.info.foreground, fallback: [text.primary] }
+  DiagnosticError:
+    fg: { token: status.error.foreground, fallback: [text.primary] }
+  DiagnosticWarn:
+    fg: { token: status.warning.foreground, fallback: [text.primary] }
+  DiagnosticInfo:
+    fg: { token: status.info.foreground, fallback: [text.primary] }
+  DiagnosticHint:
+    fg: { token: text.muted, fallback: [text.primary] }
+  DiagnosticOk:
+    fg: { token: status.success.foreground, fallback: [text.primary] }
+  Added:
+    fg:
+      {
+        token: diff.added.foreground,
+        fallback: [status.success.foreground, text.primary],
+      }
+  Changed:
+    fg: { token: status.info.foreground, fallback: [text.primary] }
+  Removed:
+    fg:
+      {
+        token: diff.removed.foreground,
+        fallback: [status.error.foreground, text.primary],
+      }
+validation:
+  type: object
+  required: [Normal]
+  propertyNames: { pattern: '^[A-Za-z0-9_.@-]+$' }
+  properties:
+    Normal: { $ref: '#/definitions/highlight' }
+  additionalProperties: { $ref: '#/definitions/highlight' }
+  definitions:
+    highlight:
+      type: object
+      properties:
+        fg: { $ref: '#/definitions/color' }
+        bg: { $ref: '#/definitions/color' }
+        bold: { type: boolean }
+        italic: { type: boolean }
+        underline: { type: boolean }
+        link: { type: string, minLength: 1 }
+    color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

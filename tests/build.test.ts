@@ -75,6 +75,39 @@ test('build renders native Kitty colors from explicit paths and follows alias ch
   )
 })
 
+test.each([
+  ['toml', 'option: { literal: null }', 'TOML cannot represent null'],
+  [
+    'nvim',
+    'Normal: { literal: "#FFF0D4" }',
+    'expected a highlight attribute object',
+  ],
+])(
+  '%s rejects values its native format cannot represent before any writes',
+  (renderer, field, message) => {
+    const dir = workspace()
+    const theme = input(dir, 'theme.yaml', themeYaml)
+    const kitty = input(dir, 'kitty.yaml', kittyYaml)
+    const incompatible = input(
+      dir,
+      'incompatible.yaml',
+      `version: 1
+target: incompatible
+renderer: ${renderer}
+artifact: theme.txt
+fields:
+  ${field}
+`,
+    )
+
+    const result = build(dir, theme, kitty, incompatible)
+
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr.toString()).toContain(message)
+    expect(existsSync(join(dir, 'out'))).toBe(false)
+  },
+)
+
 test('one theme builds Kitty and OMP, and editing Kitty only changes its artifact', async () => {
   const dir = workspace()
   const theme = input(dir, 'theme.yaml', themeYaml)

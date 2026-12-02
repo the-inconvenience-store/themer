@@ -1,12 +1,12 @@
 # Themer v1
 
-Themer compiles a shared color theme into native theme files for Kitty and Oh My Pi (OMP). It does not install or activate them. Users put the generated files where their apps expect them and follow each app's activation instructions. Yazi, Herdr, and editor targets are outside the first release.
+Themer compiles a shared color theme into native theme files for Kitty, Oh My Pi (OMP), Yazi, Herdr, Hermes Agent, and Neovim. It does not install or activate them. Users put the generated files where their apps expect them and follow each app's activation instructions.
 
 Use TypeScript on Bun with CrustJS for the CLI and packaging. Implement the small color and reference resolver directly; do not depend on Style Dictionary. This spec supersedes the proposed install workflow in [IDEA.md](IDEA.md).
 
 ## Theme contract
 
-Theme and template documents support YAML and equivalent JSON under the same versioned schemas. Generate YAML for editable scaffolds. Reject duplicate keys and unsupported document versions. YAML inputs are single, data-only documents: no tags, anchors, aliases, or merge keys. TOML is a possible native output format, not a Themer input format.
+Theme and template documents support YAML and equivalent JSON under the same versioned schemas. Generate YAML for editable scaffolds. Reject duplicate keys and unsupported document versions. YAML inputs are single, data-only documents: no tags, anchors, aliases, or merge keys. TOML is a native output format, not a Themer input format.
 
 ```yaml
 version: 1
@@ -23,13 +23,13 @@ tokens:
   selection.foreground: '{palette.charcoal}'
 ```
 
-This is an excerpt; `new` emits a starter that builds for both bundled targets. `palette` holds literal `#RRGGBB` colors. `tokens` holds colors or whole-value references of the form `{palette.<key>}` or `{tokens.<key>}`. Dotted token names are flat keys. Missing references and cycles fail with the reference chain. Unused custom tokens are valid. No app fields, target overrides, or install paths belong in a theme.
+This is an excerpt; `new` emits a starter that builds for every bundled target. `palette` holds literal `#RRGGBB` colors. `tokens` holds colors or whole-value references of the form `{palette.<key>}` or `{tokens.<key>}`. Dotted token names are flat keys. Missing references and cycles fail with the reference chain. Unused custom tokens are valid. No app fields, target overrides, or install paths belong in a theme.
 
-Start with reusable text, surface, border, accent, focus, selection, status, and diff roles, plus the 16 independently editable ANSI slots under `terminal.ansi.{normal,bright}.*`. Seed them with aliases into a small palette. The starter vocabulary is not a closed schema or required checklist; only the selected templates determine which colors are needed. Use foreground/background pairs when both are independently meaningful. Keep app-specific fields such as `review.pending.foreground` in templates unless a theme author deliberately wants that role shared across apps. Add a `syntax.*` starter group when the first editor target ships. See [token research](research/TOKEN-RESEARCH.md) for candidate names and rationale.
+Start with reusable text, surface, border, accent, focus, selection, status, diff, and syntax roles, plus the 16 independently editable ANSI slots under `terminal.ansi.{normal,bright}.*`. Seed them with aliases into a small palette. The starter vocabulary is not a closed schema or required checklist; only the selected templates determine which colors are needed. Use foreground/background pairs when both are independently meaningful. Keep app-specific fields such as `review.pending.foreground` in templates unless a theme author deliberately wants that role shared across apps. See [token research](research/TOKEN-RESEARCH.md) for rationale.
 
 ## Template contract
 
-A template is a complete, versioned mapping to native output. It declares a target ID, renderer, and artifact basename. `fields` is a tree of objects and arrays with explicit bindings at the leaves. The key-value renderer accepts only flat output; the JSON renderer preserves nesting and array order. This is an excerpt of a Kitty mapping:
+A template is a complete, versioned mapping to native output. It declares a target ID, renderer, and artifact basename. `fields` is a tree of objects and arrays with explicit bindings at the leaves. The `key-value` renderer accepts only flat output. `json`, `yaml`, and `toml` serialize structured data; TOML does not support `null`. The `nvim` renderer takes a map of Neovim highlight group names to `nvim_set_hl` attributes and emits a loadable Lua colorscheme. This is an excerpt of a Kitty mapping:
 
 ```yaml
 version: 1
@@ -46,7 +46,9 @@ Bindings use `{ token: <role>, fallback: [<role>, ...] }`, `{ literal: <scalar> 
 
 A token binding uses its first defined candidate, trying listed fallbacks in order. If no candidate exists, fail with the target, native field, and candidates. A broken token definition is an error, not a reason to try a fallback. To reset a field, use the native literal, such as `{ literal: "" }` for OMP terminal defaults or `{ literal: "none" }` for Kitty fields that accept it. Unlike a reset literal, `omit` writes no field. Themer does not execute template code or invoke target apps.
 
-Ship complete Kitty and OMP templates that work as-is. `template get` exports the entire bundled template, including any validation, not the active local copy. Local templates replace bundled templates; there is no merge layer. A new target that uses the key-value or JSON renderer needs only a template.
+Bundled templates work as-is with the starter palette. `template get` exports the entire bundled template, including any validation, not the active local copy. Local templates replace bundled templates; there is no merge layer. A new target that uses an existing renderer needs only a template.
+
+See [native theme format research](research/NATIVE-THEMES.md) for upstream formats and version-specific verification routes.
 
 ### Optional output validation
 
@@ -75,7 +77,7 @@ The Themer home is `$XDG_CONFIG_HOME/themer`, defaulting to `~/.config/themer` w
 | `themer docs quickstart` | Print the [offline walkthrough](quickstart.md): create a theme, export and edit a template, build into a review directory, then install manually. |
 | `themer schema theme` / `themer schema template` | Print the versioned draft-07 JSON Schema used for the corresponding YAML or JSON document. Runtime checks such as token resolution still run during build. |
 
-Try both bundled recipes with `bun src/cli.ts new twilight` followed by `bun src/cli.ts build twilight --target kitty --target omp --out ./preview`. The Kitty recipe maps the 16 ANSI slots from the theme explicitly. Export a recipe by name, edit the copy, then build with its local name or its explicit path. `template list --json` returns `{ "version": 1, "templates": [...] }`, with `name`, `target`, `source`, and `path` for each entry.
+Try two bundled recipes with `bun src/cli.ts new twilight` followed by `bun src/cli.ts build twilight --target kitty --target omp --out ./preview`. The Kitty recipe maps the 16 ANSI slots from the theme explicitly. Export a recipe by name, edit the copy, then build with its local name or its explicit path. `template list --json` returns `{ "version": 1, "templates": [...] }`, with `name`, `target`, `source`, and `path` for each entry.
 
 `build` writes to `<out>/<target-id>/<artifact>` using safe path segments. Reject duplicate destinations and refuse to overwrite existing artifacts unless `--overwrite` is explicit. A validation failure writes no artifacts; a later filesystem failure must report which files were written. Equal inputs and template versions produce byte-identical artifacts. Themer never discovers app config destinations, invokes an app, or edits unrelated files. There is no `apply` command.
 
@@ -93,7 +95,7 @@ Every command has offline `--help` with an example. Build and template discovery
 
 - **Documents** loads schemas and theme/template documents, owns YAML/JSON parsing and v1 validation, and resolves named inputs. The CLI publishes the same schemas used by the loader.
 - **Compiler** takes validated documents and returns native artifacts or diagnostics. It resolves a theme once per build, applies each template, and checks native constraints. It does not read files, write files, or depend on CrustJS.
-- **Native output** has two format adapters: key-value and JSON. Both apply any validation declared in the template before serialization. Bundled and local templates use the same compilation path.
+- **Native output** serializes key-value, JSON, YAML, TOML, and Neovim highlight data. It applies any validation declared in the template before serialization. Bundled and local templates use the same compilation path.
 - **Artifact writer** preflights output destinations before writing and reports partial writes. CrustJS is the CLI adapter; it owns flags, presentation, and exit codes.
 
 ## Packaging

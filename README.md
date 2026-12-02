@@ -1,6 +1,6 @@
 # Themer
 
-Create one color palette and generate matching themes for **Kitty** and **Oh My Pi (OMP)**. Themer maps reusable color roles to each app’s native settings. It writes preview files; it never installs a theme, changes app config, or reloads an app.
+Create one color palette and generate matching themes for **Kitty**, **Oh My Pi (OMP)**, **Yazi**, **Herdr**, **Hermes Agent**, and **Neovim**. Themer maps reusable color roles to each app’s native settings. It never installs a theme, changes app config, or reloads an app.
 
 ## Run Themer
 
@@ -32,7 +32,7 @@ If you’re using the npm package, replace `bun src/cli.ts` in these examples wi
 
 To change how Kitty uses the colors, export its template with `bun src/cli.ts template get kitty --out ./kitty.yaml`, edit the field mappings, and build with `--target ./kitty.yaml`. The exported file contains everything needed for that target, including any output validation.
 
-Run `docs quickstart` for manual installation steps. For scripts and agents, `template list --json` and `build --json` produce versioned JSON; `schema theme` and `schema template` print the input schemas.
+Run `template list` to see the bundled targets and `docs quickstart` for manual installation steps. For scripts and agents, `template list --json` and `build --json` produce versioned JSON; `schema theme` and `schema template` print the input schemas.
 
 ## Release development
 

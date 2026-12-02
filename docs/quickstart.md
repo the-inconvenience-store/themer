@@ -41,6 +41,12 @@ Review the generated files before installing them. Themer does not edit app conf
 
 - **Kitty:** Add `include /absolute/path/to/theme.conf` to `kitty.conf`, pointing at the generated file you want to use.
 - **OMP:** Copy the generated JSON to `~/.omp/agent/themes/twilight.json` or the `themes/` directory of your active profile. In `/settings`, select `twilight` for the dark or light theme slot your terminal uses.
+- **Yazi:** Merge `preview/yazi/flavor.toml` into `theme.toml` in your Yazi config directory, then reopen Yazi. This changes the interface, not code-preview syntax colors. To use it as a named flavor instead, place it in `flavors/themer.yazi/`, supply a `tmtheme.xml` for syntax previews, and select `themer` in `[flavor]`.
+- **Herdr:** Merge `[theme.custom]` from `preview/herdr/theme.toml` into your Herdr config. Any existing `[theme.custom.light]` or `[theme.custom.dark]` palette can take precedence in its matching mode. Reload with `herdr server reload-config`.
+- **Hermes Agent:** Copy `preview/hermes/themer.yaml` to `skins/themer.yaml` under `$HERMES_HOME` (default `~/.hermes`), then run `/skin themer` in the CLI.
+- **Neovim:** Copy `preview/nvim/themer.lua` to `colors/themer.lua` under `stdpath('config')`. Enable `termguicolors` and run `:colorscheme themer`.
+
+Build any of these previews by replacing the `--target` flags in step 2 with the targets you want: `yazi`, `herdr`, `hermes`, or `nvim`.
 
 ## Schema reference
 

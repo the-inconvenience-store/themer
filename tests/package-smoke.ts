@@ -50,12 +50,19 @@ function verifyInstalled(
   const execute = (...args: string[]) =>
     run(['node', launcher, ...args], work, env)
   const quickstart = execute('docs', 'quickstart')
+  const extraTargets = [
+    ['herdr', 'theme.toml'],
+    ['hermes', 'themer.yaml'],
+    ['nvim', 'themer.lua'],
+    ['yazi', 'flavor.toml'],
+  ] as const
   if (!quickstart.includes('# Themer quickstart'))
     throw new Error('Installed CLI is missing its quickstart')
   const templates = execute('template', 'list')
   if (
-    !templates.includes('kitty\tbundled\tkitty') ||
-    !templates.includes('omp\tbundled\tomp')
+    !['kitty', 'omp', ...extraTargets.map(([target]) => target)].every(
+      (target) => templates.includes(`${target}\tbundled\t${target}`),
+    )
   ) {
     throw new Error('Installed CLI is missing bundled templates')
   }
@@ -69,6 +76,7 @@ function verifyInstalled(
     './kitty.yaml',
     '--target',
     'omp',
+    ...extraTargets.flatMap(([target]) => ['--target', target]),
     '--out',
     'preview',
     '--json',
@@ -87,6 +95,11 @@ function verifyInstalled(
     throw new Error(
       'Installed CLI did not produce the expected Kitty and OMP themes',
     )
+  }
+  for (const [target, artifact] of extraTargets) {
+    if (!readFileSync(join(work, 'preview', target, artifact), 'utf8').trim()) {
+      throw new Error(`Installed CLI did not generate ${target}/${artifact}`)
+    }
   }
 }
 

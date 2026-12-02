@@ -13,6 +13,6 @@ Candidate vocabulary, not a schema or a requirement for every theme.
 - **Shared UI:** `text.primary`, `text.muted`, `surface.default`, `surface.raised`, `border.default`, `accent.primary`, `focus.ring`, `selection.background`, and `selection.foreground`.
 - **Feedback and changes:** `status.{info,success,warning,error}.foreground` and `diff.{added,removed}.foreground`. Add background roles where targets need a distinct tint. An added line and a successful action can use the same palette color without sharing a role.
 - **Terminal:** `terminal.ansi.{normal,bright}.{black,red,green,yellow,blue,magenta,cyan,white}`. Seed all 16 in the terminal starter; don't derive bright values from normal ones.
-- **Later editor pack:** start with `syntax.{comment,string,number,keyword,function,type}.foreground`. Map editor-specific scopes onto these roles and expand only when a bundled target needs an independently editable color.
+- **Syntax:** `syntax.{comment,string,number,keyword,function,type}.foreground`. Map editor-specific scopes onto these roles and expand only when a bundled target needs an independently editable color.
 
 The starter is a set of aliases into a small palette, not a checklist of colors users must pick. Check it by mapping the first bundled targets and recording which visual decisions actually need to vary independently. A single native field such as `review.pending.foreground` belongs in its template unless someone wants the same visual decision across targets.

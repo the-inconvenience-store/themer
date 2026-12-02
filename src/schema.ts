@@ -5,7 +5,8 @@ const colorPattern = '^#[0-9A-Fa-f]{6}$'
 const color = { type: 'string', pattern: colorPattern }
 const role = { type: 'string', pattern: rolePattern }
 const version = { const: 1 }
-const renderer = { enum: ['key-value', 'json'] }
+const renderers = ['key-value', 'json', 'toml', 'yaml', 'nvim'] as const
+const renderer = { enum: renderers }
 const scalar = {
   anyOf: [
     { type: 'string' },
@@ -116,7 +117,7 @@ export interface Theme {
 export interface Template {
   version: 1
   target: string
-  renderer: 'key-value' | 'json'
+  renderer: (typeof renderers)[number]
   artifact: string
   fields: Fields
   validateOutput?: ValidateFunction

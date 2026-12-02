@@ -32,7 +32,7 @@ bun run package:smoke
 The smoke test packs and installs the staged npm launcher and platform package offline. From outside the checkout it checks the installed launcher, quickstart, starter, bundled lookups, template export, and native output. It also invokes the standalone binary with no runtime on `PATH`.
 
 - [ ] Record the tested platform, Node/npm versions, and smoke result for each release target.
-- [ ] Load the generated themes in Kitty and OMP using [the manual installation steps](quickstart.md#4-install-manually). Record the app versions and whether both themes load.
+- [ ] Load the bundled themes in their apps using [the manual installation steps](quickstart.md#4-install-manually). Record each app version and a visible color or native highlight that matches the generated theme.
 - [ ] Stage the final release set with `bun run build`. For more than one platform, pass a `--target` flag for each verified [Crust target](https://crustjs.com/docs/modules/crust#supported-targets). Each build replaces `.crust/`; keep the final stage intact through publication.
 - [ ] Run `bun run crust publish --dry-run`. Check `.crust/manifest.json` for the intended package version and platform set. The plan should publish platform packages before the root launcher.
 

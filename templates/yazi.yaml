@@ -1,0 +1,313 @@
+version: 1
+target: yazi
+renderer: toml
+artifact: flavor.toml
+fields:
+  app:
+    overall:
+      bg: { token: surface.default }
+  mgr:
+    cwd:
+      fg: { token: accent.primary, fallback: [text.primary] }
+    border_style:
+      fg: { token: border.default, fallback: [text.muted, text.primary] }
+    find_keyword:
+      fg:
+        {
+          token: status.warning.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+      bold: { literal: true }
+      underline: { literal: true }
+    find_position:
+      fg: { token: text.muted, fallback: [text.primary] }
+    symlink_target:
+      fg: { token: text.muted, fallback: [text.primary] }
+      italic: { literal: true }
+    marker_copied:
+      fg:
+        {
+          token: status.success.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+    marker_cut:
+      fg:
+        {
+          token: status.error.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+    marker_marked:
+      fg: { token: focus.ring, fallback: [accent.primary, text.primary] }
+    marker_selected:
+      fg:
+        {
+          token: status.warning.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+    count_copied:
+      fg: { token: surface.default }
+      bg:
+        {
+          token: status.success.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+    count_cut:
+      fg: { token: surface.default }
+      bg:
+        {
+          token: status.error.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+    count_selected:
+      fg: { token: surface.default }
+      bg:
+        {
+          token: status.warning.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+  indicator:
+    parent:
+      fg: { token: text.primary }
+      bg: { token: surface.raised, fallback: [surface.default] }
+      bold: { literal: true }
+    current:
+      fg: { token: selection.foreground, fallback: [text.primary] }
+      bg:
+        {
+          token: selection.background,
+          fallback: [surface.raised, surface.default],
+        }
+      bold: { literal: true }
+    preview:
+      underline: { literal: true }
+  tabs:
+    active:
+      fg: { token: selection.foreground, fallback: [text.primary] }
+      bg:
+        {
+          token: selection.background,
+          fallback: [surface.raised, surface.default],
+        }
+      bold: { literal: true }
+    inactive:
+      fg: { token: text.muted, fallback: [text.primary] }
+      bg: { token: surface.raised, fallback: [surface.default] }
+  mode:
+    normal_main:
+      fg: { token: surface.default }
+      bg: { token: accent.primary, fallback: [text.primary] }
+      bold: { literal: true }
+    normal_alt:
+      fg: { token: text.primary }
+      bg: { token: surface.raised, fallback: [surface.default] }
+    select_main:
+      fg: { token: surface.default }
+      bg:
+        {
+          token: status.warning.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+      bold: { literal: true }
+    select_alt:
+      fg: { token: text.primary }
+      bg: { token: surface.raised, fallback: [surface.default] }
+    unset_main:
+      fg: { token: surface.default }
+      bg:
+        {
+          token: status.error.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+      bold: { literal: true }
+    unset_alt:
+      fg: { token: text.primary }
+      bg: { token: surface.raised, fallback: [surface.default] }
+  status:
+    overall:
+      fg: { token: text.primary }
+      bg: { token: surface.default }
+    perm_type:
+      fg:
+        {
+          token: status.info.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+    perm_read:
+      fg: { token: status.success.foreground, fallback: [text.primary] }
+    perm_write:
+      fg: { token: status.warning.foreground, fallback: [text.primary] }
+    perm_exec:
+      fg: { token: status.error.foreground, fallback: [text.primary] }
+    perm_sep:
+      fg: { token: text.muted, fallback: [text.primary] }
+    progress_label:
+      fg: { token: text.primary }
+      bold: { literal: true }
+    progress_normal:
+      fg:
+        {
+          token: status.success.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+      bg: { token: surface.raised, fallback: [surface.default] }
+    progress_error:
+      fg:
+        {
+          token: status.error.foreground,
+          fallback: [accent.primary, text.primary],
+        }
+      bg: { token: surface.raised, fallback: [surface.default] }
+  filetype:
+    # Yazi takes the first match; keep the general file and directory rules last.
+    rules:
+      - url: { literal: '*' }
+        is: { literal: orphan }
+        fg:
+          {
+            token: status.error.foreground,
+            fallback: [terminal.ansi.normal.red, accent.primary, text.primary],
+          }
+      - mime: { literal: '**/image/*' }
+        fg:
+          {
+            token: terminal.ansi.normal.yellow,
+            fallback: [status.warning.foreground, text.primary],
+          }
+      - mime: { literal: '**/{audio,video}/*' }
+        fg:
+          {
+            token: terminal.ansi.normal.magenta,
+            fallback: [accent.primary, text.primary],
+          }
+      - mime:
+          {
+            literal: '**/application/{zip,rar,7z*,tar,gzip,xz,zstd,bzip*,lzma,compress,archive,cpio,arj,xar,ms-cab*}',
+          }
+        fg:
+          {
+            token: terminal.ansi.normal.red,
+            fallback: [status.warning.foreground, text.primary],
+          }
+      - mime: { literal: '**/application/{pdf,doc,rtf}' }
+        fg:
+          {
+            token: terminal.ansi.normal.cyan,
+            fallback: [status.info.foreground, text.primary],
+          }
+      - url: { literal: '*' }
+        is: { literal: exec }
+        fg:
+          {
+            token: status.success.foreground,
+            fallback:
+              [terminal.ansi.normal.green, accent.primary, text.primary],
+          }
+      - url: { literal: '*/' }
+        fg:
+          {
+            token: status.info.foreground,
+            fallback: [terminal.ansi.normal.blue, accent.primary, text.primary],
+          }
+      - url: { literal: '*' }
+        fg: { token: text.primary }
+
+validation:
+  type: object
+  additionalProperties: false
+  properties:
+    app:
+      type: object
+      additionalProperties: false
+      properties:
+        overall:
+          type: object
+          additionalProperties: false
+          properties:
+            bg: { $ref: '#/definitions/color' }
+    mgr:
+      type: object
+      propertyNames:
+        enum:
+          [
+            cwd,
+            border_style,
+            find_keyword,
+            find_position,
+            symlink_target,
+            marker_copied,
+            marker_cut,
+            marker_marked,
+            marker_selected,
+            count_copied,
+            count_cut,
+            count_selected,
+          ]
+      additionalProperties: { $ref: '#/definitions/style' }
+    indicator:
+      type: object
+      propertyNames: { enum: [parent, current, preview] }
+      additionalProperties: { $ref: '#/definitions/style' }
+    tabs:
+      type: object
+      propertyNames: { enum: [active, inactive] }
+      additionalProperties: { $ref: '#/definitions/style' }
+    mode:
+      type: object
+      propertyNames:
+        {
+          enum:
+            [
+              normal_main,
+              normal_alt,
+              select_main,
+              select_alt,
+              unset_main,
+              unset_alt,
+            ],
+        }
+      additionalProperties: { $ref: '#/definitions/style' }
+    status:
+      type: object
+      propertyNames:
+        enum:
+          [
+            overall,
+            perm_type,
+            perm_read,
+            perm_write,
+            perm_exec,
+            perm_sep,
+            progress_label,
+            progress_normal,
+            progress_error,
+          ]
+      additionalProperties: { $ref: '#/definitions/style' }
+    filetype:
+      type: object
+      additionalProperties: false
+      properties:
+        rules:
+          type: array
+          items:
+            type: object
+            additionalProperties: false
+            anyOf:
+              - required: [url]
+              - required: [mime]
+            required: [fg]
+            properties:
+              url: { type: string, minLength: 1 }
+              mime: { type: string, minLength: 1 }
+              is: { type: string, minLength: 1 }
+              fg: { $ref: '#/definitions/color' }
+  definitions:
+    color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+    style:
+      type: object
+      additionalProperties: false
+      properties:
+        fg: { $ref: '#/definitions/color' }
+        bg: { $ref: '#/definitions/color' }
+        bold: { type: boolean }
+        italic: { type: boolean }
+        underline: { type: boolean }

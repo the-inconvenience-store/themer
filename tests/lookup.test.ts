@@ -339,28 +339,34 @@ test('template list shows active local overrides and bundled defaults by lookup 
   expect(result.stderr.toString()).toBe('')
   expect(result.exitCode).toBe(0)
   const listing: unknown = JSON.parse(result.stdout.toString())
-  expect(listing).toEqual({
-    version: 1,
-    templates: [
-      {
-        name: 'custom',
-        target: 'editor',
-        source: 'local',
-        path: join(local, 'custom.json'),
-      },
-      {
-        name: 'kitty',
-        target: 'kitty',
-        source: 'local',
-        path: join(local, 'kitty.yml'),
-      },
-      {
-        name: 'omp',
-        target: 'omp',
-        source: 'bundled',
-        path: join(import.meta.dir, '../templates/omp.yaml'),
-      },
-    ],
+  if (
+    !listing ||
+    typeof listing !== 'object' ||
+    !('version' in listing) ||
+    !('templates' in listing) ||
+    !Array.isArray(listing.templates)
+  ) {
+    throw new Error('expected a versioned template listing')
+  }
+  const entries: readonly unknown[] = listing.templates
+  expect(listing.version).toBe(1)
+  expect(entries).toContainEqual({
+    name: 'custom',
+    target: 'editor',
+    source: 'local',
+    path: join(local, 'custom.json'),
+  })
+  expect(entries).toContainEqual({
+    name: 'kitty',
+    target: 'kitty',
+    source: 'local',
+    path: join(local, 'kitty.yml'),
+  })
+  expect(entries).toContainEqual({
+    name: 'omp',
+    target: 'omp',
+    source: 'bundled',
+    path: join(import.meta.dir, '../templates/omp.yaml'),
   })
 })
 

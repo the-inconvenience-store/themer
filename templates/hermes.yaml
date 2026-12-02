@@ -1,0 +1,151 @@
+version: 1
+target: hermes
+renderer: yaml
+artifact: themer.yaml
+fields:
+  # Hermes lists skins by their internal name but opens them by filename.
+  name: { literal: themer }
+  colors:
+    background: { token: surface.default }
+    banner_border:
+      { token: border.default, fallback: [text.muted, text.primary] }
+    banner_title: { token: accent.primary, fallback: [text.primary] }
+    banner_accent: { token: accent.primary, fallback: [text.primary] }
+    banner_dim: { token: text.muted, fallback: [text.primary] }
+    banner_text: { token: text.primary }
+    ui_accent: { token: accent.primary, fallback: [text.primary] }
+    ui_label:
+      {
+        token: status.info.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    ui_ok:
+      {
+        token: status.success.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    ui_error:
+      {
+        token: status.error.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    ui_warn:
+      {
+        token: status.warning.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    prompt: { token: focus.ring, fallback: [accent.primary, text.primary] }
+    input_rule: { token: border.default, fallback: [text.muted, text.primary] }
+    response_border:
+      { token: focus.ring, fallback: [accent.primary, text.primary] }
+    session_label:
+      {
+        token: status.info.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    session_border:
+      { token: border.default, fallback: [text.muted, text.primary] }
+    status_bar_bg: { token: surface.raised, fallback: [surface.default] }
+    status_bar_text: { token: text.primary }
+    status_bar_strong: { token: accent.primary, fallback: [text.primary] }
+    status_bar_dim: { token: text.muted, fallback: [text.primary] }
+    status_bar_good:
+      {
+        token: status.success.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    status_bar_warn:
+      {
+        token: status.warning.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    status_bar_bad:
+      {
+        token: status.warning.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    status_bar_critical:
+      {
+        token: status.error.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    voice_status_bg: { token: surface.raised, fallback: [surface.default] }
+    selection_bg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+    completion_menu_bg: { token: surface.raised, fallback: [surface.default] }
+    completion_menu_current_bg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+    completion_menu_meta_bg:
+      { token: surface.raised, fallback: [surface.default] }
+    completion_menu_meta_current_bg:
+      {
+        token: selection.background,
+        fallback: [surface.raised, surface.default],
+      }
+    shell_dollar:
+      {
+        token: status.info.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    diff_added_word:
+      {
+        token: diff.added.foreground,
+        fallback: [status.success.foreground, text.primary],
+      }
+    diff_removed_word:
+      {
+        token: diff.removed.foreground,
+        fallback: [status.error.foreground, text.primary],
+      }
+
+# Color keys consumed by Hermes Agent v0.23.4's CLI and TUI skin engines.
+validation:
+  type: object
+  required: [name, colors]
+  additionalProperties: false
+  properties:
+    name: { const: themer }
+    colors:
+      type: object
+      propertyNames:
+        enum:
+          - background
+          - banner_border
+          - banner_title
+          - banner_accent
+          - banner_dim
+          - banner_text
+          - ui_accent
+          - ui_label
+          - ui_ok
+          - ui_error
+          - ui_warn
+          - prompt
+          - input_rule
+          - response_border
+          - session_label
+          - session_border
+          - status_bar_bg
+          - status_bar_text
+          - status_bar_strong
+          - status_bar_dim
+          - status_bar_good
+          - status_bar_warn
+          - status_bar_bad
+          - status_bar_critical
+          - voice_status_bg
+          - selection_bg
+          - completion_menu_bg
+          - completion_menu_current_bg
+          - completion_menu_meta_bg
+          - completion_menu_meta_current_bg
+          - shell_dollar
+          - diff_added_word
+          - diff_removed_word
+      additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

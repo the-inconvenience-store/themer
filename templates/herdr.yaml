@@ -1,0 +1,73 @@
+version: 1
+target: herdr
+renderer: toml
+artifact: theme.toml
+fields:
+  theme:
+    custom:
+      accent: { token: accent.primary }
+      panel_bg: { token: surface.default }
+      sidebar_bg: { token: surface.default }
+      active_row_bg: { token: surface.raised, fallback: [surface.default] }
+      selection_bg:
+        {
+          token: selection.background,
+          fallback: [surface.raised, surface.default],
+        }
+      surface0: { token: surface.raised, fallback: [surface.default] }
+      surface1:
+        {
+          token: selection.background,
+          fallback: [surface.raised, surface.default],
+        }
+      surface_dim: { token: surface.default }
+      overlay0: { token: border.default, fallback: [text.muted, text.primary] }
+      overlay1: { token: text.muted, fallback: [text.primary] }
+      text: { token: text.primary }
+      subtext0: { token: text.muted, fallback: [text.primary] }
+      mauve: { token: terminal.ansi.normal.magenta, fallback: [accent.primary] }
+      green:
+        {
+          token: status.success.foreground,
+          fallback: [terminal.ansi.normal.green, accent.primary],
+        }
+      yellow:
+        {
+          token: status.warning.foreground,
+          fallback: [terminal.ansi.normal.yellow, accent.primary],
+        }
+      red:
+        {
+          token: status.error.foreground,
+          fallback: [terminal.ansi.normal.red, accent.primary],
+        }
+      blue:
+        {
+          token: status.info.foreground,
+          fallback: [terminal.ansi.normal.blue, accent.primary],
+        }
+      teal: { token: terminal.ansi.normal.cyan, fallback: [accent.primary] }
+      peach:
+        {
+          token: terminal.ansi.bright.yellow,
+          fallback: [status.warning.foreground, accent.primary],
+        }
+
+# Herdr 0.9.5 shared UI palette overrides, not pane terminal colors.
+validation:
+  type: object
+  required: [theme]
+  additionalProperties: false
+  properties:
+    theme:
+      type: object
+      required: [custom]
+      additionalProperties: false
+      properties:
+        custom:
+          type: object
+          additionalProperties: false
+          patternProperties:
+            '^(accent|panel_bg|sidebar_bg|active_row_bg|selection_bg|surface0|surface1|surface_dim|overlay0|overlay1|text|subtext0|mauve|green|yellow|red|blue|teal|peach)$':
+              type: string
+              pattern: '^#[0-9A-Fa-f]{6}$'
