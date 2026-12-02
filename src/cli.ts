@@ -1,5 +1,6 @@
 import { Crust } from '@crustjs/core'
 import { help } from '@crustjs/extensions'
+import { buildJson, buildJsonErrors } from './build-json.ts'
 import { compile } from './compiler.ts'
 import { listTemplates, loadTargets, loadTheme } from './documents.ts'
 import { templateSchema, themeSchema } from './schema.ts'
@@ -12,6 +13,7 @@ const app = new Crust('themer', {
   description: 'Compile semantic colors into native theme files.',
 })
   .extend(help())
+  .extend(buildJsonErrors)
   .command(
     'new',
     {
@@ -67,6 +69,10 @@ const app = new Crust('themer', {
             type: 'boolean',
             description: 'Replace existing artifacts',
           },
+          json: {
+            type: 'boolean',
+            description: 'Print one versioned JSON build result',
+          },
         })
         .action(async ({ args, flags, stdout }) => {
           const theme = await loadTheme(args.theme)
@@ -77,7 +83,11 @@ const app = new Crust('themer', {
             flags.out,
             flags.overwrite ?? false,
           )
-          for (const path of written) stdout(path)
+          if (flags.json) {
+            stdout(buildJson(written))
+            return
+          }
+          for (const { path } of written) stdout(path)
         }),
   )
   .command(

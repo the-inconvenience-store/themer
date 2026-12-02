@@ -16,6 +16,7 @@ function keyValue(fields: NativeObject, target: string): string {
       throw new Diagnostic(
         'OUTPUT_FORMAT',
         `${target} ${key}: expected a flat key and a single-line scalar`,
+        { target, field: key },
       )
     }
     text += `${key} ${value}\n`
@@ -31,7 +32,9 @@ function checkOutput(
   if (validateOutput(fields)) return
   const issue = validateOutput.errors?.[0]
   if (!issue)
-    throw new Diagnostic('NATIVE_VALUE', `${target}: invalid native output`)
+    throw new Diagnostic('NATIVE_VALUE', `${target}: invalid native output`, {
+      target,
+    })
   const path = issue.instancePath
     .split('/')
     .slice(1)
@@ -42,6 +45,7 @@ function checkOutput(
   throw new Diagnostic(
     issue.keyword === 'required' ? 'NATIVE_REQUIRED' : 'NATIVE_VALUE',
     `${[target, path.join('.')].filter(Boolean).join(' ')}: ${issue.message ?? 'invalid native output'}`,
+    { target, field: path.length ? path.join('.') : undefined },
   )
 }
 

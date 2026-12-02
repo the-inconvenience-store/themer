@@ -12,6 +12,7 @@ export interface Artifact {
   target: string
   basename: string
   text: string
+  validation: 'renderer' | 'renderer-and-schema'
 }
 
 interface Context {
@@ -45,6 +46,7 @@ function bind(node: Binding, path: readonly string[], ctx: Context) {
   throw new Diagnostic(
     'MISSING_TOKEN',
     `${ctx.target} ${path.join('.')}: none of ${candidates.join(', ')} are defined`,
+    { target: ctx.target, field: path.join('.') },
   )
 }
 
@@ -61,6 +63,7 @@ function evaluate(
         throw new Diagnostic(
           'INVALID_OMIT',
           `${ctx.target} ${itemPath.join('.')}: cannot omit an array entry`,
+          { target: ctx.target, field: itemPath.join('.') },
         )
       }
       return value
@@ -98,6 +101,11 @@ export function compile(
       target,
       tokens,
     })
-    return { target, basename, text: render(template, fields) }
+    return {
+      target,
+      basename,
+      text: render(template, fields),
+      validation: template.validateOutput ? 'renderer-and-schema' : 'renderer',
+    }
   })
 }

@@ -57,18 +57,23 @@ async function load<T>(
 ): Promise<T> {
   const format = extname(path)
   if (!['.yaml', '.yml', '.json'].includes(format)) {
-    throw new Diagnostic('DOCUMENT_FORMAT', `${path}: expected YAML or JSON`)
+    throw new Diagnostic('DOCUMENT_FORMAT', `${path}: expected YAML or JSON`, {
+      path,
+    })
   }
   let value: unknown
   try {
     value = parse(await Bun.file(path).text(), format)
   } catch (error) {
-    throw new Diagnostic('DOCUMENT_READ', `${path}: ${errorMessage(error)}`)
+    throw new Diagnostic('DOCUMENT_READ', `${path}: ${errorMessage(error)}`, {
+      path,
+    })
   }
   if (!validate(value)) {
     throw new Diagnostic(
       'DOCUMENT_SCHEMA',
       `${path}: ${ajv.errorsText(validate.errors)}`,
+      { path },
     )
   }
   return value
@@ -102,6 +107,7 @@ async function loadTemplate(path: string): Promise<Template> {
     throw new Diagnostic(
       'OUTPUT_VALIDATION_SCHEMA',
       `${path}: ${errorMessage(error)}`,
+      { path, target: template.target },
     )
   }
 }

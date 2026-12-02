@@ -1,6 +1,16 @@
+interface DiagnosticDetails {
+  target?: string
+  path?: string
+  field?: string
+}
+
 export class Diagnostic extends Error {
-  constructor(code: string, message: string) {
-    super(`${code}: ${message}`)
+  constructor(
+    readonly code: string,
+    readonly detail: string,
+    readonly details?: DiagnosticDetails,
+  ) {
+    super(`${code}: ${detail}`)
     this.name = 'Diagnostic'
   }
 }

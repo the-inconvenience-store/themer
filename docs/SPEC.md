@@ -71,7 +71,7 @@ The Themer home is `$XDG_CONFIG_HOME/themer`, defaulting to `~/.config/themer` w
 | `themer new twilight` | Write the [starter palette](../examples/dusk.yaml) with the requested name to `themes/twilight.yaml` under the Themer home. `--out <file>` writes elsewhere. Refuse an existing destination; the default also refuses if a local theme already uses that name. |
 | `themer template list [--json]` | List active templates by lookup name, showing the target ID, path, and whether the recipe is local or bundled. Local templates replace bundled entries of the same name. Ambiguous or invalid entries fail with a diagnostic rather than presenting an unusable template as active. |
 | `themer template get kitty` | Copy the bundled YAML recipe to `templates/kitty.yaml` under the Themer home. `--out <file>` writes a separate copy. Refuse an existing destination; the default also refuses if a local YAML or JSON template already uses that name. |
-| `themer build <theme> --target <name-or-path> --out <directory>` | Resolve a named theme or theme path. Require at least one `--target`; repeat the flag to build several. Render and validate all selected targets before writing. |
+| `themer build <theme> --target <name-or-path> --out <directory> [--json]` | Resolve a named theme or theme path. Require at least one `--target`; repeat the flag to build several. Render and validate all selected targets before writing. |
 | `themer docs quickstart` | Print the [offline walkthrough](quickstart.md): create a theme, export and edit a template, build into a review directory, then install manually. |
 | `themer schema theme` / `themer schema template` | Print the versioned draft-07 JSON Schema used for the corresponding YAML or JSON document. Runtime checks such as token resolution still run during build. |
 
@@ -80,6 +80,14 @@ Try both bundled recipes with `bun src/cli.ts new twilight` followed by `bun src
 `build` writes to `<out>/<target-id>/<artifact>` using safe path segments. Reject duplicate destinations and refuse to overwrite existing artifacts unless `--overwrite` is explicit. A validation failure writes no artifacts; a later filesystem failure must report which files were written. Equal inputs and template versions produce byte-identical artifacts. Themer never discovers app config destinations, invokes an app, or edits unrelated files. There is no `apply` command.
 
 Every command has offline `--help` with an example. Build and template discovery support `--json` with a versioned result, stable diagnostic codes, target IDs, and relevant paths. In JSON mode stdout contains only the result. Document exit codes and which validation ran; never prompt. No MCP server.
+
+### Build JSON result
+
+`build --json` prints one object to stdout: `{ "version": 1, "ok": true, "written": [...], "diagnostics": [] }`. A successful build exits `0`; a build or CLI usage failure exits `1` and sets `ok` to `false`. `--help` still prints help.
+
+- Each `written` entry has `target`, an absolute `path`, and `validation`: `renderer` for renderer checks only or `renderer-and-schema` when the template's optional output schema also ran.
+- On failure, `diagnostics` contains a stable `code` and a human `message`, plus `target`, `path`, and `field` when known. Branch on `code`, not the message. Invalid command usage uses `CLI_USAGE`.
+- `written` lists only files published by this invocation, in publication order. It is empty on input validation and destination preflight failures; a later write failure can leave a non-empty `written` list. Unwritten targets are not reported as published.
 
 ## Module design
 

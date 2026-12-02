@@ -4,6 +4,28 @@ import { dirname, join, resolve } from 'node:path'
 import { type Artifact } from './compiler.ts'
 import { Diagnostic, errorMessage } from './diagnostic.ts'
 
+export interface WrittenArtifact {
+  target: string
+  path: string
+  validation: Artifact['validation']
+}
+
+export class OutputWriteError extends Diagnostic {
+  constructor(
+    output: WrittenArtifact,
+    readonly written: readonly WrittenArtifact[],
+    error: unknown,
+  ) {
+    const partial = written.length
+      ? `; already written: ${written.map(({ path }) => path).join(', ')}`
+      : ''
+    super('OUTPUT_WRITE', `${output.path}: ${errorMessage(error)}${partial}`, {
+      path: output.path,
+      target: output.target,
+    })
+  }
+}
+
 async function stat(path: string) {
   try {
     return await lstat(path)
@@ -14,47 +36,53 @@ async function stat(path: string) {
   }
 }
 
-async function checkDirectory(path: string) {
+async function checkDirectory(path: string, target?: string) {
   const existing = await stat(path)
   if (existing && !existing.isDirectory()) {
     throw new Diagnostic(
       'OUTPUT_DIRECTORY',
       `${path}: expected a directory, not a file or symlink`,
+      { path, target },
     )
   }
 }
 
 async function preflight(
-  destinations: readonly { path: string }[],
+  destinations: readonly { output: WrittenArtifact }[],
   root: string,
   overwrite: boolean,
 ) {
   const seen = new Set<string>()
   await checkDirectory(root)
-  for (const { path } of destinations) {
+  for (const {
+    output: { path, target },
+  } of destinations) {
     // Conservative on case-insensitive filesystems, even before any path exists.
     const key = path.toLowerCase()
-    if (seen.has(key)) throw new Diagnostic('DUPLICATE_OUTPUT', path)
+    if (seen.has(key))
+      throw new Diagnostic('DUPLICATE_OUTPUT', path, { path, target })
     seen.add(key)
     // oxlint-disable-next-line no-await-in-loop -- Report conflicts in requested target order.
-    await checkDirectory(dirname(path))
+    await checkDirectory(dirname(path), target)
     // oxlint-disable-next-line no-await-in-loop -- Check the parent before inspecting its child.
     const existing = await stat(path)
     if (existing && (!overwrite || !existing.isFile())) {
       throw new Diagnostic(
         'OUTPUT_EXISTS',
         `${path}: will not replace existing destination${overwrite ? '' : ' without --overwrite'}`,
+        { path, target },
       )
     }
   }
 }
 
 async function writeArtifact(
-  path: string,
+  output: WrittenArtifact,
   text: string,
   overwrite: boolean,
-  written: string[],
+  written: WrittenArtifact[],
 ) {
+  const { path } = output
   const dir = dirname(path)
   await mkdir(dir, { recursive: true })
   await checkDirectory(dir)
@@ -73,7 +101,7 @@ async function writeArtifact(
     } else {
       await link(scratch, path)
     }
-    written.push(path)
+    written.push(output)
   } finally {
     if (!renamed) await unlink(scratch)
   }
@@ -85,24 +113,20 @@ export async function writeArtifacts(
   overwrite: boolean,
 ) {
   const root = resolve(out)
-  const destinations = artifacts.map(({ target, basename, text }) => ({
-    path: join(root, target, basename),
-    text,
-  }))
+  const destinations = artifacts.map(
+    ({ target, basename, text, validation }) => ({
+      output: { target, path: join(root, target, basename), validation },
+      text,
+    }),
+  )
   await preflight(destinations, root, overwrite)
-  const written: string[] = []
-  for (const { path, text } of destinations) {
+  const written: WrittenArtifact[] = []
+  for (const { output, text } of destinations) {
     try {
       // oxlint-disable-next-line no-await-in-loop -- Stop publishing after the first write error.
-      await writeArtifact(path, text, overwrite, written)
+      await writeArtifact(output, text, overwrite, written)
     } catch (error) {
-      const partial = written.length
-        ? `; already written: ${written.join(', ')}`
-        : ''
-      throw new Diagnostic(
-        'OUTPUT_WRITE',
-        `${path}: ${errorMessage(error)}${partial}`,
-      )
+      throw new OutputWriteError(output, written, error)
     }
   }
   return written
