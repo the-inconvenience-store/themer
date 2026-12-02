@@ -1,0 +1,112 @@
+version: 2
+target: micro
+renderer: text
+extension: micro
+layout: |
+  color-link default "{{/text}},{{/background}}"
+  color-link selection "{{/selection_text}},{{/selection}}"
+  color-link statusline "{{/text}},{{/raised}}"
+  color-link statusline.inactive "{{/muted}},{{/background}}"
+  color-link statusline.suggestions "{{/selection_text}},{{/selection}}"
+  color-link tabbar "{{/muted}},{{/raised}}"
+  color-link tabbar.active "bold {{/selection_text}},{{/selection}}"
+  color-link line-number "{{/muted}},{{/background}}"
+  color-link current-line-number "{{/accent}},{{/raised}}"
+  color-link cursor-line "{{/raised}}"
+  color-link color-column "{{/raised}}"
+  color-link indent-char "{{/border}}"
+  color-link divider "{{/border}}"
+  color-link scrollbar ",{{/border}}"
+  color-link gutter-info "{{/info}}"
+  color-link gutter-warning "{{/warning}}"
+  color-link gutter-error "{{/error}}"
+  color-link diff-added "{{/added}}"
+  color-link diff-modified "{{/modified}}"
+  color-link diff-deleted "{{/removed}}"
+  color-link message "{{/text}}"
+  color-link error-message "{{/error}}"
+  color-link match-brace "bold {{/background}},{{/focus}}"
+  color-link hlsearch "{{/background}},{{/warning}}"
+  color-link tab-error "{{/error}}"
+  color-link trailingws "{{/error}}"
+  color-link comment "italic {{/comment}}"
+  color-link comment.bright "{{/muted}}"
+  color-link identifier "{{/text}}"
+  color-link identifier.class "{{/function}}"
+  color-link identifier.macro "{{/keyword}}"
+  color-link constant "{{/number}}"
+  color-link constant.string "{{/string}}"
+  color-link constant.string.url "underline {{/info}}"
+  color-link constant.specialChar "{{/info}}"
+  color-link statement "{{/keyword}}"
+  color-link symbol "{{/muted}}"
+  color-link symbol.operator "{{/keyword}}"
+  color-link symbol.tag "{{/keyword}}"
+  color-link preproc "{{/keyword}}"
+  color-link type "{{/type}}"
+  color-link type.keyword "{{/keyword}}"
+  color-link special "{{/info}}"
+  color-link underlined "underline {{/info}}"
+  color-link error "{{/error}}"
+  color-link todo "bold {{/warning}}"
+  color-link ignore "{{/muted}}"
+fields:
+  text: { token: text.primary }
+  muted: { token: text.muted, fallback: [text.primary] }
+  background: { token: surface.default }
+  raised: { token: surface.raised, fallback: [surface.default] }
+  border: { token: border.default, fallback: [text.muted, text.primary] }
+  accent: { token: accent.primary, fallback: [text.primary] }
+  focus: { token: focus.ring, fallback: [accent.primary, text.primary] }
+  selection_text: { token: selection.foreground, fallback: [text.primary] }
+  selection:
+    { token: selection.background, fallback: [surface.raised, surface.default] }
+  info:
+    { token: status.info.foreground, fallback: [accent.primary, text.primary] }
+  warning: { token: status.warning.foreground, fallback: [text.primary] }
+  error: { token: status.error.foreground, fallback: [text.primary] }
+  added:
+    {
+      token: diff.added.foreground,
+      fallback: [status.success.foreground, text.primary],
+    }
+  modified:
+    {
+      token: diff.modified.foreground,
+      fallback: [status.warning.foreground, text.primary],
+    }
+  removed:
+    {
+      token: diff.removed.foreground,
+      fallback: [status.error.foreground, text.primary],
+    }
+  comment:
+    { token: syntax.comment.foreground, fallback: [text.muted, text.primary] }
+  string:
+    {
+      token: syntax.string.foreground,
+      fallback: [status.success.foreground, text.primary],
+    }
+  number:
+    {
+      token: syntax.number.foreground,
+      fallback: [status.warning.foreground, text.primary],
+    }
+  keyword:
+    {
+      token: syntax.keyword.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  function:
+    {
+      token: syntax.function.foreground,
+      fallback: [status.info.foreground, accent.primary, text.primary],
+    }
+  type:
+    {
+      token: syntax.type.foreground,
+      fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+    }
+validation:
+  type: object
+  additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

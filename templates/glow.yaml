@@ -1,0 +1,245 @@
+version: 2
+target: glow
+renderer: json
+extension: json
+fields:
+  document:
+    block_prefix: { literal: "\n" }
+    block_suffix: { literal: "\n" }
+    color: { token: text.primary }
+    margin: { literal: 2 }
+  block_quote:
+    color: { token: text.muted, fallback: [text.primary] }
+    italic: { literal: true }
+    indent: { literal: 1 }
+    indent_token: { literal: '│ ' }
+  list:
+    level_indent: { literal: 2 }
+  heading:
+    color: { token: accent.primary }
+    bold: { literal: true }
+    block_suffix: { literal: "\n" }
+  h1:
+    prefix: { literal: '# ' }
+  h2:
+    prefix: { literal: '## ' }
+  h3:
+    prefix: { literal: '### ' }
+  h4:
+    prefix: { literal: '#### ' }
+  h5:
+    prefix: { literal: '##### ' }
+  h6:
+    prefix: { literal: '###### ' }
+  strikethrough:
+    crossed_out: { literal: true }
+  emph:
+    italic: { literal: true }
+  strong:
+    bold: { literal: true }
+  hr:
+    color: { token: border.default, fallback: [text.muted, text.primary] }
+    format: { literal: "\n--------\n" }
+  item:
+    block_prefix: { literal: '• ' }
+  enumeration:
+    block_prefix: { literal: '. ' }
+  task:
+    ticked: { literal: '[✓] ' }
+    unticked: { literal: '[ ] ' }
+  link:
+    color:
+      {
+        token: status.info.foreground,
+        fallback: [terminal.ansi.normal.blue, accent.primary],
+      }
+    underline: { literal: true }
+  link_text:
+    color: { token: accent.primary }
+    bold: { literal: true }
+  image:
+    color:
+      {
+        token: status.info.foreground,
+        fallback: [terminal.ansi.normal.blue, accent.primary],
+      }
+    underline: { literal: true }
+  image_text:
+    color: { token: text.muted, fallback: [text.primary] }
+    format: { literal: 'Image: {{.text}} →' }
+  code:
+    prefix: { literal: ' ' }
+    suffix: { literal: ' ' }
+    color: { token: syntax.string.foreground, fallback: [text.primary] }
+    background_color: { token: surface.raised, fallback: [surface.default] }
+  code_block:
+    color: { token: text.primary }
+    margin: { literal: 2 }
+    chroma:
+      text:
+        color: { token: text.primary }
+      error:
+        color:
+          {
+            token: status.error.foreground,
+            fallback: [terminal.ansi.normal.red, accent.primary],
+          }
+        bold: { literal: true }
+      comment:
+        color:
+          {
+            token: syntax.comment.foreground,
+            fallback: [text.muted, text.primary],
+          }
+      comment_preproc:
+        color: { token: syntax.keyword.foreground, fallback: [accent.primary] }
+      keyword:
+        color: { token: syntax.keyword.foreground, fallback: [accent.primary] }
+      keyword_type:
+        color:
+          {
+            token: syntax.type.foreground,
+            fallback: [status.info.foreground, accent.primary],
+          }
+      operator:
+        color: { token: syntax.keyword.foreground, fallback: [accent.primary] }
+      name_builtin:
+        color:
+          {
+            token: syntax.function.foreground,
+            fallback: [status.info.foreground, accent.primary],
+          }
+      name_class:
+        color:
+          {
+            token: syntax.type.foreground,
+            fallback: [status.info.foreground, accent.primary],
+          }
+      name_function:
+        color:
+          {
+            token: syntax.function.foreground,
+            fallback: [status.info.foreground, accent.primary],
+          }
+      literal_number:
+        color:
+          {
+            token: syntax.number.foreground,
+            fallback: [status.warning.foreground, accent.primary],
+          }
+      literal_string:
+        color:
+          {
+            token: syntax.string.foreground,
+            fallback: [status.success.foreground, accent.primary],
+          }
+      literal_string_escape:
+        color: { token: syntax.keyword.foreground, fallback: [accent.primary] }
+      generic_deleted:
+        color:
+          {
+            token: diff.removed.foreground,
+            fallback: [status.error.foreground, accent.primary],
+          }
+      generic_inserted:
+        color:
+          {
+            token: diff.added.foreground,
+            fallback: [status.success.foreground, accent.primary],
+          }
+      background:
+        background_color: { token: surface.raised, fallback: [surface.default] }
+  definition_term:
+    bold: { literal: true }
+  definition_description:
+    block_prefix: { literal: "\n  " }
+validation:
+  type: object
+  required: [document, heading, code, code_block]
+  additionalProperties: false
+  properties:
+    document: { $ref: '#/definitions/style' }
+    block_quote: { $ref: '#/definitions/style' }
+    list: { $ref: '#/definitions/style' }
+    heading: { $ref: '#/definitions/style' }
+    h1: { $ref: '#/definitions/style' }
+    h2: { $ref: '#/definitions/style' }
+    h3: { $ref: '#/definitions/style' }
+    h4: { $ref: '#/definitions/style' }
+    h5: { $ref: '#/definitions/style' }
+    h6: { $ref: '#/definitions/style' }
+    strikethrough: { $ref: '#/definitions/style' }
+    emph: { $ref: '#/definitions/style' }
+    strong: { $ref: '#/definitions/style' }
+    hr: { $ref: '#/definitions/style' }
+    item: { $ref: '#/definitions/style' }
+    enumeration: { $ref: '#/definitions/style' }
+    task: { $ref: '#/definitions/style' }
+    link: { $ref: '#/definitions/style' }
+    link_text: { $ref: '#/definitions/style' }
+    image: { $ref: '#/definitions/style' }
+    image_text: { $ref: '#/definitions/style' }
+    code: { $ref: '#/definitions/style' }
+    code_block:
+      type: object
+      required: [color, margin, chroma]
+      additionalProperties: false
+      properties:
+        color: { $ref: '#/definitions/color' }
+        margin: { $ref: '#/definitions/indent' }
+        chroma:
+          type: object
+          propertyNames:
+            enum:
+              [
+                text,
+                error,
+                comment,
+                comment_preproc,
+                keyword,
+                keyword_type,
+                operator,
+                name_builtin,
+                name_class,
+                name_function,
+                literal_number,
+                literal_string,
+                literal_string_escape,
+                generic_deleted,
+                generic_inserted,
+                background,
+              ]
+          additionalProperties:
+            type: object
+            minProperties: 1
+            additionalProperties: false
+            properties:
+              color: { $ref: '#/definitions/color' }
+              background_color: { $ref: '#/definitions/color' }
+              bold: { type: boolean }
+    definition_term: { $ref: '#/definitions/style' }
+    definition_description: { $ref: '#/definitions/style' }
+  definitions:
+    color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+    indent: { type: integer, minimum: 0 }
+    style:
+      type: object
+      additionalProperties: false
+      properties:
+        color: { $ref: '#/definitions/color' }
+        background_color: { $ref: '#/definitions/color' }
+        bold: { type: boolean }
+        italic: { type: boolean }
+        crossed_out: { type: boolean }
+        underline: { type: boolean }
+        margin: { $ref: '#/definitions/indent' }
+        indent: { $ref: '#/definitions/indent' }
+        level_indent: { $ref: '#/definitions/indent' }
+        indent_token: { type: string }
+        block_prefix: { type: string }
+        block_suffix: { type: string }
+        prefix: { type: string }
+        suffix: { type: string }
+        format: { type: string }
+        ticked: { type: string }
+        unticked: { type: string }

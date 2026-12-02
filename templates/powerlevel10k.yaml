@@ -1,0 +1,39 @@
+version: 2
+target: powerlevel10k
+renderer: text
+extension: zsh
+layout: |
+  typeset -g POWERLEVEL9K_DIR_FOREGROUND='{{/accent}}'
+  typeset -g POWERLEVEL9K_DIR_ANCHOR_FOREGROUND='{{/foreground}}'
+  typeset -g POWERLEVEL9K_DIR_SHORTENED_FOREGROUND='{{/muted}}'
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_OK_{VIINS,VICMD,VIVIS,VIOWR}_FOREGROUND='{{/success}}'
+  typeset -g POWERLEVEL9K_PROMPT_CHAR_ERROR_{VIINS,VICMD,VIVIS,VIOWR}_FOREGROUND='{{/error}}'
+  typeset -g POWERLEVEL9K_STATUS_OK_FOREGROUND='{{/success}}'
+  typeset -g POWERLEVEL9K_STATUS_OK_PIPE_FOREGROUND='{{/success}}'
+  typeset -g POWERLEVEL9K_STATUS_ERROR_FOREGROUND='{{/error}}'
+  typeset -g POWERLEVEL9K_STATUS_ERROR_SIGNAL_FOREGROUND='{{/error}}'
+  typeset -g POWERLEVEL9K_STATUS_ERROR_PIPE_FOREGROUND='{{/error}}'
+  typeset -g POWERLEVEL9K_COMMAND_EXECUTION_TIME_FOREGROUND='{{/warning}}'
+  typeset -g POWERLEVEL9K_BACKGROUND_JOBS_FOREGROUND='{{/info}}'
+  typeset -g POWERLEVEL9K_TIME_FOREGROUND='{{/muted}}'
+fields:
+  foreground: { token: text.primary }
+  muted: { token: text.muted, fallback: [text.primary] }
+  accent: { token: accent.primary, fallback: [text.primary] }
+  success:
+    {
+      token: status.success.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  warning:
+    {
+      token: status.warning.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  error:
+    { token: status.error.foreground, fallback: [accent.primary, text.primary] }
+  info:
+    { token: status.info.foreground, fallback: [accent.primary, text.primary] }
+validation:
+  type: object
+  additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

@@ -1,0 +1,186 @@
+version: 2
+target: jj
+renderer: toml
+extension: toml
+fields:
+  colors:
+    error heading:
+      fg:
+        {
+          token: status.error.foreground,
+          fallback: [terminal.ansi.normal.red, text.primary],
+        }
+      bold: { literal: true }
+    warning heading:
+      fg:
+        {
+          token: status.warning.foreground,
+          fallback: [terminal.ansi.normal.yellow, text.primary],
+        }
+      bold: { literal: true }
+    hint heading:
+      fg:
+        {
+          token: status.info.foreground,
+          fallback: [terminal.ansi.normal.blue, accent.primary, text.primary],
+        }
+      bold: { literal: true }
+    commit_id:
+      {
+        token: terminal.ansi.normal.blue,
+        fallback: [status.info.foreground, accent.primary, text.primary],
+      }
+    change_id: { token: accent.primary, fallback: [text.primary] }
+    rest: { token: text.muted, fallback: [text.primary] }
+    author: { token: terminal.ansi.normal.yellow, fallback: [text.primary] }
+    committer: { token: terminal.ansi.normal.yellow, fallback: [text.primary] }
+    timestamp:
+      {
+        token: terminal.ansi.normal.cyan,
+        fallback: [status.info.foreground, text.primary],
+      }
+    bookmarks: { token: accent.primary, fallback: [text.primary] }
+    local_bookmarks: { token: accent.primary, fallback: [text.primary] }
+    remote_bookmarks: { token: accent.primary, fallback: [text.primary] }
+    tags: { token: accent.primary, fallback: [text.primary] }
+    conflict:
+      {
+        token: status.error.foreground,
+        fallback: [terminal.ansi.normal.red, text.primary],
+      }
+    separator: { token: text.muted, fallback: [text.primary] }
+    elided: { token: text.muted, fallback: [text.primary] }
+    working_copy commit_id:
+      {
+        token: terminal.ansi.bright.blue,
+        fallback: [status.info.foreground, accent.primary, text.primary],
+      }
+    working_copy change_id:
+      {
+        token: terminal.ansi.bright.magenta,
+        fallback: [accent.primary, text.primary],
+      }
+    working_copy author:
+      { token: terminal.ansi.normal.yellow, fallback: [text.primary] }
+    working_copy committer:
+      { token: terminal.ansi.normal.yellow, fallback: [text.primary] }
+    working_copy timestamp:
+      {
+        token: terminal.ansi.bright.cyan,
+        fallback: [status.info.foreground, text.primary],
+      }
+    working_copy bookmarks:
+      {
+        token: terminal.ansi.bright.magenta,
+        fallback: [accent.primary, text.primary],
+      }
+    working_copy local_bookmarks:
+      {
+        token: terminal.ansi.bright.magenta,
+        fallback: [accent.primary, text.primary],
+      }
+    working_copy remote_bookmarks:
+      {
+        token: terminal.ansi.bright.magenta,
+        fallback: [accent.primary, text.primary],
+      }
+    working_copy tags:
+      {
+        token: terminal.ansi.bright.magenta,
+        fallback: [accent.primary, text.primary],
+      }
+    working_copy conflict:
+      {
+        token: terminal.ansi.bright.red,
+        fallback: [status.error.foreground, text.primary],
+      }
+    description placeholder:
+      {
+        token: status.warning.foreground,
+        fallback: [terminal.ansi.normal.yellow, text.primary],
+      }
+    working_copy description placeholder:
+      {
+        token: status.warning.foreground,
+        fallback: [terminal.ansi.normal.yellow, text.primary],
+      }
+    empty description placeholder:
+      {
+        token: status.success.foreground,
+        fallback: [terminal.ansi.normal.green, text.primary],
+      }
+    working_copy empty description placeholder:
+      {
+        token: terminal.ansi.bright.green,
+        fallback: [status.success.foreground, text.primary],
+      }
+    node working_copy:
+      fg:
+        {
+          token: status.success.foreground,
+          fallback: [terminal.ansi.normal.green, text.primary],
+        }
+      bold: { literal: true }
+    node conflicted:
+      fg:
+        {
+          token: status.error.foreground,
+          fallback: [terminal.ansi.normal.red, text.primary],
+        }
+      bold: { literal: true }
+    diff header:
+      {
+        token: status.warning.foreground,
+        fallback: [terminal.ansi.normal.yellow, text.primary],
+      }
+    diff hunk_header:
+      {
+        token: status.info.foreground,
+        fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+      }
+    diff added:
+      {
+        token: diff.added.foreground,
+        fallback:
+          [status.success.foreground, terminal.ansi.normal.green, text.primary],
+      }
+    diff removed:
+      {
+        token: diff.removed.foreground,
+        fallback:
+          [status.error.foreground, terminal.ansi.normal.red, text.primary],
+      }
+    diff modified:
+      {
+        token: status.info.foreground,
+        fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+      }
+    diff untracked: { token: accent.primary, fallback: [text.primary] }
+    diff renamed:
+      {
+        token: status.info.foreground,
+        fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+      }
+    diff copied:
+      {
+        token: status.success.foreground,
+        fallback: [terminal.ansi.normal.green, text.primary],
+      }
+validation:
+  type: object
+  required: [colors]
+  additionalProperties: false
+  properties:
+    colors:
+      type: object
+      additionalProperties:
+        anyOf:
+          - $ref: '#/$defs/hex'
+          - type: object
+            required: [fg, bold]
+            additionalProperties: false
+            properties:
+              fg: { $ref: '#/$defs/hex' }
+              bold: { type: boolean }
+  $defs:
+    hex: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

@@ -41,6 +41,65 @@ function run(argv: string[], cwd: string, env: NodeJS.ProcessEnv) {
   return result.stdout.toString()
 }
 
+const extraTargets = [
+  ['aider', 'twilight.yml'],
+  ['alacritty', 'twilight.toml'],
+  ['atuin', 'twilight.toml'],
+  ['bat', 'twilight.tmTheme'],
+  ['btop', 'twilight.theme'],
+  ['crush', 'twilight.json'],
+  ['delta', 'twilight.tmTheme'],
+  ['eza', 'twilight.yml'],
+  ['fish', 'twilight.theme'],
+  ['fzf', 'twilight.opts'],
+  ['ghostty', 'twilight'],
+  ['git', 'twilight.gitconfig'],
+  ['glow', 'twilight.json'],
+  ['helix', 'twilight.toml'],
+  ['herdr', 'twilight.toml'],
+  ['hermes', 'twilight.yaml'],
+  ['iterm2', 'twilight.itermcolors'],
+  ['jj', 'twilight.toml'],
+  ['k9s', 'twilight.yaml'],
+  ['lazydocker', 'twilight.yml'],
+  ['lazygit', 'twilight.yml'],
+  ['micro', 'twilight.micro'],
+  ['nushell', 'twilight.nu'],
+  ['nvim', 'twilight.lua'],
+  ['opencode', 'twilight.json'],
+  ['powerlevel10k', 'twilight.zsh'],
+  ['powershell', 'twilight.ps1'],
+  ['starship', 'twilight.toml'],
+  ['tmux', 'twilight.conf'],
+  ['wezterm', 'twilight.toml'],
+  ['vim', 'twilight.vim'],
+  ['yazi', 'twilight.toml'],
+  ['zed', 'twilight.json'],
+  ['zellij', 'twilight.kdl'],
+] as const
+
+function verifyDiscovery(execute: (...args: string[]) => string) {
+  const quickstart = execute('docs', 'quickstart')
+  if (
+    !quickstart.includes('themer docs install') ||
+    quickstart.includes('preview/nvim/twilight.lua')
+  )
+    throw new Error('Quickstart must point to the separate installation guide')
+
+  const installGuide = execute('docs', 'install')
+  for (const [target, artifact] of extraTargets) {
+    if (!installGuide.includes(`preview/${target}/${artifact}`)) {
+      throw new Error(`Install guide is missing ${target}/${artifact}`)
+    }
+  }
+  const listed = execute('template', 'list')
+  const targets = ['kitty', 'omp', ...extraTargets.map(([target]) => target)]
+  for (const target of targets) {
+    if (!listed.includes(`${target}\tbundled\t${target}`))
+      throw new Error(`Installed CLI is missing the bundled ${target} template`)
+  }
+}
+
 function verifyInstalled(
   install: string,
   work: string,
@@ -49,38 +108,7 @@ function verifyInstalled(
   const launcher = join(install, 'node_modules', metadata.name, 'bin/themer.js')
   const execute = (...args: string[]) =>
     run(['node', launcher, ...args], work, env)
-  const quickstart = execute('docs', 'quickstart')
-  const extraTargets = [
-    ['alacritty', 'twilight.toml'],
-    ['bat', 'twilight.tmTheme'],
-    ['btop', 'twilight.theme'],
-    ['delta', 'twilight.tmTheme'],
-    ['eza', 'twilight.yml'],
-    ['fzf', 'twilight.opts'],
-    ['ghostty', 'twilight'],
-    ['helix', 'twilight.toml'],
-    ['herdr', 'twilight.toml'],
-    ['hermes', 'twilight.yaml'],
-    ['iterm2', 'twilight.itermcolors'],
-    ['k9s', 'twilight.yaml'],
-    ['lazygit', 'twilight.yml'],
-    ['nvim', 'twilight.lua'],
-    ['starship', 'twilight.toml'],
-    ['tmux', 'twilight.conf'],
-    ['wezterm', 'twilight.toml'],
-    ['yazi', 'twilight.toml'],
-    ['zed', 'twilight.json'],
-  ] as const
-  if (!quickstart.includes('# Themer quickstart'))
-    throw new Error('Installed CLI is missing its quickstart')
-  const templates = execute('template', 'list')
-  if (
-    !['kitty', 'omp', ...extraTargets.map(([target]) => target)].every(
-      (target) => templates.includes(`${target}\tbundled\t${target}`),
-    )
-  ) {
-    throw new Error('Installed CLI is missing bundled templates')
-  }
+  verifyDiscovery(execute)
 
   execute('new', 'twilight')
   execute('template', 'get', 'kitty', '--out', './kitty.yaml')

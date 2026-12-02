@@ -1,0 +1,39 @@
+version: 2
+target: aider
+renderer: yaml
+extension: yml
+fields:
+  user-input-color: { token: accent.primary }
+  assistant-output-color: { token: text.primary }
+  tool-output-color: { token: text.muted, fallback: [text.primary] }
+  tool-warning-color:
+    {
+      token: status.warning.foreground,
+      fallback: [terminal.ansi.normal.yellow, accent.primary],
+    }
+  tool-error-color:
+    {
+      token: status.error.foreground,
+      fallback: [terminal.ansi.normal.red, accent.primary],
+    }
+  completion-menu-color: { token: text.primary }
+  completion-menu-bg-color:
+    { token: surface.raised, fallback: [surface.default] }
+  completion-menu-current-color:
+    { token: selection.foreground, fallback: [text.primary] }
+  completion-menu-current-bg-color:
+    { token: selection.background, fallback: [surface.raised, surface.default] }
+validation:
+  type: object
+  propertyNames:
+    enum:
+      - user-input-color
+      - assistant-output-color
+      - tool-output-color
+      - tool-warning-color
+      - tool-error-color
+      - completion-menu-color
+      - completion-menu-bg-color
+      - completion-menu-current-color
+      - completion-menu-current-bg-color
+  additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

@@ -1,0 +1,64 @@
+version: 2
+target: nushell
+renderer: text
+extension: nu
+layout: |
+  $env.config.color_config = ($env.config.color_config | merge {
+    header: '{{/accent}}'
+    separator: '{{/border}}'
+    row_index: '{{/muted}}'
+    empty: '{{/muted}}'
+    bool: '{{/constant}}'
+    int: '{{/number}}'
+    float: '{{/number}}'
+    string: '{{/foreground}}'
+    shape_internalcall: '{{/accent}}'
+    shape_external: '{{/function}}'
+    shape_external_resolved: '{{/function}}'
+    shape_externalarg: '{{/string}}'
+    shape_keyword: '{{/keyword}}'
+    shape_operator: '{{/operator}}'
+    shape_pipe: '{{/operator}}'
+    shape_flag: '{{/info}}'
+    shape_variable: '{{/variable}}'
+    shape_vardecl: '{{/variable}}'
+    shape_string: '{{/string}}'
+    shape_string_interpolation: '{{/string}}'
+    shape_raw_string: '{{/string}}'
+    shape_int: '{{/number}}'
+    shape_float: '{{/number}}'
+    shape_bool: '{{/constant}}'
+    shape_nothing: '{{/constant}}'
+    shape_garbage: { fg: '{{/error}}' }
+  })
+fields:
+  foreground: { token: text.primary }
+  muted: { token: text.muted, fallback: [text.primary] }
+  border: { token: border.default, fallback: [text.muted, text.primary] }
+  accent: { token: accent.primary, fallback: [text.primary] }
+  function:
+    {
+      token: syntax.function.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  keyword:
+    {
+      token: syntax.keyword.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  operator: { token: syntax.operator.foreground, fallback: [text.primary] }
+  string: { token: syntax.string.foreground, fallback: [text.primary] }
+  number: { token: syntax.number.foreground, fallback: [text.primary] }
+  constant:
+    {
+      token: syntax.constant.foreground,
+      fallback: [syntax.number.foreground, text.primary],
+    }
+  variable: { token: syntax.variable.foreground, fallback: [text.primary] }
+  info:
+    { token: status.info.foreground, fallback: [accent.primary, text.primary] }
+  error:
+    { token: status.error.foreground, fallback: [accent.primary, text.primary] }
+validation:
+  type: object
+  additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

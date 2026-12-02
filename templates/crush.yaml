@@ -1,0 +1,118 @@
+version: 2
+target: crush
+renderer: json
+extension: json
+fields:
+  base: { literal: charmtone-panther }
+  primary: { token: accent.primary }
+  secondary: { token: terminal.ansi.normal.cyan, fallback: [accent.primary] }
+  accent: { token: focus.ring, fallback: [accent.primary] }
+  keyword: { token: syntax.keyword.foreground, fallback: [accent.primary] }
+  fg_base: { token: text.primary }
+  fg_subtle: { token: text.primary }
+  fg_more_subtle: { token: text.muted, fallback: [text.primary] }
+  fg_most_subtle:
+    { token: syntax.comment.foreground, fallback: [text.muted, text.primary] }
+  bg_base: { token: surface.default }
+  bg_most_visible:
+    { token: selection.background, fallback: [surface.raised, surface.default] }
+  bg_less_visible: { token: surface.raised, fallback: [surface.default] }
+  bg_least_visible: { token: surface.default }
+  on_primary: { token: surface.default }
+  separator: { token: border.default, fallback: [text.muted, text.primary] }
+  destructive:
+    {
+      token: status.error.foreground,
+      fallback: [terminal.ansi.normal.red, accent.primary],
+    }
+  error:
+    {
+      token: status.error.foreground,
+      fallback: [terminal.ansi.normal.red, accent.primary],
+    }
+  warning:
+    {
+      token: status.warning.foreground,
+      fallback: [terminal.ansi.normal.yellow, accent.primary],
+    }
+  # Crush builds Chroma styles from shared palette slots, not a syntax object.
+  warning_subtle:
+    {
+      token: syntax.string.foreground,
+      fallback: [status.warning.foreground, accent.primary],
+    }
+  attention:
+    {
+      token: status.warning.foreground,
+      fallback: [terminal.ansi.normal.yellow, accent.primary],
+    }
+  info:
+    {
+      token: status.info.foreground,
+      fallback: [terminal.ansi.normal.blue, accent.primary],
+    }
+  info_more_subtle:
+    {
+      token: syntax.type.foreground,
+      fallback: [status.info.foreground, accent.primary],
+    }
+  success:
+    {
+      token: status.success.foreground,
+      fallback: [terminal.ansi.normal.green, accent.primary],
+    }
+  success_more_subtle:
+    {
+      token: terminal.ansi.normal.cyan,
+      fallback: [status.success.foreground, accent.primary],
+    }
+  success_most_subtle:
+    {
+      token: syntax.function.foreground,
+      fallback: [status.success.foreground, accent.primary],
+    }
+  diff_insert_fg:
+    {
+      token: diff.added.foreground,
+      fallback: [status.success.foreground, text.primary],
+    }
+  diff_delete_fg:
+    {
+      token: diff.removed.foreground,
+      fallback: [status.error.foreground, text.primary],
+    }
+validation:
+  type: object
+  required: [base, primary, fg_base, bg_base]
+  propertyNames:
+    enum:
+      - base
+      - primary
+      - secondary
+      - accent
+      - keyword
+      - fg_base
+      - fg_subtle
+      - fg_more_subtle
+      - fg_most_subtle
+      - bg_base
+      - bg_most_visible
+      - bg_less_visible
+      - bg_least_visible
+      - on_primary
+      - separator
+      - destructive
+      - error
+      - warning
+      - warning_subtle
+      - attention
+      - info
+      - info_more_subtle
+      - success
+      - success_more_subtle
+      - success_most_subtle
+      - diff_insert_fg
+      - diff_delete_fg
+  properties:
+    base: { const: charmtone-panther }
+  additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

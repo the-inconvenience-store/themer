@@ -1,0 +1,57 @@
+version: 2
+target: lazydocker
+renderer: yaml
+extension: yml
+fields:
+  gui:
+    theme:
+      activeBorderColor:
+        - { token: focus.ring, fallback: [accent.primary] }
+        - { literal: bold }
+      inactiveBorderColor:
+        - { token: border.default, fallback: [text.muted, text.primary] }
+      selectedLineBgColor:
+        - {
+            token: selection.background,
+            fallback: [surface.raised, surface.default],
+          }
+      optionsTextColor:
+        - { token: accent.primary }
+validation:
+  type: object
+  required: [gui]
+  additionalProperties: false
+  properties:
+    gui:
+      type: object
+      required: [theme]
+      additionalProperties: false
+      properties:
+        theme:
+          type: object
+          required:
+            [
+              activeBorderColor,
+              inactiveBorderColor,
+              selectedLineBgColor,
+              optionsTextColor,
+            ]
+          additionalProperties: false
+          properties:
+            activeBorderColor:
+              type: array
+              minItems: 2
+              additionalItems: false
+              items:
+                - { $ref: '#/definitions/color' }
+                - { const: bold }
+            inactiveBorderColor: { $ref: '#/definitions/colorList' }
+            selectedLineBgColor: { $ref: '#/definitions/colorList' }
+            optionsTextColor: { $ref: '#/definitions/colorList' }
+  definitions:
+    color: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
+    colorList:
+      type: array
+      minItems: 1
+      maxItems: 1
+      items: { $ref: '#/definitions/color' }

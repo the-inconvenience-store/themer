@@ -1,0 +1,123 @@
+version: 2
+target: vim
+renderer: text
+extension: vim
+layout: |
+  highlight clear
+  let g:colors_name = expand('<sfile>:t:r')
+
+  highlight Normal guifg={{/primary}} guibg={{/surface}} gui=NONE
+  highlight Cursor guifg={{/surface}} guibg={{/accent}} gui=NONE
+  highlight CursorLine guibg={{/raised}} gui=NONE
+  highlight LineNr guifg={{/muted}} gui=NONE
+  highlight CursorLineNr guifg={{/accent}} gui=bold
+  highlight ColorColumn guibg={{/raised}} gui=NONE
+  highlight SignColumn guifg={{/muted}} guibg={{/surface}} gui=NONE
+  highlight FoldColumn guifg={{/muted}} guibg={{/surface}} gui=NONE
+  highlight Folded guifg={{/muted}} guibg={{/raised}} gui=NONE
+  highlight VertSplit guifg={{/border}} guibg={{/surface}} gui=NONE
+  highlight NonText guifg={{/muted}} gui=NONE
+  highlight SpecialKey guifg={{/muted}} gui=NONE
+  highlight Visual guifg={{/selectedText}} guibg={{/selection}} gui=NONE
+  highlight Search guifg={{/surface}} guibg={{/warning}} gui=NONE
+  highlight IncSearch guifg={{/surface}} guibg={{/accent}} gui=bold
+  highlight MatchParen guifg={{/accent}} guibg={{/raised}} gui=bold
+  highlight StatusLine guifg={{/primary}} guibg={{/raised}} gui=bold
+  highlight StatusLineNC guifg={{/muted}} guibg={{/raised}} gui=NONE
+  highlight TabLine guifg={{/muted}} guibg={{/raised}} gui=NONE
+  highlight TabLineFill guibg={{/raised}} gui=NONE
+  highlight TabLineSel guifg={{/selectedText}} guibg={{/selection}} gui=bold
+  highlight Pmenu guifg={{/primary}} guibg={{/raised}} gui=NONE
+  highlight PmenuSel guifg={{/selectedText}} guibg={{/selection}} gui=NONE
+  highlight PmenuSbar guibg={{/raised}} gui=NONE
+  highlight PmenuThumb guibg={{/border}} gui=NONE
+  highlight Directory guifg={{/function}} gui=NONE
+  highlight Title guifg={{/accent}} gui=bold
+  highlight ModeMsg guifg={{/accent}} gui=bold
+  highlight MoreMsg guifg={{/added}} gui=NONE
+  highlight Question guifg={{/accent}} gui=NONE
+  highlight ErrorMsg guifg={{/error}} guibg={{/surface}} gui=bold
+  highlight WarningMsg guifg={{/warning}} gui=NONE
+
+  highlight Comment guifg={{/comment}} gui=italic
+  highlight Constant guifg={{/number}} gui=NONE
+  highlight String guifg={{/string}} gui=NONE
+  highlight Identifier guifg={{/primary}} gui=NONE
+  highlight Function guifg={{/function}} gui=NONE
+  highlight Statement guifg={{/keyword}} gui=NONE
+  highlight PreProc guifg={{/keyword}} gui=NONE
+  highlight Type guifg={{/type}} gui=NONE
+  highlight Special guifg={{/type}} gui=NONE
+  highlight Underlined guifg={{/function}} gui=underline
+  highlight Error guifg={{/error}} guibg={{/surface}} gui=bold
+  highlight Todo guifg={{/surface}} guibg={{/warning}} gui=bold
+
+  highlight DiffAdd guifg={{/added}} guibg={{/raised}} gui=NONE
+  highlight DiffDelete guifg={{/removed}} guibg={{/raised}} gui=NONE
+  highlight DiffChange guifg={{/primary}} guibg={{/raised}} gui=NONE
+  highlight DiffText guifg={{/selectedText}} guibg={{/selection}} gui=bold
+  highlight! link diffAdded DiffAdd
+  highlight! link diffRemoved DiffDelete
+  highlight! link diffChanged DiffChange
+fields:
+  primary: { token: text.primary }
+  muted: { token: text.muted, fallback: [text.primary] }
+  surface: { token: surface.default }
+  raised: { token: surface.raised, fallback: [surface.default] }
+  border: { token: border.default, fallback: [text.muted, text.primary] }
+  accent: { token: accent.primary, fallback: [text.primary] }
+  selectedText: { token: selection.foreground, fallback: [text.primary] }
+  selection:
+    { token: selection.background, fallback: [surface.raised, surface.default] }
+  warning:
+    {
+      token: status.warning.foreground,
+      fallback: [terminal.ansi.normal.yellow, text.primary],
+    }
+  error:
+    {
+      token: status.error.foreground,
+      fallback: [terminal.ansi.normal.red, text.primary],
+    }
+  comment:
+    { token: syntax.comment.foreground, fallback: [text.muted, text.primary] }
+  string:
+    {
+      token: syntax.string.foreground,
+      fallback: [terminal.ansi.normal.green, text.primary],
+    }
+  number:
+    {
+      token: syntax.number.foreground,
+      fallback: [terminal.ansi.normal.yellow, text.primary],
+    }
+  keyword:
+    {
+      token: syntax.keyword.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  function:
+    {
+      token: syntax.function.foreground,
+      fallback: [terminal.ansi.normal.blue, accent.primary, text.primary],
+    }
+  type:
+    {
+      token: syntax.type.foreground,
+      fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+    }
+  added:
+    {
+      token: diff.added.foreground,
+      fallback:
+        [status.success.foreground, terminal.ansi.normal.green, text.primary],
+    }
+  removed:
+    {
+      token: diff.removed.foreground,
+      fallback:
+        [status.error.foreground, terminal.ansi.normal.red, text.primary],
+    }
+validation:
+  type: object
+  additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

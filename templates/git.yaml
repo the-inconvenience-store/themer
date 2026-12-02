@@ -1,0 +1,134 @@
+version: 2
+target: git
+renderer: text
+extension: gitconfig
+layout: |
+  [color "diff"]
+    context = "{{/primary}}"
+    meta = "{{/primary}} bold"
+    frag = "{{/info}}"
+    func = "{{/muted}}"
+    old = "{{/removed}}"
+    new = "{{/added}}"
+    commit = "{{/warning}}"
+    whitespace = "normal {{/error}}"
+    oldMoved = "{{/accent}} bold"
+    oldMovedAlternative = "{{/info}} bold"
+    oldMovedDimmed = "{{/muted}} dim"
+    oldMovedAlternativeDimmed = "{{/muted}} dim italic"
+    newMoved = "{{/secondary}} bold"
+    newMovedAlternative = "{{/warning}} bold"
+    newMovedDimmed = "{{/muted}} dim"
+    newMovedAlternativeDimmed = "{{/muted}} dim italic"
+    contextDimmed = "{{/primary}} dim"
+    oldDimmed = "{{/removed}} dim"
+    newDimmed = "{{/added}} dim"
+    contextBold = "{{/primary}} bold"
+    oldBold = "{{/removed}} bold"
+    newBold = "{{/added}} bold"
+
+  [color "status"]
+    header = "{{/primary}}"
+    added = "{{/added}}"
+    changed = "{{/warning}}"
+    untracked = "{{/error}}"
+    branch = "{{/accent}}"
+    noBranch = "{{/error}}"
+    localBranch = "{{/success}}"
+    remoteBranch = "{{/error}}"
+    unmerged = "{{/error}}"
+
+  [color "branch"]
+    worktree = "{{/secondary}}"
+    current = "{{/success}}"
+    local = "{{/primary}}"
+    remote = "{{/error}}"
+    upstream = "{{/info}}"
+    plain = "{{/muted}}"
+
+  [color "decorate"]
+    branch = "{{/success}} bold"
+    remoteBranch = "{{/error}} bold"
+    tag = "{{/warning}} bold"
+    stash = "{{/accent}} bold"
+    HEAD = "{{/secondary}} bold"
+    grafted = "{{/info}} bold"
+
+  [color "grep"]
+    context = "{{/muted}}"
+    filename = "{{/accent}}"
+    function = "{{/info}}"
+    lineNumber = "{{/secondary}}"
+    column = "{{/secondary}}"
+    matchContext = "{{/error}} bold"
+    matchSelected = "{{/error}} bold"
+    selected = "{{/primary}}"
+    separator = "{{/secondary}}"
+
+  [color "interactive"]
+    prompt = "{{/accent}} bold"
+    header = "{{/primary}} bold"
+    help = "{{/info}} bold"
+    error = "{{/error}} bold"
+
+  [color "advice"]
+    hint = "{{/warning}}"
+
+  [color "blame"]
+    repeatedLines = "{{/secondary}}"
+
+  [color "push"]
+    error = "{{/error}}"
+
+  [color "remote"]
+    hint = "{{/info}}"
+    warning = "{{/warning}} bold"
+    success = "{{/success}} bold"
+    error = "{{/error}} bold"
+
+  [color "transport"]
+    rejected = "{{/error}}"
+fields:
+  primary: { token: text.primary }
+  muted: { token: text.muted, fallback: [text.primary] }
+  accent: { token: accent.primary, fallback: [text.primary] }
+  secondary:
+    {
+      token: syntax.type.foreground,
+      fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+    }
+  info:
+    {
+      token: status.info.foreground,
+      fallback: [terminal.ansi.normal.blue, accent.primary, text.primary],
+    }
+  success:
+    {
+      token: status.success.foreground,
+      fallback: [terminal.ansi.normal.green, text.primary],
+    }
+  warning:
+    {
+      token: status.warning.foreground,
+      fallback: [terminal.ansi.normal.yellow, text.primary],
+    }
+  error:
+    {
+      token: status.error.foreground,
+      fallback: [terminal.ansi.normal.red, text.primary],
+    }
+  added:
+    {
+      token: diff.added.foreground,
+      fallback:
+        [status.success.foreground, terminal.ansi.normal.green, text.primary],
+    }
+  removed:
+    {
+      token: diff.removed.foreground,
+      fallback:
+        [status.error.foreground, terminal.ansi.normal.red, text.primary],
+    }
+validation:
+  type: object
+  additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

@@ -1,0 +1,59 @@
+version: 2
+target: fish
+renderer: text
+extension: theme
+layout: |
+  fish_color_normal '{{/foreground}}'
+  fish_color_command '{{/accent}}'
+  fish_color_keyword '{{/keyword}}'
+  fish_color_quote '{{/string}}'
+  fish_color_param '{{/foreground}}'
+  fish_color_option '{{/info}}'
+  fish_color_redirection '{{/operator}}'
+  fish_color_end '{{/operator}}'
+  fish_color_error '{{/error}}'
+  fish_color_comment '{{/muted}}'
+  fish_color_operator '{{/operator}}'
+  fish_color_escape '{{/info}}'
+  fish_color_autosuggestion '{{/muted}}'
+  fish_color_cancel '{{/error}}'
+  fish_color_cwd '{{/accent}}'
+  fish_color_cwd_root '{{/warning}}'
+  fish_color_status '{{/error}}'
+  fish_color_search_match '--background={{/selectionBackground}}'
+  fish_color_selection '{{/selectionForeground}}' '--background={{/selectionBackground}}'
+  fish_pager_color_completion '{{/foreground}}'
+  fish_pager_color_description '{{/muted}}'
+  fish_pager_color_prefix '{{/accent}}'
+  fish_pager_color_progress '{{/selectionForeground}}' '--background={{/selectionBackground}}'
+  fish_pager_color_selected_background '--background={{/selectionBackground}}'
+  fish_pager_color_selected_completion '{{/selectionForeground}}'
+  fish_pager_color_selected_description '{{/selectionForeground}}'
+  fish_pager_color_selected_prefix '{{/selectionForeground}}'
+fields:
+  foreground: { token: text.primary }
+  muted:
+    { token: syntax.comment.foreground, fallback: [text.muted, text.primary] }
+  accent: { token: accent.primary, fallback: [text.primary] }
+  keyword:
+    {
+      token: syntax.keyword.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  string: { token: syntax.string.foreground, fallback: [text.primary] }
+  operator: { token: syntax.operator.foreground, fallback: [text.primary] }
+  info:
+    { token: status.info.foreground, fallback: [accent.primary, text.primary] }
+  warning:
+    {
+      token: status.warning.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  error:
+    { token: status.error.foreground, fallback: [accent.primary, text.primary] }
+  selectionForeground: { token: selection.foreground, fallback: [text.primary] }
+  selectionBackground:
+    { token: selection.background, fallback: [surface.raised, surface.default] }
+validation:
+  type: object
+  additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

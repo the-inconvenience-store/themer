@@ -1,0 +1,264 @@
+version: 2
+target: zellij
+renderer: text
+extension: kdl
+layout: |
+  themes {
+      "{{/name}}" {
+          text_unselected {
+              base "{{/text}}"
+              background "{{/background}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          text_selected {
+              base "{{/selection_text}}"
+              background "{{/selection}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          ribbon_unselected {
+              base "{{/muted}}"
+              background "{{/raised}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/error}}"
+          }
+          ribbon_selected {
+              base "{{/selection_text}}"
+              background "{{/selection}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/error}}"
+          }
+          ribbon_hover {
+              base "{{/text}}"
+              background "{{/background}}"
+              emphasis_0 "{{/accent}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/error}}"
+          }
+          table_title {
+              base "{{/accent}}"
+              background "{{/raised}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          table_cell_unselected {
+              base "{{/text}}"
+              background "{{/background}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          table_cell_selected {
+              base "{{/selection_text}}"
+              background "{{/selection}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          list_unselected {
+              base "{{/text}}"
+              background "{{/background}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          list_selected {
+              base "{{/selection_text}}"
+              background "{{/selection}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          frame_unselected {
+              base "{{/border}}"
+              background "{{/background}}"
+              emphasis_0 "{{/muted}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          frame_selected {
+              base "{{/focus}}"
+              background "{{/background}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          frame_highlight {
+              base "{{/warning}}"
+              background "{{/background}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          exit_code_success {
+              base "{{/success}}"
+              background "{{/background}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          exit_code_error {
+              base "{{/error}}"
+              background "{{/background}}"
+              emphasis_0 "{{/warning}}"
+              emphasis_1 "{{/info}}"
+              emphasis_2 "{{/success}}"
+              emphasis_3 "{{/accent}}"
+          }
+          multiplayer_user_colors {
+              player_1 "{{/magenta}}"
+              player_2 "{{/cyan}}"
+              player_3 "{{/green}}"
+              player_4 "{{/yellow}}"
+              player_5 "{{/blue}}"
+              player_6 "{{/red}}"
+              player_7 "{{/bright_cyan}}"
+              player_8 "{{/bright_green}}"
+              player_9 "{{/bright_yellow}}"
+              player_10 "{{/bright_magenta}}"
+          }
+          terminal_colors {
+              black "{{/black}}"
+              red "{{/red}}"
+              green "{{/green}}"
+              yellow "{{/yellow}}"
+              blue "{{/blue}}"
+              magenta "{{/magenta}}"
+              cyan "{{/cyan}}"
+              white "{{/white}}"
+              bright_black "{{/bright_black}}"
+              bright_red "{{/bright_red}}"
+              bright_green "{{/bright_green}}"
+              bright_yellow "{{/bright_yellow}}"
+              bright_blue "{{/bright_blue}}"
+              bright_magenta "{{/bright_magenta}}"
+              bright_cyan "{{/bright_cyan}}"
+              bright_white "{{/bright_white}}"
+          }
+      }
+  }
+fields:
+  name: { metadata: slug }
+  text: { token: text.primary }
+  muted: { token: text.muted, fallback: [text.primary] }
+  background: { token: surface.default }
+  raised: { token: surface.raised, fallback: [surface.default] }
+  border: { token: border.default, fallback: [text.muted, text.primary] }
+  accent: { token: accent.primary, fallback: [text.primary] }
+  focus: { token: focus.ring, fallback: [accent.primary, text.primary] }
+  selection_text: { token: selection.foreground, fallback: [text.primary] }
+  selection:
+    { token: selection.background, fallback: [surface.raised, surface.default] }
+  info:
+    { token: status.info.foreground, fallback: [accent.primary, text.primary] }
+  success: { token: status.success.foreground, fallback: [text.primary] }
+  warning: { token: status.warning.foreground, fallback: [text.primary] }
+  error: { token: status.error.foreground, fallback: [text.primary] }
+  black: { token: terminal.ansi.normal.black, fallback: [surface.default] }
+  red:
+    {
+      token: terminal.ansi.normal.red,
+      fallback: [status.error.foreground, text.primary],
+    }
+  green:
+    {
+      token: terminal.ansi.normal.green,
+      fallback: [status.success.foreground, text.primary],
+    }
+  yellow:
+    {
+      token: terminal.ansi.normal.yellow,
+      fallback: [status.warning.foreground, text.primary],
+    }
+  blue:
+    {
+      token: terminal.ansi.normal.blue,
+      fallback: [status.info.foreground, text.primary],
+    }
+  magenta:
+    {
+      token: terminal.ansi.normal.magenta,
+      fallback: [accent.primary, text.primary],
+    }
+  cyan:
+    {
+      token: terminal.ansi.normal.cyan,
+      fallback: [syntax.type.foreground, accent.primary, text.primary],
+    }
+  white: { token: terminal.ansi.normal.white, fallback: [text.primary] }
+  bright_black:
+    {
+      token: terminal.ansi.bright.black,
+      fallback: [terminal.ansi.normal.black, text.muted, text.primary],
+    }
+  bright_red:
+    {
+      token: terminal.ansi.bright.red,
+      fallback:
+        [terminal.ansi.normal.red, status.error.foreground, text.primary],
+    }
+  bright_green:
+    {
+      token: terminal.ansi.bright.green,
+      fallback:
+        [terminal.ansi.normal.green, status.success.foreground, text.primary],
+    }
+  bright_yellow:
+    {
+      token: terminal.ansi.bright.yellow,
+      fallback:
+        [terminal.ansi.normal.yellow, status.warning.foreground, text.primary],
+    }
+  bright_blue:
+    {
+      token: terminal.ansi.bright.blue,
+      fallback:
+        [terminal.ansi.normal.blue, status.info.foreground, text.primary],
+    }
+  bright_magenta:
+    {
+      token: terminal.ansi.bright.magenta,
+      fallback: [terminal.ansi.normal.magenta, accent.primary, text.primary],
+    }
+  bright_cyan:
+    {
+      token: terminal.ansi.bright.cyan,
+      fallback:
+        [
+          terminal.ansi.normal.cyan,
+          syntax.type.foreground,
+          accent.primary,
+          text.primary,
+        ],
+    }
+  bright_white:
+    {
+      token: terminal.ansi.bright.white,
+      fallback: [terminal.ansi.normal.white, text.primary],
+    }
+validation:
+  type: object
+  required: [name]
+  properties:
+    name: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,199}$' }
+  additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

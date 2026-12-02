@@ -1,0 +1,52 @@
+version: 2
+target: powershell
+renderer: text
+extension: ps1
+layout: |
+  Set-PSReadLineOption -Colors @{
+      Default = '{{/foreground}}'
+      Command = '{{/function}}'
+      Comment = '{{/comment}}'
+      ContinuationPrompt = '{{/accent}}'
+      Emphasis = '{{/accent}}'
+      Error = '{{/error}}'
+      InlinePrediction = '{{/muted}}'
+      Keyword = '{{/keyword}}'
+      Member = '{{/property}}'
+      Number = '{{/number}}'
+      Operator = '{{/operator}}'
+      Parameter = '{{/info}}'
+      String = '{{/string}}'
+      Type = '{{/type}}'
+      Variable = '{{/variable}}'
+  }
+fields:
+  foreground: { token: text.primary }
+  muted: { token: text.muted, fallback: [text.primary] }
+  accent: { token: accent.primary, fallback: [text.primary] }
+  function:
+    {
+      token: syntax.function.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  comment:
+    { token: syntax.comment.foreground, fallback: [text.muted, text.primary] }
+  keyword:
+    {
+      token: syntax.keyword.foreground,
+      fallback: [accent.primary, text.primary],
+    }
+  property: { token: syntax.property.foreground, fallback: [text.primary] }
+  number: { token: syntax.number.foreground, fallback: [text.primary] }
+  operator: { token: syntax.operator.foreground, fallback: [text.primary] }
+  string: { token: syntax.string.foreground, fallback: [text.primary] }
+  type:
+    { token: syntax.type.foreground, fallback: [accent.primary, text.primary] }
+  variable: { token: syntax.variable.foreground, fallback: [text.primary] }
+  info:
+    { token: status.info.foreground, fallback: [accent.primary, text.primary] }
+  error:
+    { token: status.error.foreground, fallback: [accent.primary, text.primary] }
+validation:
+  type: object
+  additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

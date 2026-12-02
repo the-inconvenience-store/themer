@@ -3,6 +3,7 @@ import { extname } from 'node:path'
 import { stringify } from 'yaml'
 import { Crust } from '@crustjs/core'
 import { help, version } from '@crustjs/extensions'
+import install from '../docs/install.md' with { type: 'text' }
 import quickstart from '../docs/quickstart.md' with { type: 'text' }
 import metadata from '../package.json' with { type: 'json' }
 import { buildJson, buildJsonErrors } from './build-json.ts'
@@ -213,17 +214,29 @@ const app = new Crust('themer', {
         'Read offline documentation. Example: themer docs quickstart',
     },
     (command) =>
-      command.command(
-        'quickstart',
-        {
-          description:
-            'Create a theme and preview it. Example: themer docs quickstart',
-        },
-        (guide) =>
-          guide.action(({ stdout }) => {
-            stdout(quickstart.trimEnd())
-          }),
-      ),
+      command
+        .command(
+          'quickstart',
+          {
+            description:
+              'Create a theme and preview it. Example: themer docs quickstart',
+          },
+          (guide) =>
+            guide.action(({ stdout }) => {
+              stdout(quickstart.trimEnd())
+            }),
+        )
+        .command(
+          'install',
+          {
+            description:
+              'Read app-specific install steps. Example: themer docs install',
+          },
+          (guide) =>
+            guide.action(({ stdout }) => {
+              stdout(install.trimEnd())
+            }),
+        ),
   )
   .command(
     'schema',

@@ -1,0 +1,887 @@
+version: 2
+target: opencode
+renderer: json
+extension: json
+# OpenCode v2.4.3's TUI theme schema and resolver:
+# https://github.com/anomalyco/opencode/tree/4e517ca4987fd57daffef1b47dd16c31c165b114/packages/theme/src/tui
+fields:
+  base:
+    categorical:
+      - { literal: blue }
+      - { literal: purple }
+      - { literal: green }
+      - { literal: orange }
+      - { literal: red }
+      - { literal: cyan }
+    text:
+      base: { literal: '$hue.neutral.200' }
+      muted: { literal: '$hue.neutral.300' }
+      faint: { literal: '$hue.neutral.400' }
+      selection: { literal: '$hue.neutral.100' }
+      action:
+        primary:
+          base: { literal: '$text.base' }
+          $focused: { literal: '$text.selection' }
+          $pressed: { literal: '$text.selection' }
+          $selected: { literal: '$text.selection' }
+          $disabled: { literal: '$text.faint' }
+        secondary:
+          base: { literal: '$text.muted' }
+          $hovered: { literal: '$text.base' }
+          $focused: { literal: '$hue.interactive.200' }
+          $pressed: { literal: '$text.selection' }
+          $selected: { literal: '$text.selection' }
+          $disabled: { literal: '$text.faint' }
+        destructive:
+          base: { literal: '$hue.neutral.900' }
+          $disabled: { literal: '$text.faint' }
+      formfield:
+        base: { literal: '$text.base' }
+        $hovered: { literal: '$hue.interactive.200' }
+        $focused: { literal: '$hue.interactive.400' }
+        $pressed: { literal: '$text.selection' }
+        $selected: { literal: '$text.selection' }
+        $disabled: { literal: '$text.muted' }
+      feedback:
+        error:
+          base: { literal: '$hue.red.400' }
+          muted: { literal: '$hue.red.500' }
+        warning:
+          base: { literal: '$hue.yellow.400' }
+          muted: { literal: '$hue.yellow.500' }
+        success:
+          base: { literal: '$hue.green.400' }
+          muted: { literal: '$hue.green.500' }
+        info:
+          base: { literal: '$hue.blue.400' }
+          muted: { literal: '$hue.blue.500' }
+    background:
+      base: { literal: '$hue.neutral.900' }
+      selection:
+        {
+          token: selection.background,
+          fallback: [border.default, surface.raised, surface.default],
+        }
+      raised:
+        base: { literal: '$hue.neutral.700' }
+        high: { literal: '$hue.neutral.600' }
+        max: { literal: '$hue.neutral.500' }
+      action:
+        primary:
+          base: { literal: transparent }
+          $hovered: { literal: '$background.raised.base' }
+          $focused: { literal: '$hue.interactive.700' }
+          $pressed: { literal: '$hue.interactive.600' }
+          $selected: { literal: '$background.selection' }
+        secondary:
+          base: { literal: transparent }
+          $hovered: { literal: '$background.raised.base' }
+          $focused: { literal: '$hue.interactive.700' }
+          $pressed: { literal: '$hue.interactive.600' }
+          $selected: { literal: '$background.selection' }
+        destructive:
+          base: { literal: '$hue.red.400' }
+          $hovered: { literal: '$hue.red.200' }
+          $focused: { literal: '$hue.red.200' }
+          $pressed: { literal: '$hue.red.400' }
+          $selected: { literal: '$hue.red.200' }
+          $disabled: { literal: transparent }
+      formfield:
+        base: { literal: '$background.base' }
+        $hovered: { literal: '$background.raised.base' }
+        $focused: { literal: '$hue.interactive.700' }
+        $pressed: { literal: '$hue.interactive.600' }
+        $selected: { literal: '$background.selection' }
+      feedback:
+        error: { base: { literal: '$hue.red.700' } }
+        warning: { base: { literal: '$hue.yellow.700' } }
+        success: { base: { literal: '$hue.green.700' } }
+        info: { base: { literal: '$hue.blue.700' } }
+    border:
+      base: { token: border.default, fallback: [text.muted, text.primary] }
+    scrollbar:
+      base:
+        {
+          token: scrollbar.thumb,
+          fallback: [border.strong, border.default, text.muted, text.primary],
+        }
+    diff:
+      text:
+        added:
+          {
+            token: diff.added.foreground,
+            fallback:
+              [
+                status.success.foreground,
+                terminal.ansi.normal.green,
+                text.primary,
+              ],
+          }
+        removed:
+          {
+            token: diff.removed.foreground,
+            fallback:
+              [status.error.foreground, terminal.ansi.normal.red, text.primary],
+          }
+        context: { literal: '$text.muted' }
+        hunkHeader:
+          {
+            token: diff.modified.foreground,
+            fallback: [status.info.foreground, accent.primary, text.primary],
+          }
+      background:
+        added: { literal: '$hue.green.800' }
+        removed: { literal: '$hue.red.800' }
+        context: { literal: '$background.raised.base' }
+      highlight:
+        added: { literal: '$hue.green.200' }
+        removed: { literal: '$hue.red.200' }
+      lineNumber:
+        text: { literal: '$text.muted' }
+        background:
+          added:
+            {
+              token: diff.added.line-number.background,
+              fallback:
+                [
+                  status.success.background,
+                  diff.added.background,
+                  surface.raised,
+                  surface.default,
+                ],
+            }
+          removed:
+            {
+              token: diff.removed.line-number.background,
+              fallback:
+                [
+                  status.error.background,
+                  diff.removed.background,
+                  surface.raised,
+                  surface.default,
+                ],
+            }
+    find:
+      text:
+        current: { literal: '$text.selection' }
+      background:
+        match: { literal: '$background.raised.high' }
+        current: { literal: '$background.selection' }
+    syntax:
+      comment:
+        {
+          token: syntax.comment.foreground,
+          fallback: [text.muted, text.primary],
+        }
+      keyword:
+        {
+          token: syntax.keyword.foreground,
+          fallback:
+            [accent.primary, terminal.ansi.normal.magenta, text.primary],
+        }
+      function:
+        {
+          token: syntax.function.foreground,
+          fallback:
+            [
+              status.info.foreground,
+              terminal.ansi.normal.blue,
+              accent.primary,
+              text.primary,
+            ],
+        }
+      variable: { token: syntax.variable.foreground, fallback: [text.primary] }
+      string:
+        {
+          token: syntax.string.foreground,
+          fallback:
+            [
+              status.success.foreground,
+              terminal.ansi.normal.green,
+              text.primary,
+            ],
+        }
+      number:
+        {
+          token: syntax.number.foreground,
+          fallback:
+            [
+              status.warning.foreground,
+              terminal.ansi.normal.yellow,
+              text.primary,
+            ],
+        }
+      type:
+        {
+          token: syntax.type.foreground,
+          fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+        }
+      operator:
+        {
+          token: syntax.operator.foreground,
+          fallback:
+            [syntax.type.foreground, terminal.ansi.normal.cyan, text.primary],
+        }
+      punctuation:
+        {
+          token: syntax.punctuation.foreground,
+          fallback: [text.muted, text.primary],
+        }
+    markdown:
+      text: { literal: '$hue.neutral.200' }
+      heading: { literal: '$hue.accent.400' }
+      link: { literal: '$hue.blue.400' }
+      linkText: { literal: '$hue.cyan.400' }
+      code:
+        {
+          token: syntax.string.foreground,
+          fallback:
+            [
+              status.success.foreground,
+              terminal.ansi.normal.green,
+              text.primary,
+            ],
+        }
+      blockQuote: { literal: '$hue.neutral.300' }
+      emphasis: { literal: '$hue.purple.400' }
+      strong: { literal: '$hue.neutral.100' }
+      horizontalRule:
+        { token: border.default, fallback: [text.muted, text.primary] }
+      listItem: { literal: '$hue.accent.400' }
+      listEnumeration: { literal: '$hue.orange.400' }
+      image: { literal: '$hue.blue.400' }
+      imageText: { literal: '$hue.cyan.400' }
+      codeBlock: { literal: '$hue.neutral.200' }
+    '@dialog':
+      background:
+        base: { literal: '$background.raised.base' }
+        action:
+          primary:
+            $hovered: { literal: '$background.raised.max' }
+          secondary:
+            $hovered: { literal: '$background.raised.max' }
+      '@footer':
+        text:
+          muted: { literal: '$hue.neutral.200' }
+  dark:
+    # Ramps run from foregrounds through accents to surfaces. OpenCode accepts
+    # hex at each step, not references; the neutral alias can reuse a full ramp.
+    hue:
+      neutral: { literal: '$hue.gray' }
+      gray:
+        '100':
+          {
+            token: selection.foreground,
+            fallback: [terminal.ansi.bright.white, text.primary],
+          }
+        '200': { token: text.primary }
+        '300':
+          {
+            token: text.muted,
+            fallback: [terminal.ansi.normal.white, text.primary],
+          }
+        '400': { token: text.faint, fallback: [text.muted, text.primary] }
+        '500':
+          {
+            token: border.strong,
+            fallback:
+              [
+                selection.background,
+                border.default,
+                surface.raised,
+                surface.default,
+              ],
+          }
+        '600':
+          {
+            token: surface.overlay,
+            fallback:
+              [
+                border.default,
+                selection.background,
+                surface.raised,
+                surface.default,
+              ],
+          }
+        '700': { token: surface.raised, fallback: [surface.default] }
+        '800': { token: surface.sunken, fallback: [surface.default] }
+        '900': { token: surface.default }
+      accent:
+        '100': { token: selection.foreground, fallback: [text.primary] }
+        '200':
+          { token: accent.bright, fallback: [accent.primary, text.primary] }
+        '300':
+          { token: accent.secondary, fallback: [accent.primary, text.primary] }
+        '400': { token: accent.primary, fallback: [text.primary] }
+        '500':
+          {
+            token: accent.muted,
+            fallback: [accent.primary, text.muted, text.primary],
+          }
+        '600':
+          {
+            token: border.strong,
+            fallback:
+              [
+                selection.background,
+                border.default,
+                surface.raised,
+                surface.default,
+              ],
+          }
+        '700':
+          {
+            token: accent.background,
+            fallback: [surface.raised, surface.default],
+          }
+        '800': { token: surface.sunken, fallback: [surface.default] }
+        '900': { token: surface.default }
+      interactive:
+        '100': { token: selection.foreground, fallback: [text.primary] }
+        '200':
+          {
+            token: accent.bright,
+            fallback: [focus.ring, accent.primary, text.primary],
+          }
+        '300': { token: accent.primary, fallback: [focus.ring, text.primary] }
+        '400': { token: focus.ring, fallback: [accent.primary, text.primary] }
+        '500': { token: accent.muted, fallback: [text.muted, text.primary] }
+        '600':
+          {
+            token: selection.background,
+            fallback: [border.default, surface.raised, surface.default],
+          }
+        '700':
+          {
+            token: focus.background,
+            fallback: [surface.raised, surface.default],
+          }
+        '800': { token: surface.sunken, fallback: [surface.default] }
+        '900': { token: surface.default }
+      red:
+        '100': { token: text.primary }
+        '200':
+          {
+            token: diff.removed.highlight.foreground,
+            fallback:
+              [
+                diff.removed.foreground,
+                terminal.ansi.bright.red,
+                status.error.foreground,
+                text.primary,
+              ],
+          }
+        '300':
+          {
+            token: terminal.ansi.bright.red,
+            fallback:
+              [
+                diff.removed.foreground,
+                terminal.ansi.normal.red,
+                status.error.foreground,
+                text.primary,
+              ],
+          }
+        '400':
+          {
+            token: status.error.foreground,
+            fallback:
+              [
+                terminal.ansi.normal.red,
+                diff.removed.foreground,
+                accent.primary,
+                text.primary,
+              ],
+          }
+        '500':
+          { token: status.error.muted, fallback: [text.muted, text.primary] }
+        '600':
+          { token: border.default, fallback: [surface.raised, surface.default] }
+        '700':
+          {
+            token: status.error.background,
+            fallback: [surface.raised, surface.default],
+          }
+        '800':
+          {
+            token: diff.removed.background,
+            fallback: [status.error.background, surface.default],
+          }
+        '900': { token: surface.default }
+      orange:
+        '100': { token: text.primary }
+        '200':
+          {
+            token: terminal.ansi.bright.yellow,
+            fallback: [status.warning.foreground, text.primary],
+          }
+        '300':
+          {
+            token: syntax.number.foreground,
+            fallback: [status.warning.foreground, text.primary],
+          }
+        '400':
+          {
+            token: accent.secondary,
+            fallback:
+              [
+                terminal.ansi.normal.yellow,
+                status.warning.foreground,
+                accent.primary,
+                text.primary,
+              ],
+          }
+        '500':
+          { token: status.warning.muted, fallback: [text.muted, text.primary] }
+        '600':
+          { token: border.default, fallback: [surface.raised, surface.default] }
+        '700':
+          {
+            token: accent.secondary.background,
+            fallback: [surface.raised, surface.default],
+          }
+        '800': { token: surface.sunken, fallback: [surface.default] }
+        '900': { token: surface.default }
+      yellow:
+        '100': { token: text.primary }
+        '200':
+          {
+            token: terminal.ansi.bright.yellow,
+            fallback: [status.warning.foreground, text.primary],
+          }
+        '300':
+          {
+            token: syntax.number.foreground,
+            fallback:
+              [
+                terminal.ansi.normal.yellow,
+                status.warning.foreground,
+                text.primary,
+              ],
+          }
+        '400':
+          {
+            token: status.warning.foreground,
+            fallback:
+              [
+                terminal.ansi.normal.yellow,
+                syntax.number.foreground,
+                accent.primary,
+                text.primary,
+              ],
+          }
+        '500':
+          { token: status.warning.muted, fallback: [text.muted, text.primary] }
+        '600':
+          { token: border.default, fallback: [surface.raised, surface.default] }
+        '700':
+          {
+            token: status.warning.background,
+            fallback: [surface.raised, surface.default],
+          }
+        '800': { token: surface.sunken, fallback: [surface.default] }
+        '900': { token: surface.default }
+      green:
+        '100': { token: text.primary }
+        '200':
+          {
+            token: diff.added.highlight.foreground,
+            fallback:
+              [
+                diff.added.foreground,
+                terminal.ansi.bright.green,
+                status.success.foreground,
+                text.primary,
+              ],
+          }
+        '300':
+          {
+            token: terminal.ansi.bright.green,
+            fallback:
+              [
+                diff.added.foreground,
+                syntax.string.foreground,
+                terminal.ansi.normal.green,
+                status.success.foreground,
+                text.primary,
+              ],
+          }
+        '400':
+          {
+            token: status.success.foreground,
+            fallback:
+              [
+                terminal.ansi.normal.green,
+                diff.added.foreground,
+                syntax.string.foreground,
+                accent.primary,
+                text.primary,
+              ],
+          }
+        '500':
+          { token: status.success.muted, fallback: [text.muted, text.primary] }
+        '600':
+          { token: border.default, fallback: [surface.raised, surface.default] }
+        '700':
+          {
+            token: status.success.background,
+            fallback: [surface.raised, surface.default],
+          }
+        '800':
+          {
+            token: diff.added.background,
+            fallback: [status.success.background, surface.default],
+          }
+        '900': { token: surface.default }
+      cyan:
+        '100': { token: text.primary }
+        '200':
+          {
+            token: terminal.ansi.bright.cyan,
+            fallback: [syntax.type.foreground, text.primary],
+          }
+        '300':
+          {
+            token: syntax.type.foreground,
+            fallback: [terminal.ansi.normal.cyan, accent.primary, text.primary],
+          }
+        '400':
+          {
+            token: terminal.ansi.normal.cyan,
+            fallback:
+              [
+                syntax.type.foreground,
+                status.info.foreground,
+                accent.primary,
+                text.primary,
+              ],
+          }
+        '500': { token: text.muted, fallback: [text.primary] }
+        '600':
+          { token: border.default, fallback: [surface.raised, surface.default] }
+        '700': { token: surface.raised, fallback: [surface.default] }
+        '800': { token: surface.sunken, fallback: [surface.default] }
+        '900': { token: surface.default }
+      blue:
+        '100': { token: text.primary }
+        '200':
+          {
+            token: terminal.ansi.bright.blue,
+            fallback: [status.info.foreground, text.primary],
+          }
+        '300':
+          {
+            token: syntax.function.foreground,
+            fallback:
+              [terminal.ansi.normal.blue, status.info.foreground, text.primary],
+          }
+        '400':
+          {
+            token: status.info.foreground,
+            fallback:
+              [
+                terminal.ansi.normal.blue,
+                syntax.function.foreground,
+                accent.primary,
+                text.primary,
+              ],
+          }
+        '500':
+          { token: status.info.muted, fallback: [text.muted, text.primary] }
+        '600':
+          { token: border.default, fallback: [surface.raised, surface.default] }
+        '700':
+          {
+            token: status.info.background,
+            fallback: [surface.raised, surface.default],
+          }
+        '800': { token: surface.sunken, fallback: [surface.default] }
+        '900': { token: surface.default }
+      purple:
+        '100': { token: text.primary }
+        '200':
+          {
+            token: terminal.ansi.bright.magenta,
+            fallback: [syntax.keyword.foreground, accent.primary, text.primary],
+          }
+        '300':
+          {
+            token: syntax.keyword.foreground,
+            fallback:
+              [terminal.ansi.normal.magenta, accent.primary, text.primary],
+          }
+        '400':
+          {
+            token: terminal.ansi.normal.magenta,
+            fallback: [syntax.keyword.foreground, accent.primary, text.primary],
+          }
+        '500': { token: accent.muted, fallback: [text.muted, text.primary] }
+        '600':
+          { token: border.default, fallback: [surface.raised, surface.default] }
+        '700': { token: surface.raised, fallback: [surface.default] }
+        '800': { token: surface.sunken, fallback: [surface.default] }
+        '900': { token: surface.default }
+
+validation:
+  type: object
+  required: [base, dark]
+  additionalProperties: false
+  properties:
+    base:
+      type: object
+      required:
+        [
+          categorical,
+          text,
+          background,
+          border,
+          scrollbar,
+          diff,
+          syntax,
+          markdown,
+        ]
+      additionalProperties: false
+      properties:
+        categorical:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            {
+              enum:
+                [
+                  gray,
+                  red,
+                  orange,
+                  yellow,
+                  green,
+                  cyan,
+                  blue,
+                  purple,
+                  accent,
+                  interactive,
+                  neutral,
+                ],
+            }
+        text:
+          type: object
+          required: [base, muted, action, formfield, feedback]
+          additionalProperties: false
+          properties:
+            base: { $ref: '#/$defs/color' }
+            muted: { $ref: '#/$defs/color' }
+            faint: { $ref: '#/$defs/color' }
+            selection: { $ref: '#/$defs/color' }
+            action: { $ref: '#/$defs/actions' }
+            formfield: { $ref: '#/$defs/stateful' }
+            feedback:
+              type: object
+              required: [error, warning, success, info]
+              propertyNames: { enum: [error, warning, success, info] }
+              additionalProperties:
+                type: object
+                required: [base]
+                propertyNames: { enum: [base, muted] }
+                additionalProperties: { $ref: '#/$defs/color' }
+        background:
+          type: object
+          required: [base, raised, action, formfield, feedback]
+          additionalProperties: false
+          properties:
+            base: { $ref: '#/$defs/color' }
+            selection: { $ref: '#/$defs/color' }
+            raised:
+              type: object
+              required: [base, high, max]
+              propertyNames: { enum: [base, high, max] }
+              additionalProperties: { $ref: '#/$defs/color' }
+            action: { $ref: '#/$defs/actions' }
+            formfield: { $ref: '#/$defs/stateful' }
+            feedback: { $ref: '#/$defs/feedback' }
+        border: { $ref: '#/$defs/baseColor' }
+        scrollbar: { $ref: '#/$defs/baseColor' }
+        diff:
+          type: object
+          required: [text, background, highlight, lineNumber]
+          additionalProperties: false
+          properties:
+            text:
+              type: object
+              required: [added, removed, context, hunkHeader]
+              propertyNames: { enum: [added, removed, context, hunkHeader] }
+              additionalProperties: { $ref: '#/$defs/color' }
+            background:
+              type: object
+              required: [added, removed, context]
+              propertyNames: { enum: [added, removed, context] }
+              additionalProperties: { $ref: '#/$defs/color' }
+            highlight: { $ref: '#/$defs/diffPair' }
+            lineNumber:
+              type: object
+              required: [text, background]
+              additionalProperties: false
+              properties:
+                text: { $ref: '#/$defs/color' }
+                background: { $ref: '#/$defs/diffPair' }
+        find:
+          type: object
+          additionalProperties: false
+          properties:
+            text:
+              type: object
+              propertyNames: { const: current }
+              additionalProperties: { $ref: '#/$defs/color' }
+            background:
+              type: object
+              propertyNames: { enum: [match, current] }
+              additionalProperties: { $ref: '#/$defs/color' }
+        syntax:
+          type: object
+          required:
+            [
+              comment,
+              keyword,
+              function,
+              variable,
+              string,
+              number,
+              type,
+              operator,
+              punctuation,
+            ]
+          maxProperties: 9
+          additionalProperties: { $ref: '#/$defs/hueColor' }
+        markdown:
+          type: object
+          required:
+            [
+              text,
+              heading,
+              link,
+              linkText,
+              code,
+              blockQuote,
+              emphasis,
+              strong,
+              horizontalRule,
+              listItem,
+              listEnumeration,
+              image,
+              imageText,
+              codeBlock,
+            ]
+          maxProperties: 14
+          additionalProperties: { $ref: '#/$defs/hueColor' }
+        '@dialog':
+          type: object
+          additionalProperties: false
+          properties:
+            background:
+              type: object
+              additionalProperties: false
+              properties:
+                base: { $ref: '#/$defs/color' }
+                action:
+                  type: object
+                  propertyNames: { enum: [primary, secondary] }
+                  additionalProperties:
+                    type: object
+                    propertyNames: { const: '$hovered' }
+                    additionalProperties: { $ref: '#/$defs/color' }
+            '@footer':
+              type: object
+              additionalProperties: false
+              properties:
+                text:
+                  type: object
+                  propertyNames: { const: muted }
+                  additionalProperties: { $ref: '#/$defs/color' }
+    dark:
+      type: object
+      required: [hue]
+      additionalProperties: false
+      properties:
+        hue:
+          type: object
+          required:
+            [
+              gray,
+              red,
+              orange,
+              yellow,
+              green,
+              cyan,
+              blue,
+              purple,
+              accent,
+              interactive,
+              neutral,
+            ]
+          properties:
+            neutral: { const: '$hue.gray' }
+          propertyNames:
+            {
+              enum:
+                [
+                  gray,
+                  red,
+                  orange,
+                  yellow,
+                  green,
+                  cyan,
+                  blue,
+                  purple,
+                  accent,
+                  interactive,
+                  neutral,
+                ],
+            }
+          additionalProperties: { $ref: '#/$defs/ramp' }
+  $defs:
+    color:
+      type: string
+      pattern: '^(?:#[0-9A-Fa-f]{6}|transparent|\$[a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9]+)+)$'
+    hueColor:
+      type: string
+      pattern: '^(?:#[0-9A-Fa-f]{6}|\$hue\.[a-z]+\.[1-9]00)$'
+    baseColor:
+      type: object
+      required: [base]
+      propertyNames: { const: base }
+      additionalProperties: { $ref: '#/$defs/color' }
+    stateful:
+      type: object
+      required: [base]
+      propertyNames:
+        {
+          enum:
+            [
+              base,
+              '$hovered',
+              '$focused',
+              '$pressed',
+              '$selected',
+              '$disabled',
+            ],
+        }
+      additionalProperties: { $ref: '#/$defs/color' }
+    actions:
+      type: object
+      required: [primary, secondary, destructive]
+      propertyNames: { enum: [primary, secondary, destructive] }
+      additionalProperties: { $ref: '#/$defs/stateful' }
+    feedback:
+      type: object
+      required: [error, warning, success, info]
+      propertyNames: { enum: [error, warning, success, info] }
+      additionalProperties: { $ref: '#/$defs/baseColor' }
+    diffPair:
+      type: object
+      required: [added, removed]
+      propertyNames: { enum: [added, removed] }
+      additionalProperties: { $ref: '#/$defs/color' }
+    ramp:
+      type: object
+      required: ['100', '200', '300', '400', '500', '600', '700', '800', '900']
+      maxProperties: 9
+      additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }

@@ -1,0 +1,75 @@
+version: 2
+target: atuin
+renderer: toml
+extension: toml
+fields:
+  theme:
+    name: { metadata: slug }
+  # Leave Base unset so regular text follows the terminal's foreground.
+  colors:
+    AlertInfo: { token: status.info.foreground, fallback: [text.primary] }
+    AlertWarn: { token: status.warning.foreground, fallback: [text.primary] }
+    AlertError: { token: status.error.foreground, fallback: [text.primary] }
+    Annotation: { token: text.muted, fallback: [text.primary] }
+    Guidance:
+      {
+        token: status.info.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    Important: { token: text.primary }
+    Title: { token: accent.primary, fallback: [text.primary] }
+    Muted: { token: text.muted, fallback: [text.primary] }
+    SyntaxCommand:
+      {
+        token: syntax.function.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    SyntaxFlag:
+      {
+        token: syntax.keyword.foreground,
+        fallback: [accent.primary, text.primary],
+      }
+    SyntaxString:
+      {
+        token: syntax.string.foreground,
+        fallback: [status.success.foreground, text.primary],
+      }
+    SyntaxVariable:
+      {
+        token: syntax.type.foreground,
+        fallback: [status.info.foreground, text.primary],
+      }
+    SyntaxOperator: { token: accent.primary, fallback: [text.primary] }
+    SyntaxComment:
+      { token: syntax.comment.foreground, fallback: [text.muted, text.primary] }
+validation:
+  type: object
+  required: [theme, colors]
+  additionalProperties: false
+  properties:
+    theme:
+      type: object
+      required: [name]
+      additionalProperties: false
+      properties:
+        name: { type: string, pattern: '^[a-z0-9][a-z0-9-]{0,199}$' }
+    colors:
+      type: object
+      required:
+        [
+          AlertInfo,
+          AlertWarn,
+          AlertError,
+          Annotation,
+          Guidance,
+          Important,
+          Title,
+          Muted,
+          SyntaxCommand,
+          SyntaxFlag,
+          SyntaxString,
+          SyntaxVariable,
+          SyntaxOperator,
+          SyntaxComment,
+        ]
+      additionalProperties: { type: string, pattern: '^#[0-9A-Fa-f]{6}$' }
