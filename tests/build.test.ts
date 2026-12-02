@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 const cli = join(import.meta.dir, '../src/cli.ts')
-const omp = join(import.meta.dir, 'fixtures/omp.yaml')
+const omp = join(import.meta.dir, '../templates/omp.yaml')
 const temporary: string[] = []
 
 afterEach(() => {
@@ -48,6 +48,7 @@ palette:
 tokens:
   text.primary: '{palette.cream}'
   accent.primary: '{tokens.accent.base}'
+  surface.default: '#24212B'
   accent.base: '{palette.ember}'
 `
 
@@ -79,7 +80,7 @@ test('one theme builds Kitty and OMP, and editing Kitty only changes its artifac
   const theme = input(dir, 'theme.yaml', themeYaml)
   const kitty = input(dir, 'kitty.yaml', kittyYaml)
   const output = join(dir, 'out')
-  const ompArtifact = Bun.file(join(output, 'omp/charizard.json'))
+  const ompArtifact = Bun.file(join(output, 'omp/theme.json'))
   const kittyArtifact = Bun.file(join(output, 'kitty/theme.conf'))
 
   const first = build(dir, theme, kitty, omp)
@@ -135,6 +136,7 @@ test('equivalent YAML and JSON themes render byte-identical artifacts', async ()
         'accent.base': '{palette.ember}',
         'accent.primary': '{tokens.accent.base}',
         'text.primary': '{palette.cream}',
+        'surface.default': '#24212B',
       },
       palette: { ember: '#F29C38', cream: '#FFF0D4' },
       name: 'charizard',

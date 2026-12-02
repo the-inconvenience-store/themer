@@ -1,0 +1,42 @@
+version: 1
+target: kitty
+renderer: key-value
+artifact: theme.conf
+fields:
+  foreground: { token: text.primary }
+  background: { token: surface.default }
+  cursor: { token: accent.primary, fallback: [text.primary] }
+  cursor_text_color: { action: reset }
+  selection_foreground:
+    { token: selection.foreground, fallback: [text.primary] }
+  selection_background:
+    { token: selection.background, fallback: [surface.raised, surface.default] }
+  active_border_color:
+    { token: focus.ring, fallback: [accent.primary, text.primary] }
+  inactive_border_color:
+    { token: border.default, fallback: [text.muted, text.primary] }
+  active_tab_foreground:
+    { token: selection.foreground, fallback: [text.primary] }
+  active_tab_background:
+    { token: selection.background, fallback: [surface.raised, surface.default] }
+  inactive_tab_foreground: { token: text.muted, fallback: [text.primary] }
+  inactive_tab_background:
+    { token: surface.raised, fallback: [surface.default] }
+  url_color: { token: accent.primary, fallback: [text.primary] }
+  # ANSI order: black, red, green, yellow, blue, magenta, cyan, white.
+  color0: { token: terminal.ansi.normal.black }
+  color1: { token: terminal.ansi.normal.red }
+  color2: { token: terminal.ansi.normal.green }
+  color3: { token: terminal.ansi.normal.yellow }
+  color4: { token: terminal.ansi.normal.blue }
+  color5: { token: terminal.ansi.normal.magenta }
+  color6: { token: terminal.ansi.normal.cyan }
+  color7: { token: terminal.ansi.normal.white }
+  color8: { token: terminal.ansi.bright.black }
+  color9: { token: terminal.ansi.bright.red }
+  color10: { token: terminal.ansi.bright.green }
+  color11: { token: terminal.ansi.bright.yellow }
+  color12: { token: terminal.ansi.bright.blue }
+  color13: { token: terminal.ansi.bright.magenta }
+  color14: { token: terminal.ansi.bright.cyan }
+  color15: { token: terminal.ansi.bright.white }

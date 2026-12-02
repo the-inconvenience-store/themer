@@ -1,6 +1,6 @@
 import { Ajv, type ValidateFunction } from 'ajv'
 import { isAlias, isScalar, parseDocument, visit } from 'yaml'
-import { isAbsolute, resolve, extname } from 'node:path'
+import { extname } from 'node:path'
 import { Diagnostic, errorMessage } from './diagnostic.ts'
 import {
   type Theme,
@@ -12,26 +12,13 @@ import {
   outputContractSchema,
   templateSchema,
 } from './schema.ts'
+import { resolveDocument } from './workspace.ts'
 
 const ajv = new Ajv({ ownProperties: true, allowUnionTypes: true })
 const validateTheme = ajv.compile<Theme>(themeSchema)
 const validateTemplate = ajv.compile<Template>(templateSchema)
 const validateContract =
   ajv.compile<OutputContractDefinition>(outputContractSchema)
-
-function explicitPath(input: string): string {
-  if (
-    !isAbsolute(input) &&
-    !input.startsWith('./') &&
-    !input.startsWith('../')
-  ) {
-    throw new Diagnostic(
-      'EXPLICIT_PATH_REQUIRED',
-      `Use an explicit path for ${input}`,
-    )
-  }
-  return resolve(input)
-}
 
 function parse(text: string, format: string): unknown {
   const document = parseDocument(text)
@@ -64,10 +51,9 @@ function parse(text: string, format: string): unknown {
 }
 
 async function load<T>(
-  input: string,
+  path: string,
   validate: ValidateFunction<T>,
 ): Promise<T> {
-  const path = explicitPath(input)
   const format = extname(path)
   if (!['.yaml', '.yml', '.json'].includes(format)) {
     throw new Diagnostic('DOCUMENT_FORMAT', `${path}: expected YAML or JSON`)
@@ -87,8 +73,8 @@ async function load<T>(
   return value
 }
 
-export function loadTheme(path: string) {
-  return load(path, validateTheme)
+export async function loadTheme(input: string) {
+  return load(await resolveDocument(input, 'themes'), validateTheme)
 }
 
 async function loadContract(
@@ -113,7 +99,10 @@ export async function loadTargets(paths: readonly string[]): Promise<Target[]> {
   const contracts = new Map<string, Promise<OutputContract | undefined>>()
   return Promise.all(
     paths.map(async (path) => {
-      const template = await load(path, validateTemplate)
+      const template = await load(
+        await resolveDocument(path, 'templates'),
+        validateTemplate,
+      )
       let contract = contracts.get(template.target)
       if (!contract) {
         contract = loadContract(template.target)

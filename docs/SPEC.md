@@ -56,16 +56,18 @@ The compiler emits resolved colors. The OMP contract supports hex, ANSI indices,
 
 ## CLI and file lookup
 
-The Themer home is `$XDG_CONFIG_HOME/themer`, defaulting to `~/.config/themer`. Named themes resolve in `themes/`; named templates resolve in `templates/`, falling back to a bundled recipe only if no local file exists. A name present as both YAML and JSON is ambiguous and fails. Absolute paths and explicit relative paths such as `./themes/charizard.yaml` bypass lookup. There is no implicit current-directory discovery. Explicit paths are sufficient to build without a Themer home.
+The Themer home is `$XDG_CONFIG_HOME/themer`, defaulting to `~/.config/themer` when the environment variable is unset, empty, or not an absolute path. Named themes resolve in `themes/`; named templates resolve in `templates/`, falling back to a bundled recipe only if no local file exists. A name present with more than one supported extension (`.yaml`, `.yml`, `.json`) is ambiguous. Absolute paths and explicit relative paths such as `./themes/dusk.yaml` bypass lookup. There is no implicit current-directory discovery. Explicit paths are sufficient to build without a Themer home.
 
 | Command | Contract |
 | --- | --- |
 | `themer new charizard` | Write an editable starter to `themes/charizard.yaml` under the Themer home. `--out <file>` writes elsewhere. Refuse an existing file. |
 | `themer template list` | List available targets and whether each resolves to a local or bundled recipe. |
-| `themer template get kitty` | Copy the bundled template to `templates/kitty.yaml` under the Themer home. `--out <file>` writes elsewhere. Refuse an existing file. |
+| `themer template get kitty` | Copy the bundled YAML recipe to `templates/kitty.yaml` under the Themer home. `--out <file>` writes a separate copy. Refuse an existing destination; the default also refuses if a local YAML or JSON template already uses that name. |
 | `themer build <theme> --target <name-or-path> --out <directory>` | Resolve a named theme or theme path. Require at least one `--target`; repeat the flag to build several. Render and validate all selected targets before writing. |
 | `themer docs quickstart` | Offline walkthrough: create a theme, export and edit a template, build into a review directory, then install manually. |
 | `themer schema theme` / `themer schema template` | Print the versioned JSON Schema used for the corresponding YAML or JSON document. |
+
+Try both bundled recipes with `bun src/cli.ts build ./examples/dusk.yaml --target kitty --target omp --out ./preview`. To build by name, copy the example to `themes/dusk.yaml` under the Themer home and pass `dusk` instead. The Kitty recipe maps the 16 ANSI slots from the theme explicitly. Export a recipe by name, edit the copy, then build with its local name or its explicit path.
 
 `build` writes to `<out>/<target-id>/<artifact>` using safe path segments. Reject duplicate destinations and refuse to overwrite existing artifacts unless `--overwrite` is explicit. A validation failure writes no artifacts; a later filesystem failure must report which files were written. Equal inputs and template versions produce byte-identical artifacts. Themer never discovers app config destinations, invokes an app, or edits unrelated files. There is no `apply` command.
 

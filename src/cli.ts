@@ -3,6 +3,7 @@ import { help } from '@crustjs/extensions'
 import { compile } from './compiler.ts'
 import { loadTargets, loadTheme } from './documents.ts'
 import { writeArtifacts } from './writer.ts'
+import { exportTemplate } from './workspace.ts'
 
 const app = new Crust('themer', {
   description: 'Compile semantic colors into native theme files.',
@@ -12,7 +13,7 @@ const app = new Crust('themer', {
     'build',
     {
       description:
-        'Build native themes. Example: themer build ./theme.yaml --target ./kitty.yaml --out ./preview',
+        'Build native themes. Example: themer build dusk --target kitty --out ./preview',
     },
     (command) =>
       command
@@ -20,14 +21,15 @@ const app = new Crust('themer', {
           name: 'theme',
           type: 'string',
           required: true,
-          description: 'Theme YAML or JSON path',
+          description: 'Theme name or an explicit YAML or JSON path',
         })
         .flags({
           target: {
             type: 'string',
             multiple: true,
             required: true,
-            description: 'Template path; repeat for multiple targets',
+            description:
+              'Template name or explicit path; repeat for multiple targets',
           },
           out: {
             type: 'string',
@@ -50,6 +52,37 @@ const app = new Crust('themer', {
           )
           for (const path of written) stdout(path)
         }),
+  )
+  .command(
+    'template',
+    {
+      description: 'Manage target mappings. Example: themer template get kitty',
+    },
+    (command) =>
+      command.command(
+        'get',
+        {
+          description:
+            'Copy a bundled template. Example: themer template get kitty --out ./kitty.yaml',
+        },
+        (get) =>
+          get
+            .args({
+              name: 'name',
+              type: 'string',
+              required: true,
+              description: 'Bundled template name',
+            })
+            .flags({
+              out: {
+                type: 'string',
+                description: 'Destination file; defaults to the Themer home',
+              },
+            })
+            .action(async ({ args, flags, stdout }) => {
+              stdout(await exportTemplate(args.name, flags.out))
+            }),
+      ),
   )
 
 await app.execute()
