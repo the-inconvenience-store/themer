@@ -1,4 +1,5 @@
-import { constants } from 'node:fs'
+import { resolveArtifactDir } from '@crustjs/core'
+import { constants, existsSync } from 'node:fs'
 import { copyFile, lstat, mkdir, readdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, extname, isAbsolute, join, resolve, sep } from 'node:path'
@@ -7,10 +8,16 @@ import { parseDocument } from 'yaml'
 import { Diagnostic, errorMessage } from './diagnostic.ts'
 
 type DocumentKind = 'themes' | 'templates'
-const bundled = fileURLToPath(new URL('../templates/', import.meta.url))
-const starter = new URL('../examples/dusk.yaml', import.meta.url)
+const bundled = assetDirectory('templates')
+const starter = join(assetDirectory('examples'), 'dusk.yaml')
 const extensions = ['.yaml', '.yml', '.json']
 const documentName = /^[a-zA-Z0-9](?:[a-zA-Z0-9._-]*[a-zA-Z0-9_-])?$/
+
+function assetDirectory(name: string): string {
+  // Source runs do not require a previous Crust build.
+  const source = fileURLToPath(new URL(`../${name}`, import.meta.url))
+  return existsSync(source) ? source : resolveArtifactDir(name)
+}
 
 function themerHome() {
   const config = process.env.XDG_CONFIG_HOME ?? ''

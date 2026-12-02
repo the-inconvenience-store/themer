@@ -1,8 +1,15 @@
 {
-  "name": "themer",
+  "name": "@the-inconvenience-store/themer",
+  "version": "0.1.0",
   "private": true,
+  "description": "Compile semantic colors into native theme files.",
+  "bin": {
+    "themer": "src/cli.ts"
+  },
   "type": "module",
   "scripts": {
+    "build": "crust build",
+    "package:smoke": "bun tests/package-smoke.ts",
     "format": "oxfmt --write",
     "format:check": "oxfmt --check",
     "lint": "oxlint --type-aware --no-error-on-unmatched-pattern",
@@ -17,6 +24,7 @@
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
     "@commitlint/config-conventional": "21.3.0",
+    "@crustjs/crust": "0.6.1",
     "@types/bun": "1.4.5",
     "lint-staged": "17.6.3",
     "oxfmt": "0.81.0",
@@ -24,5 +32,16 @@
     "oxlint-tsgolint": "7.0.2009",
     "typescript": "7.0.2"
   },
-  "packageManager": "bun@1.4.4"
+  "packageManager": "bun@1.4.4",
+  "crust": {
+    "runtime": "bun",
+    "artifact": "binary",
+    "targets": [
+      "host"
+    ],
+    "include": [
+      "examples",
+      "templates"
+    ]
+  }
 }

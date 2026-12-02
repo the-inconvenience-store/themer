@@ -1,5 +1,8 @@
+#!/usr/bin/env bun
 import { Crust } from '@crustjs/core'
-import { help } from '@crustjs/extensions'
+import { help, version } from '@crustjs/extensions'
+import quickstart from '../docs/quickstart.md' with { type: 'text' }
+import metadata from '../package.json' with { type: 'json' }
 import { buildJson, buildJsonErrors } from './build-json.ts'
 import { compile } from './compiler.ts'
 import { listTemplates, loadTargets, loadTheme } from './documents.ts'
@@ -7,12 +10,11 @@ import { templateSchema, themeSchema } from './schema.ts'
 import { writeArtifacts } from './writer.ts'
 import { createTheme, exportTemplate } from './workspace.ts'
 
-const quickstart = new URL('../docs/quickstart.md', import.meta.url)
-
 const app = new Crust('themer', {
   description: 'Compile semantic colors into native theme files.',
+  version: metadata.version,
 })
-  .extend(help())
+  .extend(help(), version())
   .extend(buildJsonErrors)
   .command(
     'new',
@@ -161,8 +163,8 @@ const app = new Crust('themer', {
             'Create a theme and preview it. Example: themer docs quickstart',
         },
         (guide) =>
-          guide.action(async ({ stdout }) => {
-            stdout((await Bun.file(quickstart).text()).trimEnd())
+          guide.action(({ stdout }) => {
+            stdout(quickstart.trimEnd())
           }),
       ),
   )

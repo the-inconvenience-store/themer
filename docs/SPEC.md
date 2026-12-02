@@ -2,7 +2,7 @@
 
 Themer compiles a shared color theme into native theme files for Kitty and Oh My Pi (OMP). It does not install or activate them. Users put the generated files where their apps expect them and follow each app's activation instructions. Yazi, Herdr, and editor targets are outside the first release.
 
-Use TypeScript on Bun with CrustJS for the CLI. Distribution through npm for `npx` use remains a goal; packaging is not part of the bootstrap. Implement the small color and reference resolver directly; do not depend on Style Dictionary. This spec supersedes the proposed install workflow in [IDEA.md](IDEA.md).
+Use TypeScript on Bun with CrustJS for the CLI and packaging. Implement the small color and reference resolver directly; do not depend on Style Dictionary. This spec supersedes the proposed install workflow in [IDEA.md](IDEA.md).
 
 ## Theme contract
 
@@ -95,6 +95,12 @@ Every command has offline `--help` with an example. Build and template discovery
 - **Compiler** takes validated documents and returns native artifacts or diagnostics. It resolves a theme once per build, applies each template, and checks native constraints. It does not read files, write files, or depend on CrustJS.
 - **Native output** has two format adapters: key-value and JSON. Both apply any validation declared in the template before serialization. Bundled and local templates use the same compilation path.
 - **Artifact writer** preflights output destinations before writing and reports partial writes. CrustJS is the CLI adapter; it owns flags, presentation, and exit codes.
+
+## Packaging
+
+Install with `bun install --frozen-lockfile`. With Bun and Node.js 24 or later available, run `bun run build` to stage a host-native executable and its npm packages under `.crust/`. The source package stays private. The staged npm launcher uses Node.js; the platform executable embeds Bun and does not need a separate runtime. Each executable must stay with its adjacent `examples/` and `templates/` directories. The quickstart and input schemas are embedded.
+
+Run `bun run package:smoke` against the host build. It makes temporary npm tarballs, installs them offline, and drives the installed CLI from outside the checkout. Use `bun run build --target <crust-target>` for a different platform. Building or checking does not publish.
 
 ## Implementation order
 
