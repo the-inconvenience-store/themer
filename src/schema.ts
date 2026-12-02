@@ -94,10 +94,11 @@ export const templateSchema = {
     import: {
       type: 'object',
       additionalProperties: false,
-      required: ['tokens'],
+      minProperties: 1,
       properties: {
         colorEncoding: { enum: colorEncodings },
         required: { type: 'array', uniqueItems: true, items: role },
+        layout: { type: 'string', minLength: 1 },
         tokens: {
           type: 'object',
           minProperties: 1,
@@ -117,7 +118,13 @@ export const templateSchema = {
       required: ['layout'],
     },
     {
-      properties: { renderer: { not: { const: 'text' } } },
+      properties: {
+        renderer: { not: { const: 'text' } },
+        import: {
+          type: 'object',
+          not: { required: ['layout'], properties: { layout: {} } },
+        },
+      },
       not: { required: ['layout'], properties: { layout: {} } },
     },
   ],
@@ -150,6 +157,19 @@ export type Binding =
   | { metadata: 'name' | 'slug' }
   | { action: 'omit' }
 
+export function isBinding(node: Binding | Fields): node is Binding {
+  // Only binding operators have scalar values; a field map has child nodes.
+  return (
+    ('token' in node && typeof node.token === 'string') ||
+    ('metadata' in node && typeof node.metadata === 'string') ||
+    ('action' in node && typeof node.action === 'string') ||
+    ('literal' in node &&
+      (node.literal === null || typeof node.literal !== 'object'))
+  )
+}
+
+export const channelShift = { red: 16, green: 8, blue: 0 } as const
+
 export type Fields = { [name: string]: TemplateNode }
 type TemplateNode = Binding | Fields | TemplateNode[]
 
@@ -163,7 +183,8 @@ export interface Theme {
 export interface ImportMapping {
   colorEncoding?: (typeof colorEncodings)[number]
   required?: string[]
-  tokens: Record<string, string[]>
+  layout?: string
+  tokens?: Record<string, string[]>
 }
 
 export type Template = {

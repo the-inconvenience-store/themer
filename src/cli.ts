@@ -3,8 +3,11 @@ import { extname } from 'node:path'
 import { stringify } from 'yaml'
 import { Crust } from '@crustjs/core'
 import { help, version } from '@crustjs/extensions'
+import importGuide from '../docs/import.md' with { type: 'text' }
 import install from '../docs/install.md' with { type: 'text' }
+import paletteGuide from '../docs/palette.md' with { type: 'text' }
 import quickstart from '../docs/quickstart.md' with { type: 'text' }
+import templateGuide from '../docs/templates.md' with { type: 'text' }
 import metadata from '../package.json' with { type: 'json' }
 import { buildJson, buildJsonErrors } from './build-json.ts'
 import { compile } from './compiler.ts'
@@ -55,7 +58,7 @@ const app = new Crust('themer', {
     'import',
     {
       description:
-        'Extract a Themer palette from native data. Example: themer import ./snapshot.json --from nvim --name dusk',
+        'Create a palette from a native theme. Example: themer import ./kitty.conf --from kitty --name dusk',
     },
     (command) =>
       command
@@ -63,14 +66,13 @@ const app = new Crust('themer', {
           name: 'source',
           type: 'string',
           required: true,
-          description: 'Path to a native YAML, JSON, or TOML document',
+          description: 'Path to the native theme file',
         })
         .flags({
           from: {
             type: 'string',
             required: true,
-            description:
-              'Template name or explicit path with an import mapping',
+            description: 'Template name or explicit template file',
           },
           name: {
             type: 'string',
@@ -93,7 +95,7 @@ const app = new Crust('themer', {
             )
           }
           const template = await loadTarget(flags.from)
-          const source = await readImportSource(args.source)
+          const source = await readImportSource(args.source, template)
           const theme = importTheme(source, template, flags.name)
           stdout(await saveTheme(theme.name, stringify(theme), flags.out))
         }),
@@ -236,6 +238,24 @@ const app = new Crust('themer', {
             guide.action(({ stdout }) => {
               stdout(install.trimEnd())
             }),
+        )
+        .command(
+          'import',
+          { description: 'Create a palette from an existing theme' },
+          (guide) =>
+            guide.action(({ stdout }) => stdout(importGuide.trimEnd())),
+        )
+        .command(
+          'palette',
+          { description: 'Write a palette and semantic tokens' },
+          (guide) =>
+            guide.action(({ stdout }) => stdout(paletteGuide.trimEnd())),
+        )
+        .command(
+          'templates',
+          { description: 'Write templates for native formats' },
+          (guide) =>
+            guide.action(({ stdout }) => stdout(templateGuide.trimEnd())),
         ),
   )
   .command(

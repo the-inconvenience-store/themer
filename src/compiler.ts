@@ -3,6 +3,8 @@ import { render, type NativeObject, type NativeValue } from './native.ts'
 import { resolveTokens } from './resolve.ts'
 import {
   type Binding,
+  channelShift,
+  isBinding,
   type Fields,
   type Template,
   type Theme,
@@ -23,19 +25,6 @@ interface Context {
 }
 
 const omitted = Symbol('omitted')
-
-function isBinding(node: Binding | Fields): node is Binding {
-  // Child nodes are objects or arrays; a binding always has a scalar operator value.
-  return (
-    ('token' in node && typeof node.token === 'string') ||
-    ('metadata' in node && typeof node.metadata === 'string') ||
-    ('action' in node && typeof node.action === 'string') ||
-    ('literal' in node &&
-      (node.literal === null || typeof node.literal !== 'object'))
-  )
-}
-
-const channelShift = { red: 16, green: 8, blue: 0 }
 
 function bind(node: Binding, path: readonly string[], ctx: Context) {
   if ('literal' in node) return node.literal

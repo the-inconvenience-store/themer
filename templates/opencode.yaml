@@ -4,6 +4,19 @@ renderer: json
 extension: json
 # OpenCode v2.4.3's TUI theme schema and resolver:
 # https://github.com/anomalyco/opencode/tree/4e517ca4987fd57daffef1b47dd16c31c165b114/packages/theme/src/tui
+import:
+  tokens:
+    # Other hue ramps reuse these roles with different forward fallbacks.
+    accent.bright: [/dark/hue/accent/200]
+    accent.muted: [/dark/hue/accent/500]
+    accent.primary: [/dark/hue/accent/400]
+    accent.secondary: [/dark/hue/accent/300]
+    border.default: [/base/border/base]
+    selection.foreground: [/dark/hue/gray/100]
+    syntax.function.foreground: [/base/syntax/function]
+    syntax.keyword.foreground: [/base/syntax/keyword]
+    syntax.number.foreground: [/base/syntax/number]
+    text.muted: [/dark/hue/gray/300]
 fields:
   base:
     categorical:

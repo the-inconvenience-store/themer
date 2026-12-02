@@ -90,6 +90,17 @@ function verifyDiscovery(execute: (...args: string[]) => string) {
   )
     throw new Error('Quickstart must point to the separate installation guide')
 
+  for (const [topic, title] of [
+    ['import', '# Import an existing theme'],
+    ['palette', '# Write a palette'],
+    ['templates', '# Write a template'],
+  ] as const) {
+    if (
+      !quickstart.includes(`themer docs ${topic}`) ||
+      !execute('docs', topic).startsWith(title)
+    )
+      throw new Error(`Installed CLI is missing the offline ${topic} guide`)
+  }
   const installGuide = execute('docs', 'install')
   for (const [target, artifact] of extraTargets) {
     if (!installGuide.includes(`preview/${target}/${artifact}`)) {
@@ -161,19 +172,21 @@ function verifyImportedAccent(
 ) {
   execute(
     'import',
-    './preview/omp/twilight.json',
+    './preview/kitty/twilight.conf',
     '--from',
-    'omp',
+    './kitty.yaml',
     '--name',
-    'from-omp',
+    'from-kitty',
   )
-  execute('build', 'from-omp', '--target', 'omp', '--out', 'roundtrip')
+  execute('build', 'from-kitty', '--target', 'omp', '--out', 'roundtrip')
   const imported = readFileSync(
-    join(work, 'roundtrip/omp/from-omp.json'),
+    join(work, 'roundtrip/omp/from-kitty.json'),
     'utf8',
   )
   if (!/"accent"\s*:\s*"#C099E4"/.test(imported))
-    throw new Error('Installed import command did not preserve the OMP accent')
+    throw new Error(
+      'Installed importer did not carry the Kitty cursor color into OMP',
+    )
 }
 
 const platform = platformPackage()

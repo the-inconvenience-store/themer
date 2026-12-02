@@ -2,6 +2,8 @@ import { Ajv, type ValidateFunction } from 'ajv'
 import { isAlias, isScalar, parseDocument, visit } from 'yaml'
 import { extname } from 'node:path'
 import { Diagnostic, errorMessage } from './diagnostic.ts'
+import { readAssignments, readPlist } from './import-native.ts'
+import { readTextLayout } from './import-text.ts'
 import {
   type Theme,
   type Template,
@@ -21,13 +23,15 @@ type TemplateDocument = Template & {
 }
 const validateTemplate = ajv.compile<TemplateDocument>(templateSchema)
 
-function parse(text: string, format: string): unknown {
+function parse(text: string, format: 'json' | 'yaml' | 'toml'): unknown {
+  if (format === 'toml') return Bun.TOML.parse(text)
+
   const document = parseDocument(text)
   const problem = document.errors[0] ?? document.warnings[0]
   if (problem) throw problem
 
   // The document parser detects duplicate keys; JSON.parse enforces JSON syntax.
-  if (format === '.json') return JSON.parse(text)
+  if (format === 'json') return JSON.parse(text)
 
   visit(document, {
     Node(_key, node) {
@@ -51,23 +55,26 @@ function parse(text: string, format: string): unknown {
   return document.toJS()
 }
 
-const documentFormats = ['.yaml', '.yml', '.json']
-const importFormats = [...documentFormats, '.toml']
-
-async function readDocument(
-  path: string,
-  formats: string[],
-  expected: string,
-): Promise<unknown> {
-  const format = extname(path)
-  if (!formats.includes(format)) {
-    throw new Diagnostic('DOCUMENT_FORMAT', `${path}: expected ${expected}`, {
-      path,
-    })
+function structuredFormat(path: string) {
+  switch (extname(path)) {
+    case '.json':
+      return 'json'
+    case '.yaml':
+    case '.yml':
+      return 'yaml'
+    case '.toml':
+      return 'toml'
+    default:
+      return undefined
   }
+}
+
+async function readSource(
+  path: string,
+  decode: (text: string) => unknown,
+): Promise<unknown> {
   try {
-    const text = await Bun.file(path).text()
-    return format === '.toml' ? Bun.TOML.parse(text) : parse(text, format)
+    return decode(await Bun.file(path).text())
   } catch (error) {
     throw new Diagnostic('DOCUMENT_READ', `${path}: ${errorMessage(error)}`, {
       path,
@@ -75,15 +82,48 @@ async function readDocument(
   }
 }
 
-export function readImportSource(path: string): Promise<unknown> {
-  return readDocument(path, importFormats, 'YAML, JSON, or TOML')
+function readDocument(path: string): Promise<unknown> {
+  const format = structuredFormat(path)
+  if (format === undefined || format === 'toml') {
+    throw new Diagnostic('DOCUMENT_FORMAT', `${path}: expected YAML or JSON`, {
+      path,
+    })
+  }
+  return readSource(path, (text) => parse(text, format))
+}
+
+export function readImportSource(
+  path: string,
+  template: Template,
+): Promise<unknown> {
+  return readSource(path, (text) => {
+    const { renderer } = template
+    const mapping = template.import
+    if (
+      mapping?.tokens &&
+      extname(path) !== (template.extension ? `.${template.extension}` : '') &&
+      !(renderer === 'text' && mapping.layout !== undefined)
+    ) {
+      const format = structuredFormat(path)
+      if (format) return parse(text, format)
+    }
+
+    if (renderer === 'text') {
+      return readTextLayout(mapping?.layout ?? template.layout, text)
+    }
+    if (renderer === 'plist') return readPlist(text)
+    if (renderer === 'key-value' || renderer === 'key-equals-value') {
+      return readAssignments(text, renderer, template.fields)
+    }
+    return parse(text, renderer)
+  })
 }
 
 async function load<T>(
   path: string,
   validate: ValidateFunction<T>,
 ): Promise<T> {
-  const value = await readDocument(path, documentFormats, 'YAML or JSON')
+  const value = await readDocument(path)
   if (!validate(value)) {
     throw new Diagnostic(
       'DOCUMENT_SCHEMA',

@@ -35,8 +35,9 @@ Run `themer template list` to see which apps your version supports. Follow the [
 
 ## Make it yours
 
-- **Start with a theme you already use.** [Import colors from Neovim or OMP](docs/quickstart.md#start-from-an-existing-theme), then use that palette to build themes for other apps.
-- **Change how an app uses your colors.** Run `themer template get kitty --out ./kitty.yaml`, edit the mappings, then build with `--target ./kitty.yaml`.
+- [Import a theme](docs/import.md) to reuse its colors in other apps.
+- [Write a palette](docs/palette.md) to define your colors and semantic tokens.
+- [Write or customize a template](docs/templates.md) to change how an app uses those tokens.
 
 Run `themer docs quickstart` for a walkthrough. For scripts and agents, `themer template list --json` and `themer build --json` return structured output. Use `themer schema theme` and `themer schema template` for the input schemas.
 

@@ -211,6 +211,178 @@ primary = 0xffffff
   })
 })
 
+test('reuses a build-only TOML template to import a native theme into another app', async () => {
+  const dir = workspace()
+  const source = input(
+    dir,
+    'theme.conf',
+    '[colors]\nforeground = "#aB12cD"\nbackground = "#101010"\n',
+  )
+  const from = input(
+    dir,
+    'from.yaml',
+    `version: 2
+target: toml-editor
+renderer: toml
+extension: conf
+fields:
+  colors:
+    foreground: { token: text.primary, fallback: [accent.primary] }
+    background: { token: surface.default }
+`,
+  )
+  const to = input(
+    dir,
+    'to.yaml',
+    `version: 2
+target: unfamiliar-editor
+renderer: json
+extension: json
+fields:
+  color: { token: text.primary }
+  canvas: { token: surface.default }
+`,
+  )
+  const result = run(
+    dir,
+    'import',
+    source,
+    '--from',
+    from,
+    '--name',
+    'borrowed',
+  )
+  expect(result.stderr.toString()).toBe('')
+  expect(result.exitCode).toBe(0)
+  expect(await buildColors(dir, 'borrowed', to, 'borrowed.json')).toEqual({
+    color: '#AB12CD',
+    canvas: '#101010',
+  })
+  const theme = parseDocument(
+    await Bun.file(result.stdout.toString().trim()).text(),
+  )
+  expect(theme.hasIn(['tokens', 'accent.primary'])).toBe(false)
+})
+
+test('rejects two different native colors for one automatically reversed token', () => {
+  const dir = workspace()
+  const source = input(dir, 'theme.json', '{"a":"#102030","b":"#405060"}')
+  const template = input(
+    dir,
+    'recipe.yaml',
+    `version: 2
+target: unfamiliar-editor
+renderer: json
+extension: json
+fields:
+  a: { token: accent.primary }
+  b: { token: accent.primary }
+`,
+  )
+  const result = run(
+    dir,
+    'import',
+    source,
+    '--from',
+    template,
+    '--name',
+    'borrowed',
+  )
+  expect(result.exitCode).toBe(1)
+  expect(result.stderr.toString()).toContain('IMPORT_CONFLICT')
+  expect(result.stderr.toString()).toContain('/a')
+  expect(result.stderr.toString()).toContain('/b')
+  expect(existsSync(join(dir, 'config'))).toBe(false)
+})
+
+test('recovers a color from three native plist channels', async () => {
+  const dir = workspace()
+  const source = input(
+    dir,
+    'theme.itermcolors',
+    `<?xml version="1.0"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Cursor Color</key><dict>
+    <key>Green Component</key><real>0.5</real>
+    <key>Blue Component</key><integer>1</integer>
+    <key>Red Component</key><integer>0</integer>
+  </dict>
+</dict></plist>`,
+  )
+  const to = input(
+    dir,
+    'to.yaml',
+    `version: 2
+target: unfamiliar-editor
+renderer: json
+extension: json
+fields:
+  color: { token: accent.primary }
+`,
+  )
+  const result = run(
+    dir,
+    'import',
+    source,
+    '--from',
+    'iterm2',
+    '--name',
+    'borrowed',
+  )
+  expect(result.stderr.toString()).toBe('')
+  expect(result.exitCode).toBe(0)
+  expect(await buildColors(dir, 'borrowed', to, 'borrowed.json')).toEqual({
+    color: '#0080FF',
+  })
+})
+
+test('uses an alternate native text layout without duplicating token mappings', async () => {
+  const dir = workspace()
+  const source = input(dir, 'theme.opts', 'accent=#112233\n')
+  const template = input(
+    dir,
+    'recipe.yaml',
+    `version: 2
+target: custom-text
+renderer: text
+extension: opts
+layout: |
+  --color={{/accent}}
+fields:
+  accent: { token: accent.primary }
+import:
+  layout: |
+    accent={{/accent}}
+`,
+  )
+  const imported = run(
+    dir,
+    'import',
+    source,
+    '--from',
+    template,
+    '--name',
+    'borrowed',
+  )
+  expect(imported.stderr.toString()).toBe('')
+  expect(imported.exitCode).toBe(0)
+  const built = run(
+    dir,
+    'build',
+    'borrowed',
+    '--target',
+    template,
+    '--out',
+    'out',
+  )
+  expect(built.stderr.toString()).toBe('')
+  expect(built.exitCode).toBe(0)
+  expect(
+    await Bun.file(join(dir, 'out/custom-text/borrowed.opts')).text(),
+  ).toBe('--color=#112233\n')
+})
+
 test.each([
   {
     kind: 'an invalid preferred color even when the next path has a color',
